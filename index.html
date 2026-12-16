@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f2a3d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kira Takip"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Kira Takip</title>
 <style>
 :root{
@@ -172,9 +177,44 @@ td .pb{margin-top:0}
 @media(max-width:900px){.app{flex-direction:column}.side{width:100%;height:auto;position:sticky;top:0;z-index:20}.brand{display:none}
   nav{display:flex;overflow-x:auto}nav button{width:auto;white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:11px 14px}nav button.on{border-bottom-color:var(--acc2)}
   .side-foot{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid #1e4560}.side-foot select{width:auto;margin:0}.side-foot #todayInfo{margin:0!important}
-  main{padding:14px}.form{grid-template-columns:1fr}.info{grid-template-columns:1fr 1fr}
+  main{padding:14px}.form{grid-template-columns:minmax(0,1fr)}.form label{min-width:0}.form input,.form select,.form textarea{width:100%;min-width:0}.info{grid-template-columns:1fr 1fr}
   #meBox{margin:0 0 0 auto!important;padding:0!important;border:0!important;display:flex;gap:8px;align-items:center;font-size:12px}
-  #meBox>div{margin:0!important}#meBox .lockbtn{padding:4px 8px}}
+  #meBox>div{margin:0!important}#meBox .lockbtn{padding:4px 8px}
+  .side-foot{flex-wrap:wrap;row-gap:6px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .card{overflow-x:auto}
+  .toolbar input[type=search]{min-width:0;flex:1 1 200px}
+  .setrow{grid-template-columns:1fr;gap:8px}}
+/* ---- Telefon ---- */
+@media(max-width:600px){
+  body{-webkit-text-size-adjust:100%}
+  main{padding:12px 10px 40px}
+  .top{gap:8px;margin-bottom:12px}.top h1{font-size:19px}.top .sub{font-size:12px;flex-basis:100%}
+  .top .actions{margin-left:0;width:100%}.top .actions .btn{flex:1;justify-content:center}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:11px 12px}.kpi .v{font-size:18px;overflow-wrap:anywhere}.kpi .l{font-size:11px}
+  .card{padding:12px;border-radius:10px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}.chip{flex:none}
+  .grid .stk{min-width:128px;max-width:150px;font-size:13px}
+  .grid .stk .sm-mut{font-size:11px}
+  .tbl.grid tr>:nth-child(2),.tbl.grid tr>:nth-child(3){display:none}
+  .grid td.cell{min-width:64px}
+  .scroll{max-height:calc(100vh - 190px)}
+  .tbl th,.tbl td{padding:7px 6px}
+  .aging{gap:8px}.aging .an{width:70px;font-size:12px}.aging .aa{width:92px;font-size:13px}
+  .months{grid-template-columns:minmax(0,1fr)}
+  .bars{gap:4px;height:150px}.blabels{gap:4px}.blabels div{font-size:10px}
+  .modal{padding:8px}
+  .mb .body .tbl{display:block;overflow-x:auto;white-space:nowrap}
+  .mb header{padding:12px 14px}.mb .body{padding:14px}.mb footer{padding:10px 14px}
+  .sumbox{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .info{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form input,.form select,.form textarea,.toolbar input,.toolbar select,.setrow input,.setrow select{font-size:16px}
+  .side{position:relative}
+  .side-foot{font-size:11px;padding:6px 10px;gap:8px}
+  #meBox>div:nth-child(2){display:none}
+  nav button{padding:10px 12px}
+}
 </style>
 </head>
 <body>
