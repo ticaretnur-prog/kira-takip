@@ -147,6 +147,10 @@ table{border-collapse:collapse;width:100%}
 .ro .top .actions,.ro button[onclick*="openPayment"],.ro button[onclick*="openIncrease"],.ro button[onclick*="openTenantForm"],.ro button[onclick*="delPay"],.ro button[onclick*="delChange"],.ro a.wa{display:none!important}
 .sync{color:var(--mut)}.sync.err{color:var(--red);font-weight:700}
 .btn.xl{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.btn.xl:hover{background:#d1fae5}.btn.xl:disabled{opacity:.6;cursor:wait}
+/* izleyici önizlemesi */
+.pvbar{position:fixed;top:0;left:0;right:0;z-index:95;background:#c9a227;color:#1f2937;text-align:center;padding:8px 12px;font-size:13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pvbar.hidden{display:none}body.pv{padding-top:36px}@media(min-width:601px){body.pv .side{top:36px}}
+.lockbtn.pvbtn{display:block;width:100%;margin:8px 0 0;background:rgba(201,162,39,.15);border-color:rgba(201,162,39,.5);color:#f5d77a}
 /* sürüm */
 .ver{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:#c9a227;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:20px;padding:1px 8px;cursor:pointer}
 .verbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;background:#0f2a3d;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;max-width:calc(100vw - 24px)}
@@ -265,6 +269,7 @@ td .pb{margin-top:0}
 </div>
 <div id="modal" class="modal hidden" onmousedown="if(event.target===this)closeModal()"><div id="mbox"></div></div>
 <div id="toast"></div>
+<div id="pvBar" class="pvbar hidden" onclick="togglePreview()">👁 <b>İzleyici önizlemesi</b> — izleyicilerin gördüğü ekran budur. <u>Çıkmak için tıklayın</u></div>
 <div id="verBar" class="verbar hidden">🎉 <span id="verBarTxt">Yeni sürüm yayınlandı.</span><button class="btn pri" onclick="reloadForUpdate()">Yenile</button><button class="btn" style="background:transparent;color:#cbd5e1;border-color:#334155" onclick="this.parentNode.classList.add('hidden')">Sonra</button></div>
 <div id="lock" class="lock">
   <div class="lockbox">
@@ -1322,10 +1327,19 @@ function showLogin(msg,mode){
   setTimeout(()=>{const f=mode==='newpw'?'npw1':(document.getElementById('lgUser').value?'lgPass':'lgUser');document.getElementById(f).focus()},50);
 }
 function hideLock(){document.getElementById('lock').classList.add('hidden');document.querySelector('.app').style.visibility=''}
-function setMe(p){ME={id:p.id,name:p.name||p.email,email:p.email,role:p.role};ADMIN=p.role==='admin';document.body.classList.toggle('ro',!ADMIN);
-  document.getElementById('meBox').innerHTML=`<div style="color:#fff;font-weight:600">${esc(ME.name)}</div><div>${ADMIN?'Yönetici':'İzleyici (salt okunur)'}</div>
+/* İzleyici önizlemesi: yönetici, ekranı izleyicinin gördüğü haliyle görür. Sunucudaki yetki değişmez; sadece ekran salt okunur olur. */
+let REAL_ADMIN=false,PREVIEW=false;
+function setMe(p){ME={id:p.id,name:p.name||p.email,email:p.email,role:p.role};REAL_ADMIN=p.role==='admin';if(!REAL_ADMIN)PREVIEW=false;ADMIN=REAL_ADMIN&&!PREVIEW;document.body.classList.toggle('ro',!ADMIN);
+  document.getElementById('pvBar').classList.toggle('hidden',!PREVIEW);document.body.classList.toggle('pv',PREVIEW);
+  document.getElementById('meBox').innerHTML=`<div style="color:#fff;font-weight:600">${esc(ME.name)}</div><div>${PREVIEW?'İzleyici önizlemesi':ADMIN?'Yönetici':'İzleyici (salt okunur)'}</div>
    <div style="display:flex;gap:6px;margin-top:8px"><button class="lockbtn" style="margin:0" onclick="openMyPw()">🔑 Şifrem</button><button class="lockbtn" style="margin:0" onclick="logout()">Çıkış</button></div>
+   ${REAL_ADMIN?`<button class="lockbtn pvbtn" onclick="togglePreview()">${PREVIEW?'✕ Önizlemeden çık':'👁 İzleyici gözüyle bak'}</button>`:''}
    <a href="#" class="ver" style="text-decoration:none" onclick="showWhatsNew();return false">Sürüm ${APP_VER} · yenilikler</a>`}
+async function togglePreview(){if(!REAL_ADMIN)return;
+  if(!PREVIEW){try{await saveChain}catch(e){}}
+  PREVIEW=!PREVIEW;SIM=null;closeModal();setMe({...ME});render();window.scrollTo(0,0);
+  toast(PREVIEW?'İzleyici önizlemesi açıldı':'Yönetici görünümüne dönüldü');
+}
 async function afterLogin(user){
   const p=await q(SB.from('profiles').select('id,email,name,role,active').eq('id',user.id).maybeSingle());
   if(!p||!p.active){await SB.auth.signOut();showLogin('Hesabınız henüz etkinleştirilmedi. Program yöneticisine başvurun.');return false}
