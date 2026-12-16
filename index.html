@@ -146,6 +146,29 @@ table{border-collapse:collapse;width:100%}
 /* izleyici (salt okunur) modunda düzenleme kontrolleri gizlenir; asıl yetki kontrolü sunucudadır */
 .ro .top .actions,.ro button[onclick*="openPayment"],.ro button[onclick*="openIncrease"],.ro button[onclick*="openTenantForm"],.ro button[onclick*="delPay"],.ro button[onclick*="delChange"],.ro a.wa{display:none!important}
 .sync{color:var(--mut)}.sync.err{color:var(--red);font-weight:700}
+.btn.xl{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}.btn.xl:hover{background:#d1fae5}.btn.xl:disabled{opacity:.6;cursor:wait}
+/* sürüm */
+.ver{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;color:#c9a227;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:20px;padding:1px 8px;cursor:pointer}
+.verbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;background:#0f2a3d;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;max-width:calc(100vw - 24px)}
+.verbar .btn{padding:6px 12px}.verbar.hidden{display:none}
+.vnotes{margin:0;padding-left:20px;line-height:1.8}.vhist{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+/* kira projeksiyonu */
+.simctl{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px}.simctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
+.simctl input,.simrates input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;width:110px}
+.simrates{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}.simrates label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mut);text-align:center}
+.simrates input{width:100%;min-width:0;text-align:center;padding:7px 2px}.simrates small{font-weight:400;font-size:11px}
+.simt .stk{position:sticky;left:0;background:#fff;z-index:1;min-width:200px;max-width:240px}.simt th.stk{z-index:2;background:#f8fafc}.simt tr.stp .stk{background:#f5f3ff}.simt tfoot .stk{background:#f8fafc}
+.simt td,.simt th{white-space:nowrap}.simt td.stk{white-space:normal;overflow:hidden}.c-inc,.tbl.simt tr td.c-inc{background:#ecfdf5;color:#065f46}.c-inc1,.tbl.simt tr td.c-inc1{background:#a7f3d0;color:#064e3b;font-weight:700}.legend i.c-inc,.legend i.c-inc1{display:inline-block}
+.simbars{display:flex;gap:6px;align-items:flex-end;height:190px;padding-top:6px}.sb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;min-width:0}
+.sbt{flex:1;width:100%;max-width:46px;display:flex;flex-direction:column-reverse}.sbt i{background:#93c5fd;border-radius:0 0 4px 4px}.sbt b{background:#10b981;border-radius:4px 4px 0 0}
+.sbv{font-size:11px;color:var(--mut);white-space:nowrap}.sbl{font-size:12px;font-weight:600}
+@media(max-width:900px){.simrates{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){.simrates{grid-template-columns:repeat(4,minmax(0,1fr))}.simt .stk{min-width:128px;max-width:150px;font-size:13px}.sbv{font-size:9px}.simctl input{width:100%}.simctl label{flex:1}}
+/* stopajlı (işyeri) kiracılar */
+.tbl tr.stp td{background:#f5f3ff}.tbl tr.stp:hover td{background:#ede9fe}
+.t-stp{background:#ede9fe;color:#6d28d9}
+.banner.stp{background:#f5f3ff;color:#5b21b6}
+.legend-stp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.legend-stp i{width:14px;height:14px;border-radius:3px;background:#ede9fe;border:1px solid #ddd6fe}
 .lockbox input[type=text]{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;margin-top:8px}
 .lockbox input[type=text]:focus{outline:2px solid var(--acc2);border-color:transparent}
 .lockbox input[type=password]{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;margin-top:8px}
@@ -220,7 +243,7 @@ td .pb{margin-top:0}
 <body>
 <div class="app" style="visibility:hidden">
   <aside class="side">
-    <div class="brand">🏠 Kira Takip<small>Mülk &amp; tahsilat yönetimi</small></div>
+    <div class="brand">🏠 Kira Takip<small>Mülk &amp; tahsilat yönetimi</small><span class="ver" id="verTag" onclick="showWhatsNew()"></span></div>
     <nav id="nav"></nav>
     <div class="side-foot">
       <div>Takip yılı</div>
@@ -242,6 +265,7 @@ td .pb{margin-top:0}
 </div>
 <div id="modal" class="modal hidden" onmousedown="if(event.target===this)closeModal()"><div id="mbox"></div></div>
 <div id="toast"></div>
+<div id="verBar" class="verbar hidden">🎉 <span id="verBarTxt">Yeni sürüm yayınlandı.</span><button class="btn pri" onclick="reloadForUpdate()">Yenile</button><button class="btn" style="background:transparent;color:#cbd5e1;border-color:#334155" onclick="this.parentNode.classList.add('hidden')">Sonra</button></div>
 <div id="lock" class="lock">
   <div class="lockbox">
     <div class="lockic">🏠</div>
@@ -284,6 +308,10 @@ const pName=p=>AYLAR[+p.slice(5,7)-1]+' '+p.slice(0,4);
 const pShort=p=>AYLAR[+p.slice(5,7)-1].slice(0,3)+' '+p.slice(2,4);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const trLow=s=>String(s||'').toLocaleLowerCase('tr');
+/* Stopaj: programdaki kira NET (kiraya verene geçen) tutardır. brüt = net / (1 - oran) */
+const stRate=()=>{const r=parseFloat(S&&S.settings&&S.settings.stopajRate);return isNaN(r)||r<0||r>=100?20:r};
+const grossOf=net=>(+net||0)/(1-stRate()/100);
+const stopOf=net=>grossOf(net)-(+net||0);
 function money(s){s=String(s??'').trim().replace(/[\s₺]/g,'');if(!s)return 0;
   if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/\.(?=\d{3}(\D|$))/g,'');
   const v=parseFloat(s);return isNaN(v)?0:v}
@@ -292,7 +320,7 @@ const xd=n=>{const d=new Date(Date.UTC(1899,11,30)+n*864e5);return d.toISOString
 
 /* ================== BOŞ BAŞLANGIÇ (web sürümünde kiracı verisi sayfada bulunmaz) ================== */
 function seed(){
-  return {settings:{year:new Date().getFullYear(),trackStart:per(new Date().getFullYear(),1),todayOverride:'',maxRate:'',warnDays:60,lastBackup:''},tenants:[],payments:[],changes:[]};
+  return {settings:{year:new Date().getFullYear(),trackStart:per(new Date().getFullYear(),1),todayOverride:'',maxRate:'',warnDays:60,lastBackup:'',stopajRate:20},tenants:[],payments:[],changes:[]};
 }
 
 /* ================== DURUM & SUNUCU BAĞLANTISI (Supabase) ================== */
@@ -434,6 +462,8 @@ const VIEWS={
   gecikme:['⏰','Gecikmeler',renderLate],
   artis:['📈','Kira Artışları',renderInc],
   odemeler:['🧾','Ödeme Kayıtları',renderPays],
+  stopaj:['🏛️','Stopaj / Beyanname',renderStopaj],
+  projeksiyon:['🔮','Kira Projeksiyonu',renderSim],
   ayarlar:['⚙️','Ayarlar & Yedek',renderSettings]
 };
 function go(v){VIEW=v;render();window.scrollTo(0,0)}
@@ -480,7 +510,7 @@ function renderPanel(){
   for(const t of act){const e=expected(t,tp);if(!e)continue;cE+=e;cP+=Math.min(paidO(t,tp).total,e);const s=cellSt(t,tp);
     if(s==='paid')cnt.paid++;else if(s==='late'||s==='plate')cnt.late++;else if(s==='partial')cnt.partial++;else cnt.wait++}
 
-  let html=`<div class="chips"><span class="sm-mut">Portföy:</span><button class="chip ${PF?'':'on'}" onclick="PF='';render()">Tümü</button>${dists.map(d=>`<button class="chip ${PF===d?'on':''}" onclick="PF='${esc(d)}';render()">${esc(d)} <small>${S.tenants.filter(t=>t.district===d&&t.status==='Aktif').length}</small></button>`).join('')}</div>`;
+  let html=`<div class="chips"><span class="sm-mut">Portföy:</span><button class="chip ${PF?'':'on'}" onclick="PF='';render()">Tümü</button>${dists.map(d=>`<button class="chip ${PF===d?'on':''}" onclick="PF='${esc(d)}';render()">${esc(d)} <small>${S.tenants.filter(t=>t.district===d&&t.status==='Aktif').length}</small></button>`).join('')}<button class="btn sm xl" style="margin-left:auto" onclick="exportPanelXlsx()">📊 Excel'e aktar</button></div>`;
   html+=`<div class="kpis">
     <div class="kpi"><div class="l">Aylık Toplam Kira</div><div class="v">${tl(monthly)}</div><div class="s">${act.length} aktif kiracı · ort. ${tl(act.length?monthly/act.length:0)}</div></div>
     <div class="kpi"><div class="l">${Y} Beklenen</div><div class="v">${tl(yExp)}</div><div class="s">Yıllık toplam kira geliri</div></div>
@@ -497,6 +527,18 @@ function renderPanel(){
     <div class="kpi"><div class="l">Toplam Depozito</div><div class="v">${tl(dep)}</div><div class="s">${act.filter(t=>!+t.deposit).length} kiracıda depozito yok</div></div>
     <div class="kpi"><div class="l">${Y} Banka / Elden (gerçek)</div><div class="v" style="font-size:17px">${tl(yBank)}</div><div class="s">Elden: <b>${tl(yCash)}</b></div></div>
   </div>`;
+  // --- portföy seçiliyse: o ilçenin kiracı listesi
+  if(PF){
+    const stL={paid:'<span class="tag t-grn">Ödendi</span>',partial:'<span class="tag t-amb">Kısmi</span>',late:'<span class="tag t-red">Gecikti</span>',plate:'<span class="tag t-red">Kısmi – gecikti</span>',wait:'<span class="tag t-blu">Bekleniyor</span>',future:'<span class="sm-mut">—</span>',na:'<span class="sm-mut">—</span>'};
+    const left=all.filter(t=>t.status!=='Aktif').length;
+    const pr=act.map(t=>{const d=debtInfo(t),e=expected(t,tp),o=paidO(t,tp),yE=ys.reduce((s,p)=>s+expected(t,p),0),yP=ys.reduce((s,p)=>s+paidO(t,p).total,0);
+      return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td><td>${esc(mulk(t))}</td>
+       <td class="r"><b>${tl(t.rent)}</b></td><td class="c">${t.payDay}</td><td>${curOn&&e?stL[cellSt(t,tp)]+(o.total&&o.total<e?`<div class="sm-mut">${num(o.total)} / ${num(e)}</div>`:''):'<span class="sm-mut">—</span>'}</td>
+       <td class="r">${num(yP)}<div class="sm-mut">/ ${num(yE)}</div></td><td class="r" style="color:${d.debt?'var(--red)':'var(--mut)'};font-weight:700">${d.debt?tl(d.debt):'—'}</td></tr>`}).join('');
+    html+=`<div class="card"><h3>👥 ${esc(PF)} Kiracıları <span class="cnt">${act.length}</span>${left?`<span class="sm-mut" style="font-weight:400">+ ${left} ayrılan</span>`:''}<button class="btn sm r" onclick="F.ilce=PF;F.q='';go('kiracilar')">Kiracılar sayfasında aç →</button></h3>
+     ${act.length?`<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Ödeme Günü</th><th>${pName(tp)}</th><th class="r">${Y} Tahsil / Beklenen</th><th class="r">Gecikmiş</th></tr></thead><tbody>${pr}</tbody>
+     <tfoot><tr><td></td><td>${act.length} aktif kiracı</td><td></td><td class="r">${tl(monthly)}</td><td></td><td>${curOn?`${num(cP)} / ${num(cE)}`:''}</td><td class="r">${num(yPaid)}<div class="sm-mut">/ ${num(yExp)}</div></td><td class="r">${tl(totDebt)}</td></tr></tfoot></table>`:'<div class="empty">Bu ilçede aktif kiracı yok.</div>'}</div>`;
+  }
   if(!curOn)html+=`<div class="banner">Takip <b>${pName(TS)}</b> itibarıyla başlıyor. Bu tarihten önceki aylar için gecikme hesaplanmaz (Ayarlar'dan değiştirilebilir).</div>`;
 
   // --- bu ayın ödeme takvimi (gün gün)
@@ -615,7 +657,7 @@ function filterBar(target,withSt=true){
 
 /* ---------- TAHSİLAT TABLOSU ---------- */
 function renderGrid(){
-  return `<div class="toolbar">${filterBar('drawGrid')}<span class="sp"></span><button class="btn" onclick="exportGridCsv()">⬇ Excel'e aktar (CSV)</button></div>
+  return `<div class="toolbar">${filterBar('drawGrid')}<span class="sp"></span><button class="btn xl" onclick="exportGridXlsx()">📊 Excel'e aktar</button></div>
   <div class="scroll" id="gridWrap">${gridTable()}</div>
   <div class="legend"><span><i class="c-paid"></i>Ödendi</span><span><i class="c-partial"></i>Kısmi ödeme</span><span><i class="c-wait"></i>Bu ay – vadesi gelmedi</span><span><i class="c-late"></i>Gecikti (ödenmedi)</span><span><i class="c-plate"></i>Gecikti (kısmi)</span><span><i class="c-na"></i>Sözleşme dışı</span><span>Hücreye tıklayarak ödeme girin / düzeltin.</span></div>`;
 }
@@ -641,20 +683,169 @@ function gridTable(){
 
 /* ---------- KİRACILAR ---------- */
 function renderTenants(){
-  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><button class="btn" onclick="exportTenantsCsv()">⬇ CSV</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
+  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp"><i></i>Stopajlı işyeri</span><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
 }
 function drawTenants(){document.getElementById('tWrap').innerHTML=tenantsTable()}
 function tenantsTable(){
   const list=allT().filter(matchT);
   const rows=list.map(t=>{const d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
     const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">gelecek ay</span>':'';
-    return `<tr class="click" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${esc(t.name)}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
+    return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
      <td><div>${esc(mulk(t))}</div><div class="sm-mut">${esc(t.district)}</div></td><td class="r"><b>${tl(t.rent)}</b>${t.cashShare?`<div class="sm-mut">B ${num(t.bankShare)} / E ${num(t.cashShare)}</div>`:''}</td>
      <td class="c">${t.payDay}</td><td>${AYLAR[t.incMonth-1]||'—'} ${it}</td><td>${fd(t.start)}${c?`<div><span class="tag ${c.st==='expired'?'t-red':'t-amb'}">${c.st==='expired'?'süre doldu':c.left+' gün'}</span></div>`:''}</td>
      <td class="r">${tl(t.deposit)}</td><td class="r" style="color:${d.debt?'var(--red)':'var(--mut)'};font-weight:700">${d.debt?tl(d.debt):'—'}</td>
      <td>${t.status==='Aktif'?(d.debt?'<span class="tag t-red">Borçlu</span>':'<span class="tag t-grn">Aktif</span>'):'<span class="tag t-gry">Ayrıldı</span>'}</td></tr>`}).join('');
   return `<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Ödeme Günü</th><th>Artış Ayı</th><th>Sözleşme</th><th class="r">Depozito</th><th class="r">Gecikmiş</th><th>Durum</th></tr></thead><tbody>${rows||'<tr><td colspan="10" class="empty">Kayıt yok.</td></tr>'}</tbody>
   <tfoot><tr><td></td><td>${list.length} kiracı</td><td></td><td class="r">${tl(list.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0))}</td><td colspan="3"></td><td class="r">${tl(list.reduce((s,t)=>s+(+t.deposit||0),0))}</td><td class="r">${tl(list.reduce((s,t)=>s+debtInfo(t).debt,0))}</td><td></td></tr></tfoot></table>`;
+}
+
+/* ---------- STOPAJ / BEYANNAME ---------- */
+/* Yıl içinde TAHSİL EDİLEN (ödeme tarihi o yıl olan) kiralar esas alınır. Kira tutarları NET'tir. */
+function stopajData(Y){
+  const yp=S.payments.filter(p=>p.date&&p.date.slice(0,4)===String(Y));
+  const ys=AYLAR.map((_,i)=>per(Y,i+1));
+  const rows=allT().filter(t=>t.stopaj).sort((a,b)=>a.no-b.no).map(t=>{
+    const ps=yp.filter(p=>p.tenantId===t.id);
+    const bank=ps.filter(p=>p.method!=='Elden').reduce((s,p)=>s+(+p.amount||0),0),cash=ps.filter(p=>p.method==='Elden').reduce((s,p)=>s+(+p.amount||0),0);
+    const net=bank+cash,exp=ys.reduce((s,p)=>s+expected(t,p),0);
+    return {t,bank,cash,net,gross:grossOf(net),stop:stopOf(net),exp,expGross:grossOf(exp),expStop:stopOf(exp),n:ps.length}});
+  const ids=new Set(rows.map(r=>r.t.id));
+  const months=AYLAR.map((a,i)=>{const mm=String(i+1).padStart(2,'0');const net=yp.filter(p=>ids.has(p.tenantId)&&p.date.slice(5,7)===mm).reduce((s,p)=>s+(+p.amount||0),0);return {a,net,gross:grossOf(net),stop:stopOf(net)}});
+  const konut=yp.filter(p=>!ids.has(p.tenantId)).reduce((s,p)=>s+(+p.amount||0),0);
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  return {rows,months,konut,tot:{bank:sum('bank'),cash:sum('cash'),net:sum('net'),gross:sum('gross'),stop:sum('stop'),exp:sum('exp'),expGross:sum('expGross'),expStop:sum('expStop')}};
+}
+function renderStopaj(){
+  const Y=S.settings.year,r=stRate(),D=stopajData(Y),T0=D.tot;
+  const cand=allT().filter(t=>!t.stopaj&&unitType(t)==='İşyeri');
+  let h=`<div class="banner stp">🏛️ Stopajlı (işyeri) kiracıların <b>${Y}</b> yılında <b>tahsil edilen</b> kiraları. Programdaki kiralar <b>net</b> (size geçen) tutardır; brüt = net ÷ ${(1-r/100).toLocaleString('tr-TR')} , stopaj = brüt × %${r}.</div>`;
+  if(ADMIN&&cand.length)h+=`<div class="banner amb">İşyeri gibi görünen ama stopaj işaretli olmayan <b>${cand.length}</b> kiracı var: ${cand.slice(0,6).map(t=>esc(t.name)).join(', ')}${cand.length>6?'…':''} <button class="btn sm" style="margin-left:8px" onclick="autoStopaj()">Hepsini stopajlı işaretle</button></div>`;
+  if(!D.rows.length)return h+`<div class="card"><div class="empty">Henüz stopajlı işaretlenmiş kiracı yok.${ADMIN?' Kiracı kartında <b>Düzenle → "Stopaj var (işyeri)"</b> kutusunu işaretleyin ya da yukarıdaki düğmeyi kullanın.':''}</div></div>`;
+  h+=`<div class="kpis">
+   <div class="kpi"><div class="l">Stopajlı kiracı</div><div class="v">${D.rows.length}</div><div class="s">${D.rows.filter(x=>x.t.status==='Aktif').length} aktif</div></div>
+   <div class="kpi"><div class="l">${Y} Tahsil edilen (net)</div><div class="v">${tl(T0.net)}</div><div class="s">elinize geçen</div></div>
+   <div class="kpi"><div class="l">${Y} Brüt kira (beyan)</div><div class="v">${tl(T0.gross)}</div><div class="s">işyeri kira geliri</div></div>
+   <div class="kpi good"><div class="l">${Y} Kesilen stopaj</div><div class="v">${tl(T0.stop)}</div><div class="s">beyannamede mahsup edilir</div></div></div>`;
+  h+=`<div class="card"><h3>Beyannameye esas özet – ${Y} <button class="btn sm xl r" onclick="exportStopajXlsx()">📊 Excel'e aktar</button></h3>
+   <table class="tbl"><tbody>
+    <tr><td>İşyeri kira geliri (brüt, tahsil edilen)</td><td class="r"><b>${tl(T0.gross)}</b></td></tr>
+    <tr><td>Kiracıların kestiği stopaj (%${r}) – mahsup edilecek</td><td class="r"><b style="color:#6d28d9">${tl(T0.stop)}</b></td></tr>
+    <tr><td>Elinize geçen net (işyeri)</td><td class="r">${tl(T0.net)}</td></tr>
+    <tr><td>Stopajsız kiracılardan (konut vb.) tahsil edilen</td><td class="r">${tl(D.konut)}</td></tr>
+    <tr><td class="sm-mut">Karşılaştırma: sözleşmeye göre ${Y} beklenen brüt / stopaj</td><td class="r sm-mut">${tl(T0.expGross)} / ${tl(T0.expStop)}</td></tr>
+   </tbody></table>
+   <div class="sm-mut" style="margin-top:8px">Bilgi amaçlıdır. Kiracıların gerçekte kestiği ve vergi dairesine bildirdiği stopajı (muhtasar beyannameleri) mali müşavirinizle kontrol edin.</div></div>`;
+  h+=`<div class="card"><h3>Kiracı bazında – ${Y}</h3><table class="tbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Net tahsil</th><th class="r">Brüt</th><th class="r">Stopaj</th><th class="r">Beklenen stopaj</th></tr></thead><tbody>
+   ${D.rows.map(x=>`<tr class="click stp" onclick="openDetail('${x.t.id}')"><td class="nm">${esc(x.t.name)}${x.t.status!=='Aktif'?' <span class="tag t-gry">Ayrıldı</span>':''}</td><td>${esc(mulk(x.t))}</td><td class="r">${x.bank?num(x.bank):'—'}</td><td class="r">${x.cash?num(x.cash):'—'}</td><td class="r">${num(x.net)}</td><td class="r"><b>${num(x.gross)}</b></td><td class="r"><b style="color:#6d28d9">${num(x.stop)}</b></td><td class="r sm-mut">${num(x.expStop)}</td></tr>`).join('')}
+   </tbody><tfoot><tr><td colspan="2">TOPLAM</td><td class="r">${num(T0.bank)}</td><td class="r">${num(T0.cash)}</td><td class="r">${num(T0.net)}</td><td class="r">${num(T0.gross)}</td><td class="r">${num(T0.stop)}</td><td class="r">${num(T0.expStop)}</td></tr></tfoot></table></div>`;
+  h+=`<div class="card"><h3>Aylara göre (ödeme tarihine göre) – ${Y}</h3><table class="tbl"><thead><tr><th>Ay</th><th class="r">Net tahsil</th><th class="r">Brüt</th><th class="r">Stopaj</th></tr></thead><tbody>
+   ${D.months.map(m=>`<tr><td>${m.a}</td><td class="r">${m.net?num(m.net):'—'}</td><td class="r">${m.net?num(m.gross):'—'}</td><td class="r">${m.net?num(m.stop):'—'}</td></tr>`).join('')}
+   </tbody><tfoot><tr><td>TOPLAM</td><td class="r">${num(T0.net)}</td><td class="r">${num(T0.gross)}</td><td class="r">${num(T0.stop)}</td></tr></tfoot></table></div>`;
+  return h;
+}
+function autoStopaj(){if(!ADMIN)return;
+  const cand=allT().filter(t=>!t.stopaj&&unitType(t)==='İşyeri');if(!cand.length)return;
+  if(!confirm(`Şu ${cand.length} kiracı stopajlı (işyeri) olarak işaretlensin mi?\n\n${cand.map(t=>'• '+t.name+' – '+mulk(t)).join('\n')}\n\nYanlış olanı sonra kiracı kartından düzeltebilirsiniz.`))return;
+  cand.forEach(t=>t.stopaj=true);save();render();toast(cand.length+' kiracı stopajlı işaretlendi');
+}
+function exportStopajXlsx(){
+  const Y=S.settings.year,D=stopajData(Y),T0=D.tot,r=stRate(),r2=v=>Math.round(v*100)/100;
+  const sumRows=[['İşyeri kira geliri (brüt, tahsil edilen)',r2(T0.gross)],[`Kiracıların kestiği stopaj (%${r}) – mahsup edilecek`,r2(T0.stop)],['Elinize geçen net (işyeri)',r2(T0.net)],
+    ['Stopajsız kiracılardan (konut vb.) tahsil edilen',r2(D.konut)],[`Sözleşmeye göre ${Y} beklenen brüt`,r2(T0.expGross)],[`Sözleşmeye göre ${Y} beklenen stopaj`,r2(T0.expStop)]];
+  xlsx(`Stopaj_Beyanname_${Y}`,[
+    {name:'Beyanname Özeti',title:`Stopaj / Beyanname Özeti – ${Y}`,sub:`Stopaj oranı %${r} · kiralar net kabul edilir (brüt = net ÷ ${(1-r/100).toLocaleString('tr-TR')})`,
+      cols:[{h:'Kalem',w:52},{h:'Tutar',w:20,t:'m2'}],rows:sumRows,filter:false,rowH:22,
+      cell:ri=>ri===1?{fill:XLC.stp,font:{bold:true,color:{argb:'FF6D28D9'}}}:ri===0?{font:{bold:true}}:ri>=4?{font:{color:{argb:'FF'+XLC.mut}}}:null,
+      notes:['Bilgi amaçlıdır. Kiracıların gerçekte kestiği ve muhtasar beyannamede bildirdiği stopajı mali müşavirinizle kontrol edin.']},
+    {name:'Kiracı Bazında',title:`Stopajlı Kiracılar – ${Y}`,sub:`${D.rows.length} işyeri · yıl içinde tahsil edilen kiralar`,freeze:2,
+      cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:30},{h:'İlçe',w:13},{h:'Mülk',w:30},{h:'Durum',w:10,t:'c'},{h:'Banka',w:14,t:'m2'},{h:'Elden',w:14,t:'m2'},{h:'Net Tahsil',w:15,t:'m2'},{h:'Brüt',w:15,t:'m2'},{h:`Stopaj (%${r})`,w:15,t:'m2'},{h:'Beklenen Stopaj',w:15,t:'m2'}],
+      rows:D.rows.map(x=>[x.t.no,x.t.name,x.t.district,mulk(x.t),x.t.status,x.bank,x.cash,x.net,r2(x.gross),r2(x.stop),r2(x.expStop)]),
+      total:['','TOPLAM','','','',T0.bank,T0.cash,T0.net,r2(T0.gross),r2(T0.stop),r2(T0.expStop)],
+      cell:(ri,ci)=>ci===9?{fill:XLC.stp,font:{bold:true,color:{argb:'FF6D28D9'}}}:ci===8||ci===1?{font:{bold:true}}:ci===10?{font:{color:{argb:'FF'+XLC.mut}}}:null},
+    {name:'Aylara Göre',title:`Aylara Göre Stopaj – ${Y}`,sub:'Ödeme tarihine göre',
+      cols:[{h:'Ay',w:14},{h:'Net Tahsil',w:17,t:'m2'},{h:'Brüt',w:17,t:'m2'},{h:'Stopaj',w:17,t:'m2'}],filter:false,
+      rows:D.months.map(m=>[m.a,m.net,r2(m.gross),r2(m.stop)]),total:['TOPLAM',T0.net,r2(T0.gross),r2(T0.stop)],
+      cell:(ri,ci)=>ci===3?{font:{bold:true,color:{argb:'FF6D28D9'}}}:null}]);
+}
+
+/* ---------- KİRA PROJEKSİYONU (artış simülasyonu) ---------- */
+/* Her kiracı kendi artış ayında, o ay için tahmin edilen oranla zamlanır.
+   Oranlar: Ocak = başlangıç oranı, sonraki her ay "aylık düşüş" kadar azalır (elle de değiştirilebilir).
+   O yılın artışı zaten kaydedilmişse gerçek kayıt kullanılır. */
+let SIM=null,SF='';
+function simCfg(){
+  if(!SIM){const s=S.settings.sim||{};SIM={start:s.start??32,step:s.step??1.5,rates:Array.isArray(s.rates)&&s.rates.length===12?s.rates.slice():null}}
+  return SIM;
+}
+function simRates(){const c=simCfg();return c.rates||AYLAR.map((_,i)=>Math.max(0,Math.round((c.start-c.step*i)*100)/100))}
+function simSave(){if(ADMIN){S.settings.sim={start:SIM.start,step:SIM.step,rates:SIM.rates};save()}render()}
+function simSet(k,v,i){const c=simCfg();const n=money(v);
+  if(k==='start'||k==='step'){c[k]=n;c.rates=null}
+  else if(k==='rate'){const r=simRates();r[i]=n;c.rates=r}
+  simSave();
+}
+function simReset(){SIM={start:32,step:1.5,rates:null};simSave()}
+function simRow(t,Y){
+  const R=simRates(),im=+t.incMonth||(t.start?+t.start.slice(5,7):0),P=im?per(Y,im):null;
+  const first=!t.start||+t.start.slice(0,4)<Y;            // en az bir yıl dolmuş mu
+  const done=P&&incDone(t,P);                              // bu yılın artışı girilmiş mi
+  const apply=im&&first&&!done;
+  const rate=apply?R[im-1]:null;
+  const cur=AYLAR.map((_,i)=>expected(t,per(Y,i+1)));
+  const sim=cur.map((e,i)=>apply&&e&&i+1>=im?Math.round(e*(1+rate/100)):e);
+  const base=cur.find(e=>e)||0,after=apply?Math.round((cur[im-1]||base)*(1+rate/100)):null;
+  return {t,im,rate,done:!!done,first,cur,sim,yCur:cur.reduce((a,b)=>a+b,0),ySim:sim.reduce((a,b)=>a+b,0),base,after};
+}
+function simData(Y){
+  const rows=allT().filter(t=>!SF||t.district===SF).map(t=>simRow(t,Y)).filter(r=>r.ySim>0).sort((a,b)=>a.t.no-b.t.no);
+  const mSim=AYLAR.map((_,i)=>rows.reduce((s,r)=>s+r.sim[i],0)),mCur=AYLAR.map((_,i)=>rows.reduce((s,r)=>s+r.cur[i],0));
+  return {rows,mSim,mCur,ySim:mSim.reduce((a,b)=>a+b,0),yCur:mCur.reduce((a,b)=>a+b,0)};
+}
+function renderSim(){
+  const Y=S.settings.year,c=simCfg(),R=simRates(),D=simData(Y);
+  const dists=[...new Set(S.tenants.map(t=>t.district))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const diff=D.ySim-D.yCur,inc=D.rows.filter(r=>r.rate!==null);
+  let h=`<div class="banner">🔮 <b>${Y}</b> yılı için tahmini kira geliri. Her kiracı kendi <b>artış ayında</b>, o ay için aşağıda yazan oranla zamlanır. ${Y} artışı zaten girilmiş kiracılarda gerçek kayıt kullanılır. ${ADMIN?'Oranları değiştirince kaydedilir.':'Oranlarla oynayabilirsiniz; değişiklikler kaydedilmez.'}</div>`;
+  h+=`<div class="card"><h3>📉 Tahmini artış oranları (TÜFE 12 aylık ort.) <button class="btn sm r" onclick="simReset()">Varsayılana dön (%32, −1,5)</button></h3>
+   <div class="simctl"><label>Ocak oranı (%)<input inputmode="decimal" value="${String(c.start).replace('.',',')}" onchange="simSet('start',this.value)"></label>
+   <label>Her ay düşüş (puan)<input inputmode="decimal" value="${String(c.step).replace('.',',')}" onchange="simSet('step',this.value)"></label>
+   <div class="sm-mut" style="align-self:end">${c.rates?'⚠ Bazı aylar elle değiştirildi.':'Ay oranlarını tek tek de değiştirebilirsiniz.'}</div></div>
+   <div class="simrates">${AYLAR.map((a,i)=>`<label>${a.slice(0,3)}<input inputmode="decimal" value="${String(R[i]).replace('.',',')}" onchange="simSet('rate',this.value,${i})"><small>${D.rows.filter(r=>r.im===i+1&&r.rate!==null).length} kiracı</small></label>`).join('')}</div></div>`;
+  h+=`<div class="chips"><span class="sm-mut">Portföy:</span><button class="chip ${SF?'':'on'}" onclick="SF='';render()">Tümü</button>${dists.map(d=>`<button class="chip ${SF===d?'on':''}" onclick="SF='${esc(d)}';render()">${esc(d)}</button>`).join('')}</div>`;
+  const dec=D.mSim[11],jan=D.mSim[0];
+  h+=`<div class="kpis">
+   <div class="kpi"><div class="l">${Y} Artışsız beklenen</div><div class="v">${tl(D.yCur)}</div><div class="s">mevcut kiralarla</div></div>
+   <div class="kpi good"><div class="l">${Y} Tahmini gelir</div><div class="v">${tl(D.ySim)}</div><div class="s">artışlar dahil</div></div>
+   <div class="kpi"><div class="l">Artıştan gelen ek</div><div class="v" style="color:var(--grn)">+${tl(diff)}</div><div class="s">${pct(diff,D.yCur)} · ${inc.length} kiracı zamlanacak</div></div>
+   <div class="kpi"><div class="l">Aylık gelir: Ocak → Aralık</div><div class="v" style="font-size:17px">${tl(jan)} → ${tl(dec)}</div><div class="s">yıl içinde ${pct(dec-jan,jan)} artış</div></div></div>`;
+  const mx=Math.max(1,...D.mSim);
+  h+=`<div class="card"><h3>📊 Aylara göre tahmini toplam kira</h3><div class="simbars">${D.mSim.map((v,i)=>`<div class="sb"><div class="sbv" title="${tl(v)}">${(v/1e6).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})} mn</div><div class="sbt"><i style="height:${D.mCur[i]/mx*100}%"></i><b style="height:${(v-D.mCur[i])/mx*100}%"></b></div><div class="sbl">${AYLAR[i].slice(0,3)}</div></div>`).join('')}</div>
+   <div class="legend"><span><i style="background:#93c5fd"></i>Mevcut kira</span><span><i style="background:#10b981"></i>Tahmini artış</span><span>Değerler milyon ₺</span></div></div>`;
+  const cell=(r,i)=>{const v=r.sim[i];if(!v)return '<td class="r c-future">—</td>';const up=r.rate!==null&&i+1>=r.im;return `<td class="r${up?' c-inc':''}${up&&i+1===r.im?' c-inc1':''}">${num(v)}</td>`};
+  const incTxt=r=>!r.im?'<span class="sm-mut">artış ayı yok</span>':r.done?`<span class="tag t-grn">${AYLAR[r.im-1].slice(0,3)} · girildi</span>`:!r.first?'<span class="tag t-gry">ilk yıl</span>':`<b>${AYLAR[r.im-1].slice(0,3)}</b> %${String(r.rate).replace('.',',')}<div class="sm-mut">${num(r.base)} → <b style="color:var(--grn)">${num(r.after)}</b></div>`;
+  h+=`<div class="card"><h3>👥 Kiracı bazında aylık tahmin – ${Y} <button class="btn sm xl r" onclick="exportSimXlsx()">📊 Excel'e aktar</button></h3><div class="scroll"><table class="tbl simt"><thead><tr><th class="stk">Kiracı / Mülk</th><th>Artış</th>${AYLAR.map(a=>`<th class="r">${a.slice(0,3)}</th>`).join('')}<th class="r">Yıllık</th><th class="r">Ek gelir</th></tr></thead><tbody>
+   ${D.rows.map(r=>`<tr class="click${r.t.stopaj?' stp':''}" onclick="openDetail('${r.t.id}')"><td class="stk"><div class="nm">${esc(r.t.name)}</div><div class="sm-mut">${esc(mulk(r.t))}</div></td><td style="white-space:nowrap">${incTxt(r)}</td>${AYLAR.map((_,i)=>cell(r,i)).join('')}<td class="r"><b>${num(r.ySim)}</b></td><td class="r" style="color:var(--grn)">${r.ySim>r.yCur?'+'+num(r.ySim-r.yCur):'—'}</td></tr>`).join('')}
+   </tbody><tfoot><tr><td class="stk">TOPLAM (${D.rows.length})</td><td></td>${D.mSim.map(v=>`<td class="r">${num(v)}</td>`).join('')}<td class="r">${num(D.ySim)}</td><td class="r">+${num(diff)}</td></tr></tfoot></table></div>
+   <div class="legend"><span><i class="c-inc1"></i>Artış ayı</span><span><i class="c-inc"></i>Artışlı kira</span><span>Bu bir tahmindir; gerçek oranlar açıklanınca "Kira Artışları"ndan girilen artışlar esas alınır.</span></div></div>`;
+  return h;
+}
+function exportSimXlsx(){
+  const Y=S.settings.year,D=simData(Y),R=simRates(),c=simCfg();
+  const rows=D.rows.map(r=>[r.t.no,r.t.name,mulk(r.t),r.im?AYLAR[r.im-1]:'—',r.rate!==null?r.rate:null,r.base,...r.sim,r.ySim,r.ySim-r.yCur]);
+  xlsx(`Kira_Projeksiyonu_${Y}${SF?'_'+SF:''}`,[
+    {name:'Projeksiyon',title:`Kira Projeksiyonu – ${Y}`,sub:`${SF||'Tüm portföy'} · Ocak %${c.start} başlangıç, aylık ${String(c.step).replace('.',',')} puan düşüş${c.rates?' (bazı aylar elle düzeltildi)':''}`,freeze:3,zoom:90,
+      cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:28},{h:'Mülk',w:28},{h:'Artış Ayı',w:10,t:'c'},{h:'Oran',w:8,t:'p'},{h:'Mevcut Kira',w:13,t:'m'},...AYLAR.map(a=>({h:a,w:11.5,t:'n'})),{h:'Yıllık Tahmin',w:16,t:'m'},{h:'Ek Gelir',w:14,t:'m'}],
+      rows,total:['','TOPLAM','','','',D.rows.reduce((s,r)=>s+r.base,0),...D.mSim,D.ySim,D.ySim-D.yCur],
+      rowFill:ri=>D.rows[ri].t.stopaj?XLC.stp:null,
+      cell:(ri,ci,v)=>{const r=D.rows[ri];if(ci>=6&&ci<18){const m=ci-5;if(r.rate!==null&&m>=r.im)return m===r.im?{fill:XLC.inc1,font:{bold:true,color:{argb:'FF064E3B'}}}:{fill:XLC.inc,font:{color:{argb:'FF065F46'}}};return v?null:{font:{color:{argb:'FFCBD5E1'}}}}
+        if(ci===19&&v>0)return {font:{bold:true,color:{argb:'FF'+XLC.grn}}};if(ci===18||ci===1)return {font:{bold:true}};
+        if(ci===3&&r.done)return {font:{color:{argb:'FF'+XLC.grn}},fmt:'@'};if(ci===4&&r.rate===null)return {font:{color:{argb:'FF'+XLC.mut}}}},
+      notes:[[XLC.inc1,'■ Artış ayı'],[XLC.inc,'■ Artışlı kira'],[XLC.stp,'■ Stopajlı işyeri'],'Bu bir tahmindir. O yılın artışı "Kira Artışları"ndan girilmiş kiracılarda gerçek kayıt kullanılmıştır.']},
+    {name:'Aylık Özet',title:`Aylık Tahmini Gelir – ${Y}`,sub:SF||'Tüm portföy',filter:false,
+      cols:[{h:'Ay',w:14},{h:'Tahmini Oran',w:13,t:'p'},{h:'Zamlanan Kiracı',w:15,t:'n'},{h:'Artışsız',w:17,t:'m'},{h:'Tahmini',w:17,t:'m'},{h:'Fark',w:15,t:'m'}],
+      rows:AYLAR.map((a,i)=>[a,R[i],D.rows.filter(r=>r.im===i+1&&r.rate!==null).length,D.mCur[i],D.mSim[i],D.mSim[i]-D.mCur[i]]),
+      total:['TOPLAM','',D.rows.filter(r=>r.rate!==null).length,D.yCur,D.ySim,D.ySim-D.yCur],
+      cell:(ri,ci,v)=>ci===5&&v>0?{font:{bold:true,color:{argb:'FF'+XLC.grn}}}:ci===4?{font:{bold:true}}:null}]);
 }
 
 /* ---------- GECİKMELER ---------- */
@@ -666,7 +857,7 @@ function renderLate(){
    <div class="kpi"><div class="l">Borçlu kiracı</div><div class="v">${list.length}</div></div>
    <div class="kpi"><div class="l">1 aydan fazla geciken</div><div class="v">${list.filter(x=>x.d.months.length>1).length}</div></div>
    <div class="kpi"><div class="l">En uzun gecikme</div><div class="v">${list.length?Math.max(...list.map(x=>x.d.days))+' gün':'—'}</div></div></div>`;
-  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe)</h3>${list.length?`<table class="tbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Telefon</th><th>Geciken Aylar</th><th class="c">Gecikme</th><th class="r">Borç</th><th></th></tr></thead><tbody>
+  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe) <button class="btn sm xl r" onclick="exportLateXlsx()">📊 Excel'e aktar</button></h3>${list.length?`<table class="tbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Telefon</th><th>Geciken Aylar</th><th class="c">Gecikme</th><th class="r">Borç</th><th></th></tr></thead><tbody>
    ${list.map(({t,d})=>`<tr><td class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${esc(t.phone||'—')}</td>
     <td>${d.months.map(p=>`<span class="tag t-red" style="margin:1px">${pShort(p)}</span>`).join('')}</td><td class="c"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span></td>
     <td class="r" style="color:var(--red);font-weight:700">${tl(d.debt)}</td><td style="white-space:nowrap">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')} <button class="btn sm" onclick="openPayment('${t.id}','${d.months[0]}')">Ödeme al</button></td></tr>`).join('')}
@@ -691,7 +882,7 @@ function renderInc(){
      <td class="r">${tl(t.rent)}</td><td class="r">${isNaN(cap)?'':tl(t.rent*(1+cap/100))}</td>
      <td style="white-space:nowrap">${waBtn(t,msgInc(t,i.P),'Bildir')} <button class="btn sm pri" onclick="openIncrease('${t.id}','${i.P}')">Artış yap</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Bu ay veya gelecek ay artış dönemi gelen kiracı yok.</div>'}</div>`;
   // takvim
-  h+=`<div class="card"><h3>📅 ${Y} Artış Takvimi</h3><div class="months">${AYLAR.map((a,i)=>{
+  h+=`<div class="card"><h3>📅 ${Y} Artış Takvimi <button class="btn sm xl r" onclick="exportIncXlsx()">📊 Excel'e aktar</button></h3><div class="months">${AYLAR.map((a,i)=>{
     const P=per(Y,i+1);const ts=act.filter(t=>t.incMonth===i+1);
     return `<div class="mbox ${P===tp?'now':''}"><h4><span>${a}</span><span class="sm-mut">${ts.length} kiracı</span></h4>${ts.map(t=>{const dn=incDone(t,P);const sp=t.start&&P<=t.start.slice(0,7);
       const st=dn?`<span class="tag t-grn">✓ ${dn.old?'%'+((dn.new/dn.old-1)*100).toFixed(1):''}</span>`:sp?'<span class="tag t-gry">ilk yıl</span>':P<tp?'<span class="tag t-red">yapılmadı</span>':P===tp?'<span class="tag t-amb">bu ay</span>':`<span class="sm-mut">${num(t.rent)}</span>`;
@@ -711,7 +902,7 @@ function renderPays(){
   return `<div class="toolbar"><input type="search" placeholder="🔍 Kiracı ara…" value="${esc(F.q)}" oninput="F.q=this.value;drawPays()">
    <select onchange="F.pm=this.value;drawPays()"><option value="">${Y} – tüm aylar</option>${AYLAR.map((a,i)=>`<option value="${per(Y,i+1)}" ${F.pm===per(Y,i+1)?'selected':''}>${a}</option>`).join('')}</select>
    <select onchange="F.pmeth=this.value;drawPays()"><option value="">Banka + Elden</option><option ${F.pmeth==='Banka'?'selected':''}>Banka</option><option ${F.pmeth==='Elden'?'selected':''}>Elden</option></select>
-   <span class="sp"></span><button class="btn" onclick="exportPaysCsv()">⬇ CSV</button><button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="pWrap">${paysTable()}</div>`;
+   <span class="sp"></span><button class="btn xl" onclick="exportPaysXlsx()">📊 Excel</button><button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="pWrap">${paysTable()}</div>`;
 }
 function drawPays(){document.getElementById('pWrap').innerHTML=paysTable()}
 function paysList(){
@@ -732,6 +923,7 @@ function renderSettings(){
   return `<div class="card"><h3>Genel Ayarlar</h3>
    <div class="setrow"><div class="h">Takip başlangıç ayı<small>Gecikme hesabı bu aydan itibaren yapılır.</small></div><input type="month" value="${s.trackStart}" onchange="if(this.value){S.settings.trackStart=this.value;save();toast('Kaydedildi')}"></div>
    <div class="setrow"><div class="h">Yasal azami artış oranı (%)<small>Güncel TÜFE 12 aylık ortalaması. Boş = kontrol yok.</small></div><input type="text" inputmode="decimal" placeholder="örn. 35,5" value="${esc(s.maxRate)}" onchange="S.settings.maxRate=this.value?String(money(this.value)):'';save();toast('Kaydedildi')"></div>
+   <div class="setrow"><div class="h">Stopaj oranı (%)<small>İşyeri kiralarında kiracının kestiği oran. Programdaki kiralar net kabul edilir.</small></div><input type="text" inputmode="decimal" value="${String(stRate()).replace('.',',')}" onchange="const v=money(this.value);if(!(v>0&&v<100)){alert('0 ile 100 arasında bir oran girin.');this.value=String(stRate()).replace('.',',');return}S.settings.stopajRate=v;save();toast('Kaydedildi')"></div>
    <div class="setrow"><div class="h">Sözleşme uyarı süresi (gün)<small>Bitişine bu kadar gün kalan sözleşmeler uyarı verir.</small></div><input type="number" min="1" value="${s.warnDays}" onchange="S.settings.warnDays=+this.value||60;save();toast('Kaydedildi')"></div>
   </div>
   <div class="card"><h3>👥 Kullanıcılar <button class="btn sm pri r" onclick="openAddUser()">＋ Kullanıcı ekle</button><button class="btn sm" onclick="openLogs()">📜 Erişim kayıtları</button></h3>
@@ -742,8 +934,8 @@ function renderSettings(){
    <div class="toolbar"><button class="btn pri" onclick="backup()">⬇ Yedek al (JSON)</button>
    <label class="btn">⬆ Yedekten geri yükle<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0]);this.value=''"></label>
    <span class="sm-mut">Son yedek: ${s.lastBackup?fd(s.lastBackup):'hiç'}</span></div></div>
-  <div class="card"><h3>📤 Excel'e Aktarım</h3><div class="toolbar"><button class="btn" onclick="exportGridCsv()">Tahsilat tablosu ${s.year}</button><button class="btn" onclick="exportPaysCsv()">Ödeme kayıtları</button><button class="btn" onclick="exportTenantsCsv()">Kiracı listesi</button></div>
-   <p class="sm-mut">CSV dosyaları Excel'de doğrudan açılır (Türkçe karakterler ve ; ayıracı uyumlu).</p></div>`;
+  <div class="card"><h3>📤 Excel'e Aktarım</h3><div class="toolbar"><button class="btn xl" onclick="exportPanelXlsx()">Özet panel</button><button class="btn xl" onclick="exportGridXlsx()">Tahsilat tablosu ${s.year}</button><button class="btn xl" onclick="exportPaysXlsx()">Ödeme kayıtları</button><button class="btn xl" onclick="exportTenantsXlsx()">Kiracı listesi</button><button class="btn xl" onclick="exportLateXlsx()">Gecikmeler</button><button class="btn xl" onclick="exportIncXlsx()">Kira artışları</button><button class="btn xl" onclick="exportStopajXlsx()">Stopaj ${s.year}</button><button class="btn xl" onclick="exportSimXlsx()">Projeksiyon ${s.year}</button></div>
+   <p class="sm-mut">Biçimli Excel (.xlsx) dosyaları indirilir: başlıklı, renkli, toplamlı ve yazdırmaya hazır.</p></div>`;
 }
 
 /* ================== MODALLER ================== */
@@ -818,6 +1010,7 @@ function openTenantForm(tid){if(!ADMIN){if(tid)openDetail(tid);return}
    <label>Aylık elden alınan (₺)<input id="fCash" inputmode="decimal" value="${t.cashShare?num(t.cashShare):''}"></label>
    <label>Durum<select id="fSt"><option ${t.status==='Aktif'?'selected':''}>Aktif</option><option ${t.status==='Ayrıldı'?'selected':''}>Ayrıldı</option></select></label>
    <label>Ayrılış tarihi<input type="date" id="fLeft" value="${t.leftDate||''}"><span class="hint">Ayrıldıysa: bu aydan sonra kira beklenmez.</span></label>
+   <label class="full stpbox"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="fStp" ${t.stopaj?'checked':''} style="width:18px;height:18px;margin:0;flex:none"> Stopaj var (işyeri)</span><span class="hint">İşaretlenirse kiracı kirayı %${stRate()} stopaj keserek öder. Yukarıdaki kira <b>NET</b> (size geçen) tutardır; brüt ve stopaj buna göre hesaplanır.</span></label>
    <label class="full">Not<textarea id="fNote" rows="2">${esc(t.note||'')}</textarea></label>
   </div><datalist id="dlD">${ds.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="dlB">${bs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><div id="fErr"></div></div>
   <footer>${tid?`<button class="btn red left" onclick="delTenant('${tid}')">Kiracıyı sil</button>`:''}<button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="saveTenant('${tid||''}')">Kaydet</button></footer>`);
@@ -825,7 +1018,7 @@ function openTenantForm(tid){if(!ADMIN){if(tid)openDetail(tid);return}
 function saveTenant(tid){
   const g=id=>document.getElementById(id).value.trim();
   const d={name:g('fName'),phone:g('fPhone'),district:g('fDist'),building:g('fBld'),unit:g('fUnit'),start:g('fStart'),endDate:g('fEnd'),payDay:Math.min(31,Math.max(1,+g('fDay')||1)),
-    incMonth:+g('fInc')||0,rent:money(g('fRent')),deposit:money(g('fDep')),bankShare:money(g('fBank')),cashShare:money(g('fCash')),status:g('fSt'),leftDate:g('fLeft'),note:g('fNote')};
+    incMonth:+g('fInc')||0,rent:money(g('fRent')),deposit:money(g('fDep')),bankShare:money(g('fBank')),cashShare:money(g('fCash')),status:g('fSt'),leftDate:g('fLeft'),note:g('fNote'),stopaj:document.getElementById('fStp').checked};
   const miss=[];if(!d.name)miss.push('kiracı adı');if(!d.district)miss.push('ilçe');if(!d.building)miss.push('bina');if(!d.unit)miss.push('daire');if(!d.start)miss.push('sözleşme başlangıcı');if(!d.rent)miss.push('kira');
   if(miss.length){document.getElementById('fErr').innerHTML=`<div class="err">Eksik: ${miss.join(', ')}</div>`;return}
   if(!d.incMonth)d.incMonth=+d.start.slice(5,7);
@@ -907,6 +1100,7 @@ function openDetail(tid){
     <div>Telefon<b>${esc(t.phone||'—')}</b></div><div>Güncel kira<b>${tl(t.rent)}</b></div><div>Ödeme günü<b>Ayın ${t.payDay}. günü</b></div><div>Tahsilat şekli<b>${t.cashShare?(t.bankShare?`Banka ${num(t.bankShare)} + Elden ${num(t.cashShare)}`:'Elden'):'Banka'}</b></div>
     <div>Sözleşme başlangıcı<b>${fd(t.start)}</b></div><div>Sözleşme bitişi<b>${fd(t.endDate)}${c?` <span class="tag ${c.st==='expired'?'t-red':'t-amb'}">${c.st==='expired'?'doldu':c.left+' gün'}</span>`:''}</b></div><div>Artış ayı<b>${AYLAR[t.incMonth-1]||'—'}${i?` <span class="tag ${i.st==='overdue'?'t-red':i.st==='thisMonth'?'t-amb':'t-blu'}">${i.st==='overdue'?'gecikti':i.st==='thisMonth'?'bu ay':i.left+' gün'}</span>`:''}</b></div><div>Depozito<b>${tl(t.deposit)}</b></div>
    </div>
+   ${t.stopaj?`<div class="banner stp">🏛️ <b>Stopajlı işyeri</b> (%${stRate()}) · aylık net ${tl(t.rent)} → brüt ${tl(grossOf(t.rent))} · stopaj ${tl(stopOf(t.rent))} / ay</div>`:''}
    ${t.note?`<div class="banner">${esc(t.note)}</div>`:''}
    <b>${Y} Aylık Döküm</b>
    <table class="tbl" style="margin-top:6px"><thead><tr><th>Ay</th><th>Vade</th><th class="r">Beklenen</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Toplam</th><th class="r">Fark</th><th>Durum</th></tr></thead><tbody>${rows}</tbody>
@@ -919,20 +1113,171 @@ function openDetail(tid){
 
 /* ================== DIŞA AKTARIM & YEDEK ================== */
 function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-const csvC=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function csv(rows){return '﻿'+rows.map(r=>r.map(csvC).join(';')).join('\r\n')}
-function exportGridCsv(){
-  const ys=yearRange();const h=['No','İlçe','Bina','Daire','Kiracı','Telefon','Güncel Kira','Ödeme Günü','Artış Ayı',...AYLAR,'Yıllık Beklenen','Yıllık Tahsilat','Gecikmiş Borç','Durum'];
-  const rows=allT().map(t=>{const pd=ys.map(p=>paidO(t,p).total);return [t.no,t.district,t.building,t.unit,t.name,t.phone,t.rent,t.payDay,AYLAR[t.incMonth-1]||'',...pd,ys.reduce((s,p)=>s+expected(t,p),0),pd.reduce((a,b)=>a+b,0),debtInfo(t).debt,t.status]});
-  dl(`Tahsilat_${S.settings.year}.csv`,csv([h,...rows]),'text/csv');
+/* ================== BİÇİMLİ EXCEL (.xlsx) ==================
+   ExcelJS yalnızca "Excel" düğmesine basılınca yüklenir. Her sayfa: lacivert başlık bandı, altın çizgi,
+   yeşil sütun başlıkları, zebra satırlar, ₺ biçimi, dondurulmuş başlık, filtre, toplam satırı, yatay A4 baskı. */
+const XLC={navy:'0F2A3D',teal:'0F766E',gold:'C9A227',zebra:'F6F8FB',line:'E2E8F0',tot:'E6F4F1',stp:'F1EDFE',
+  paid:'DCFCE7',partial:'FEF9C3',late:'FEE2E2',plate:'FED7AA',wait:'DBEAFE',inc:'ECFDF5',inc1:'A7F3D0',red:'B91C1C',grn:'047857',amb:'B45309',mut:'64748B'};
+let XLP=null;
+function loadXL(){
+  if(window.ExcelJS)return Promise.resolve();
+  return XLP||(XLP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+    s.onload=()=>ok();s.onerror=()=>{XLP=null;s.remove();no(new Error('Excel kütüphanesi yüklenemedi; internet bağlantınızı kontrol edin.'))};document.head.appendChild(s)}));
 }
-function exportPaysCsv(){
-  const rows=[...S.payments].sort((a,b)=>a.date.localeCompare(b.date)).map(p=>{const t=T(p.tenantId)||{};return [p.date.split('-').reverse().join('.'),t.name,t.district,mulk(t),pName(p.period),p.method,p.amount,p.note]});
-  dl('Odeme_Kayitlari.csv',csv([['Ödeme Tarihi','Kiracı','İlçe','Mülk','Kira Dönemi','Şekil','Tutar','Not'],...rows]),'text/csv');
+const xDt=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return y?new Date(Date.UTC(y,m-1,d||1)):null};
+const XFMT={m:'#,##0 "₺";[Red]-#,##0 "₺";"–"',m2:'#,##0.00 "₺";[Red]-#,##0.00 "₺";"–"',n:'#,##0;-#,##0;""',p:'0.0"%"',d:'dd.mm.yyyy',i:'0'};
+const xAl=t=>['m','m2','n','p'].includes(t)?'right':['d','c','i'].includes(t)?'center':'left';
+const xFill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+const xBd=c=>{const s={style:'thin',color:{argb:'FF'+c}};return {top:s,left:s,bottom:s,right:s}};
+/* sheets: [{name,title,sub,cols:[{h,w,t,wrap}],rows:[[..]],total:[..],rowFill:(ri)=>hex,cell:(ri,ci,v)=>({fill,font,fmt}),freeze:n,notes:[..]}] */
+async function xlsx(file,sheets){
+  const btn=document.activeElement;if(btn&&btn.tagName==='BUTTON')btn.disabled=true;
+  try{
+    toast('Excel hazırlanıyor…');await loadXL();
+    const wb=new ExcelJS.Workbook();wb.creator='Kira Takip';wb.created=new Date();
+    const now=new Date(),stamp=fdt(now.toISOString());
+    for(const sh of sheets){
+      const n=sh.cols.length;
+      const ws=wb.addWorksheet(sh.name.replace(/[\\\/?*\[\]:]/g,'').slice(0,31),{
+        views:[{state:'frozen',xSplit:sh.freeze||0,ySplit:4,showGridLines:false,zoomScale:sh.zoom||100}],
+        pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printTitlesRow:'4:4',
+          margins:{left:0.35,right:0.35,top:0.45,bottom:0.55,header:0.2,footer:0.25}},
+        headerFooter:{oddFooter:`&L&8&K64748BKira Takip · ${sh.title}&C&8&K64748BSayfa &P / &N&R&8&K64748B${stamp}`}});
+      ws.columns=sh.cols.map(c=>({width:Math.max(c.w||14,String(c.h).length*1.05+(sh.filter===false?2:5))}));
+      const totW=ws.columns.reduce((s,c)=>s+c.width,0),lines=(txt,k)=>Math.max(1,Math.ceil(String(txt).length*k/totW));
+      // başlık bandı
+      ws.mergeCells(1,1,1,n);const t=ws.getCell(1,1);t.value=sh.title;
+      t.font={name:'Calibri',size:17,bold:true,color:{argb:'FFFFFFFF'}};t.alignment={vertical:'middle',indent:1};ws.getRow(1).height=34;
+      ws.mergeCells(2,1,2,n);const s=ws.getCell(2,1);s.value=`${sh.sub?sh.sub+'   ·   ':''}Hazırlanma: ${stamp}${ME?'   ·   '+ME.name:''}`;
+      s.font={size:10,italic:true,color:{argb:'FFCBD5E1'}};s.alignment={vertical:'top',indent:1,wrapText:true};ws.getRow(2).height=6+14*lines(s.value,1.05);
+      ws.getRow(3).height=4;
+      for(let c=1;c<=n;c++){ws.getCell(1,c).fill=xFill(XLC.navy);ws.getCell(2,c).fill=xFill(XLC.navy);ws.getCell(3,c).fill=xFill(XLC.gold)}
+      // sütun başlıkları
+      const hr=ws.getRow(4);hr.height=30;
+      sh.cols.forEach((c,i)=>{const x=hr.getCell(i+1);x.value=c.h;x.font={bold:true,size:10,color:{argb:'FFFFFFFF'}};x.fill=xFill(XLC.teal);
+        x.alignment={vertical:'middle',horizontal:xAl(c.t)==='left'?'left':'center',wrapText:true,indent:xAl(c.t)==='left'?1:0};x.border=xBd('0B5C56')});
+      // veri
+      sh.rows.forEach((r,ri)=>{const row=ws.getRow(5+ri);row.height=sh.rowH||19;const base=(sh.rowFill&&sh.rowFill(ri))||(ri%2?XLC.zebra:'FFFFFF');
+        sh.cols.forEach((c,ci)=>{const v=r[ci],x=row.getCell(ci+1);x.value=(v===''||v===undefined)?null:v;
+          const st=(sh.cell&&sh.cell(ri,ci,v))||{};x.numFmt=st.fmt||XFMT[c.t]||'General';
+          x.font={size:10,...(st.font||{})};x.fill=xFill(st.fill||base);x.border=xBd(XLC.line);
+          x.alignment={vertical:'middle',horizontal:st.al||xAl(c.t),wrapText:!!c.wrap,indent:xAl(c.t)==='left'?1:0}})});
+      let last=4+sh.rows.length;
+      if(sh.rows.length&&sh.filter!==false)ws.autoFilter={from:{row:4,column:1},to:{row:last,column:n}};
+      if(!sh.rows.length){last++;ws.mergeCells(last,1,last,n);const e=ws.getCell(last,1);e.value='Kayıt yok.';e.font={italic:true,color:{argb:'FF'+XLC.mut}};e.alignment={horizontal:'center'}}
+      // toplam
+      if(sh.total){last++;const row=ws.getRow(last);row.height=24;
+        sh.cols.forEach((c,ci)=>{const v=sh.total[ci],x=row.getCell(ci+1);x.value=(v===''||v===undefined)?null:v;x.numFmt=XFMT[c.t]||'General';
+          x.font={bold:true,size:10.5,color:{argb:'FF'+XLC.navy}};x.fill=xFill(XLC.tot);x.alignment={vertical:'middle',horizontal:xAl(c.t),indent:xAl(c.t)==='left'?1:0};
+          x.border={top:{style:'medium',color:{argb:'FF'+XLC.teal}},bottom:{style:'medium',color:{argb:'FF'+XLC.teal}},left:{style:'thin',color:{argb:'FF'+XLC.line}},right:{style:'thin',color:{argb:'FF'+XLC.line}}}})}
+      // notlar / açıklamalar
+      if(sh.notes&&sh.notes.length){last++;
+        for(const nt of sh.notes){last++;ws.mergeCells(last,1,last,n);const x=ws.getCell(last,1);
+          if(Array.isArray(nt)){x.value=nt[1];x.fill=xFill(nt[0]);x.font={size:9.5,bold:true,color:{argb:'FF334155'}};x.alignment={indent:1,vertical:'middle'};ws.getRow(last).height=17}
+          else{x.value=nt;x.font={size:9.5,italic:true,color:{argb:'FF'+XLC.mut}};x.alignment={indent:1,wrapText:true,vertical:'top'};ws.getRow(last).height=4+13*lines(nt,1.0)}}}
+    }
+    const buf=await wb.xlsx.writeBuffer();
+    dl(file.replace(/[^\wçğıöşüÇĞİÖŞÜ\-]+/g,'_')+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    toast('Excel dosyası indirildi');
+  }catch(e){alert('Excel dosyası oluşturulamadı: '+e.message)}
+  finally{if(btn&&btn.tagName==='BUTTON')btn.disabled=false}
 }
-function exportTenantsCsv(){
-  const rows=allT().map(t=>[t.no,t.district,t.building,t.unit,t.name,t.phone,fd(t.start),t.endDate?fd(t.endDate):'',t.payDay,AYLAR[t.incMonth-1]||'',t.rent,t.bankShare,t.cashShare,t.deposit,t.status,t.note]);
-  dl('Kiracilar.csv',csv([['No','İlçe','Bina','Daire','Kiracı','Telefon','Sözleşme Başl.','Sözleşme Bitiş','Ödeme Günü','Artış Ayı','Kira','Banka','Elden','Depozito','Durum','Not'],...rows]),'text/csv');
+const xStFill={paid:XLC.paid,partial:XLC.partial,late:XLC.late,plate:XLC.plate,wait:XLC.wait};
+const xStTxt={paid:'Ödendi',partial:'Kısmi',late:'Gecikti',plate:'Kısmi–gecikti',wait:'Bekleniyor',future:'',na:''};
+const pfTxt=()=>PF?PF+' portföyü':'Tüm portföy';
+
+/* ---- Özet Panel ---- */
+function exportPanelXlsx(){
+  const Y=S.settings.year,ys=yearRange(),td=today(),TS=S.settings.trackStart;
+  const all=S.tenants.filter(t=>!PF||t.district===PF),act=all.filter(t=>t.status==='Aktif');
+  const mE=Array(12).fill(0),mB=Array(12).fill(0),mC=Array(12).fill(0);
+  for(const t of all)ys.forEach((p,i)=>{mE[i]+=expected(t,p);const o=paidO(t,p);mB[i]+=o.bank;mC[i]+=o.cash});
+  const yE=mE.reduce((a,b)=>a+b,0),yB=mB.reduce((a,b)=>a+b,0),yC=mC.reduce((a,b)=>a+b,0),debt=all.reduce((s,t)=>s+debtInfo(t).debt,0);
+  const monthly=act.reduce((s,t)=>s+(+t.rent||0),0),stp=act.filter(t=>t.stopaj);
+  const kp=[['Aktif kiracı sayısı',act.length,'n'],['Aylık toplam kira (net)',monthly,'m'],['Ortalama kira',act.length?monthly/act.length:0,'m'],
+    [Y+' beklenen yıllık kira',yE,'m'],[Y+' tahsil edilen',yB+yC,'m'],['   · bankaya yatan',yB,'m'],['   · elden alınan',yC,'m'],['Tahsilat oranı (yıl)',yE?(yB+yC)/yE*100:0,'p'],
+    ['Kalan (yıl sonuna kadar)',Math.max(0,yE-yB-yC),'m'],['Gecikmiş alacak',debt,'m'],['Toplam depozito',act.reduce((s,t)=>s+(+t.deposit||0),0),'m'],
+    ['Stopajlı işyeri sayısı',stp.length,'n'],['Stopajlı işyerlerinin aylık kirası',stp.reduce((s,t)=>s+(+t.rent||0),0),'m']];
+  const dists=[...new Set(S.tenants.map(t=>t.district))].sort((a,b)=>a.localeCompare(b,'tr'));
+  const dr=dists.map(d=>{const ts=S.tenants.filter(t=>t.district===d),a=ts.filter(t=>t.status==='Aktif');const e=ts.reduce((s,t)=>s+ys.reduce((x,p)=>x+expected(t,p),0),0),pd=ts.reduce((s,t)=>s+ys.reduce((x,p)=>x+paidO(t,p).total,0),0);
+    return [d,a.length,a.reduce((s,t)=>s+(+t.rent||0),0),e,pd,e?pd/e*100:0,ts.reduce((s,t)=>s+debtInfo(t).debt,0)]});
+  const sum=i=>dr.reduce((s,r)=>s+r[i],0);
+  xlsx(`Ozet_Panel_${Y}${PF?'_'+PF:''}`,[
+    {name:'Özet',title:`Özet Panel – ${Y}`,sub:pfTxt(),cols:[{h:'Gösterge',w:42},{h:'Değer',w:22,t:'m'}],rows:kp.map(k=>[k[0],k[1]]),
+      cell:(ri)=>({fmt:XFMT[kp[ri][2]],font:kp[ri][0].startsWith('   ')?{color:{argb:'FF'+XLC.mut}}:{bold:true}}),filter:false,rowH:21},
+    {name:'Aylık Performans',title:`Aylık Tahsilat Performansı – ${Y}`,sub:pfTxt(),
+      cols:[{h:'Ay',w:14},{h:'Beklenen',w:16,t:'m'},{h:'Banka',w:16,t:'m'},{h:'Elden',w:16,t:'m'},{h:'Toplam Tahsilat',w:18,t:'m'},{h:'Fark',w:16,t:'m'},{h:'Oran',w:10,t:'p'}],
+      rows:AYLAR.map((a,i)=>[a,mE[i],mB[i],mC[i],mB[i]+mC[i],mE[i]-mB[i]-mC[i],mE[i]?(mB[i]+mC[i])/mE[i]*100:0]),
+      total:['TOPLAM',yE,yB,yC,yB+yC,yE-yB-yC,yE?(yB+yC)/yE*100:0],filter:false,
+      cell:(ri,ci,v)=>ci===6&&mE[ri]?{font:{bold:true,color:{argb:'FF'+(v>=95?XLC.grn:v>=80?XLC.amb:ys[ri]<=perOf(td)?XLC.red:XLC.mut)}}}:null},
+    {name:'Portföyler',title:`Portföy Karşılaştırması – ${Y}`,sub:'Tüm ilçeler',
+      cols:[{h:'İlçe',w:20},{h:'Aktif Kiracı',w:12,t:'n'},{h:'Aylık Kira',w:16,t:'m'},{h:Y+' Beklenen',w:18,t:'m'},{h:Y+' Tahsil',w:18,t:'m'},{h:'Oran',w:10,t:'p'},{h:'Gecikmiş',w:16,t:'m'}],
+      rows:dr,total:['TOPLAM',sum(1),sum(2),sum(3),sum(4),sum(3)?sum(4)/sum(3)*100:0,sum(6)],cell:(ri,ci,v)=>ci===6&&v>0?{font:{bold:true,color:{argb:'FF'+XLC.red}}}:null}
+  ]);
+}
+/* ---- Tahsilat tablosu ---- */
+function exportGridXlsx(){
+  const Y=S.settings.year,ys=yearRange(),list=allT().filter(matchT);
+  const rows=list.map(t=>{const pd=ys.map(p=>paidO(t,p).total);return [t.no,t.name,t.district,mulk(t),t.rent,t.payDay,...pd,ys.reduce((s,p)=>s+expected(t,p),0),pd.reduce((a,b)=>a+b,0),debtInfo(t).debt]});
+  const st=list.map(t=>ys.map(p=>cellSt(t,p)));
+  const col=i=>rows.reduce((s,r)=>s+(+r[i]||0),0);
+  xlsx(`Tahsilat_${Y}`,[{name:'Tahsilat '+Y,title:`Tahsilat Tablosu – ${Y}`,sub:`${list.length} kiracı · hücreler tahsil edilen tutarı gösterir`,freeze:2,zoom:90,
+    cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:30},{h:'İlçe',w:13},{h:'Mülk',w:30},{h:'Aylık Kira',w:13,t:'m'},{h:'Gün',w:6,t:'i'},...AYLAR.map(a=>({h:a,w:11.5,t:'n'})),{h:'Yıllık Beklenen',w:15,t:'m'},{h:'Yıllık Tahsilat',w:15,t:'m'},{h:'Gecikmiş',w:13,t:'m'}],
+    rows,total:['','TOPLAM','','',col(4),'',...AYLAR.map((_,i)=>col(6+i)),col(18),col(19),col(20)],
+    rowFill:ri=>list[ri].stopaj?XLC.stp:null,
+    cell:(ri,ci,v)=>{if(ci>=6&&ci<18){const s=st[ri][ci-6];const f=xStFill[s];return f?{fill:f,font:s==='late'||s==='plate'?{bold:true,color:{argb:'FF'+XLC.red}}:s==='paid'?{color:{argb:'FF'+XLC.grn}}:{}}:{font:{color:{argb:'FFCBD5E1'}}}}
+      if(ci===20&&v>0)return {font:{bold:true,color:{argb:'FF'+XLC.red}}};if(ci===1)return {font:{bold:true}}},
+    notes:[[XLC.paid,'■ Ödendi'],[XLC.partial,'■ Kısmi ödeme'],[XLC.wait,'■ Bu ay – vadesi gelmedi'],[XLC.late,'■ Gecikti'],[XLC.plate,'■ Kısmi – gecikti'],[XLC.stp,'■ Stopajlı işyeri (satır)']]}]);
+}
+/* ---- Kiracılar ---- */
+function exportTenantsXlsx(){
+  const list=allT().filter(matchT);
+  const rows=list.map(t=>[t.no,t.name,t.phone,t.district,t.building,t.unit,xDt(t.start),xDt(t.endDate),t.payDay,AYLAR[t.incMonth-1]||'',t.rent,t.bankShare,t.cashShare,t.deposit,t.stopaj?'Var':'—',debtInfo(t).debt,t.status,t.note]);
+  const c=i=>rows.reduce((s,r)=>s+(+r[i]||0),0);
+  xlsx('Kiracilar',[{name:'Kiracılar',title:'Kiracı Listesi',sub:`${list.length} kiracı${F.ilce?' · '+F.ilce:''}${F.st?' · '+F.st:''}`,freeze:2,
+    cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:30},{h:'Telefon',w:15},{h:'İlçe',w:13},{h:'Bina',w:24},{h:'Daire / Mülk',w:14},{h:'Sözleşme Başl.',w:13,t:'d'},{h:'Sözleşme Bitiş',w:13,t:'d'},{h:'Ödeme Günü',w:9,t:'i'},{h:'Artış Ayı',w:11,t:'c'},
+      {h:'Aylık Kira (net)',w:15,t:'m'},{h:'Banka',w:13,t:'m'},{h:'Elden',w:13,t:'m'},{h:'Depozito',w:13,t:'m'},{h:'Stopaj',w:8,t:'c'},{h:'Gecikmiş',w:13,t:'m'},{h:'Durum',w:10,t:'c'},{h:'Not',w:30,wrap:true}],
+    rows,total:['',`${list.length} kiracı`,'','','','','','','','',c(10),c(11),c(12),c(13),'',c(15),'',''],
+    rowFill:ri=>list[ri].stopaj?XLC.stp:null,
+    cell:(ri,ci,v)=>ci===1?{font:{bold:true}}:ci===14&&v==='Var'?{font:{bold:true,color:{argb:'FF6D28D9'}}}:ci===15&&v>0?{font:{bold:true,color:{argb:'FF'+XLC.red}}}:ci===16?{font:{bold:true,color:{argb:'FF'+(v==='Aktif'?XLC.grn:XLC.mut)}}}:null,
+    notes:[[XLC.stp,'■ Stopajlı işyeri']]}]);
+}
+/* ---- Gecikmeler ---- */
+function exportLateXlsx(){
+  const td=today(),list=S.tenants.map(t=>({t,d:debtInfo(t)})).filter(x=>x.d.debt>0).sort((a,b)=>b.d.debt-a.d.debt);
+  xlsx(`Gecikmeler_${isoD(td)}`,[{name:'Gecikmeler',title:'Gecikmiş Kiralar',sub:`${fd(td)} itibarıyla · ${list.length} kiracı`,freeze:2,
+    cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:30},{h:'Mülk',w:32},{h:'Telefon',w:15},{h:'Geciken Aylar',w:34,wrap:true},{h:'Ay Sayısı',w:9,t:'i'},{h:'En Eski (gün)',w:11,t:'i'},{h:'Borç',w:15,t:'m'}],
+    rows:list.map(({t,d})=>[t.no,t.name,mulk(t),t.phone,d.months.map(pShort).join(', '),d.months.length,d.days,d.debt]),
+    total:['','TOPLAM','','','',list.reduce((s,x)=>s+x.d.months.length,0),'',list.reduce((s,x)=>s+x.d.debt,0)],
+    cell:(ri,ci,v)=>ci===7?{font:{bold:true,color:{argb:'FF'+XLC.red}}}:ci===6?{fill:v>60?XLC.late:v>30?XLC.plate:XLC.partial,font:{bold:true}}:ci===1?{font:{bold:true}}:null}]);
+}
+/* ---- Kira artışları ---- */
+function exportIncXlsx(){
+  const Y=S.settings.year,tp=perOf(today()),cap=parseFloat(S.settings.maxRate),act=active();
+  const cal=[];AYLAR.forEach((a,i)=>{const P=per(Y,i+1);act.filter(t=>t.incMonth===i+1).forEach(t=>{const dn=incDone(t,P),sp=t.start&&P<=t.start.slice(0,7);
+    cal.push([a,t.name,mulk(t),dn?dn.old:t.rent,dn?dn.new:null,dn&&dn.old?(dn.new/dn.old-1)*100:null,dn?'Yapıldı':sp?'İlk yıl':P<tp?'Yapılmadı':P===tp?'Bu ay':'Bekliyor'])})});
+  const ch=[...S.changes].sort((a,b)=>b.date.localeCompare(a.date));
+  const stc={Yapıldı:[XLC.paid,XLC.grn],'Yapılmadı':[XLC.late,XLC.red],'Bu ay':[XLC.partial,XLC.amb],'İlk yıl':['F1F5F9',XLC.mut],Bekliyor:[XLC.wait,'1D4ED8']};
+  xlsx(`Kira_Artislari_${Y}`,[
+    {name:'Artış Takvimi',title:`Kira Artış Takvimi – ${Y}`,sub:isNaN(cap)?'Yasal azami oran girilmemiş':`Yasal azami artış oranı: %${cap}`,freeze:2,
+      cols:[{h:'Ay',w:12},{h:'Kiracı',w:30},{h:'Mülk',w:32},{h:'Eski / Güncel Kira',w:17,t:'m'},{h:'Yeni Kira',w:15,t:'m'},{h:'Oran',w:9,t:'p'},{h:'Durum',w:13,t:'c'}],rows:cal,
+      rowFill:ri=>AYLAR.indexOf(cal[ri][0])%2?XLC.zebra:'FFFFFF',
+      cell:(ri,ci,v)=>ci===6&&stc[v]?{fill:stc[v][0],font:{bold:true,color:{argb:'FF'+stc[v][1]}}}:ci===0?{font:{bold:true,color:{argb:'FF'+XLC.teal}}}:null},
+    {name:'Artış Geçmişi',title:'Kira Artış Geçmişi',sub:`${ch.length} kayıt`,freeze:3,
+      cols:[{h:'Tarih',w:12,t:'d'},{h:'Geçerli Dönem',w:15},{h:'Kiracı',w:30},{h:'Eski Kira',w:14,t:'m'},{h:'Yeni Kira',w:14,t:'m'},{h:'Oran',w:9,t:'p'},{h:'Yasal Sınır',w:13,t:'c'},{h:'Not',w:34,wrap:true}],
+      rows:ch.map(c=>{const t=T(c.tenantId),r=c.old?(c.new/c.old-1)*100:0;return [xDt(c.date),pName(c.from),t?t.name:'(silinmiş)',c.old,c.new,r,isNaN(cap)?'—':r>cap+0.0001?'Aşıyor':'Uygun',c.note||'']}),
+      cell:(ri,ci,v)=>ci===6&&v==='Aşıyor'?{fill:XLC.late,font:{bold:true,color:{argb:'FF'+XLC.red}}}:ci===6&&v==='Uygun'?{font:{color:{argb:'FF'+XLC.grn}}}:null}]);
+}
+/* ---- Ödeme kayıtları (ekrandaki süzgece göre) ---- */
+function exportPaysXlsx(){
+  const L=paysList().slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const rows=L.map(p=>{const t=T(p.tenantId)||{};return [xDt(p.date),t.name||'(silinmiş)',t.district||'',t.name?mulk(t):'',pName(p.period),p.method,p.amount,p.note||'']});
+  const b=L.filter(p=>p.method!=='Elden').reduce((s,p)=>s+(+p.amount||0),0),c=L.filter(p=>p.method==='Elden').reduce((s,p)=>s+(+p.amount||0),0);
+  xlsx(`Odeme_Kayitlari_${F.pm||S.settings.year}`,[{name:'Ödemeler',title:'Ödeme Kayıtları',sub:`${F.pm?pName(F.pm):S.settings.year+' – tüm aylar'}${F.pmeth?' · '+F.pmeth:''} · ${L.length} ödeme`,freeze:2,
+    cols:[{h:'Ödeme Tarihi',w:13,t:'d'},{h:'Kiracı',w:30},{h:'İlçe',w:13},{h:'Mülk',w:32},{h:'Kira Dönemi',w:15},{h:'Şekil',w:9,t:'c'},{h:'Tutar',w:15,t:'m'},{h:'Not',w:30,wrap:true}],
+    rows,total:['','TOPLAM','','','','',b+c,''],
+    cell:(ri,ci,v)=>ci===5?{font:{bold:true,color:{argb:'FF'+(v==='Elden'?XLC.amb:'1D4ED8')}}}:null,
+    notes:[`Banka: ${tl(b)}   ·   Elden: ${tl(c)}`]}]);
 }
 /* ---- Masaüstü sürümünden alınan şifreli yedekleri açabilmek için ---- */
 const te=new TextEncoder(),tdc=new TextDecoder();
@@ -979,11 +1324,12 @@ function showLogin(msg,mode){
 function hideLock(){document.getElementById('lock').classList.add('hidden');document.querySelector('.app').style.visibility=''}
 function setMe(p){ME={id:p.id,name:p.name||p.email,email:p.email,role:p.role};ADMIN=p.role==='admin';document.body.classList.toggle('ro',!ADMIN);
   document.getElementById('meBox').innerHTML=`<div style="color:#fff;font-weight:600">${esc(ME.name)}</div><div>${ADMIN?'Yönetici':'İzleyici (salt okunur)'}</div>
-   <div style="display:flex;gap:6px;margin-top:8px"><button class="lockbtn" style="margin:0" onclick="openMyPw()">🔑 Şifrem</button><button class="lockbtn" style="margin:0" onclick="logout()">Çıkış</button></div>`}
+   <div style="display:flex;gap:6px;margin-top:8px"><button class="lockbtn" style="margin:0" onclick="openMyPw()">🔑 Şifrem</button><button class="lockbtn" style="margin:0" onclick="logout()">Çıkış</button></div>
+   <a href="#" class="ver" style="text-decoration:none" onclick="showWhatsNew();return false">Sürüm ${APP_VER} · yenilikler</a>`}
 async function afterLogin(user){
   const p=await q(SB.from('profiles').select('id,email,name,role,active').eq('id',user.id).maybeSingle());
   if(!p||!p.active){await SB.auth.signOut();showLogin('Hesabınız henüz etkinleştirilmedi. Program yöneticisine başvurun.');return false}
-  setMe(p);await loadData();hideLock();render();return true;
+  setMe(p);await loadData();hideLock();render();checkSeenVer();return true;
 }
 async function doLogin(){
   const u=document.getElementById('lgUser').value.trim(),p=document.getElementById('lgPass').value,b=document.getElementById('lgBtn'),e=document.getElementById('lockErr');
@@ -1085,6 +1431,43 @@ setInterval(async()=>{
   try{const r=await q(SB.from('app_state').select('version').eq('id',1).maybeSingle());const v=r?r.version:0;
     if(v!==VER){await saveChain;await loadData();render();toast('Veriler güncellendi')}}catch(e){}
 },60000);
+
+/* ================== SÜRÜM ==================
+   Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
+   Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
+   sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
+const APP_VER='2.0';
+const APP_NOTES=[
+  ['2.0','16.12.2026',['Excel aktarımları artık biçimli .xlsx: başlık bandı, renkli durum hücreleri, toplam satırı, filtre, yazdırmaya hazır sayfa',
+    'Tüm sekmelerde "📊 Excel" düğmesi (Özet Panel, Gecikmeler ve Kira Artışları dahil)',
+    'Yeni sekme: 🔮 Kira Projeksiyonu – aylık tahmini artış oranlarıyla yıllık gelir simülasyonu',
+    'Yeni sekme: 🏛️ Stopaj / Beyanname – işyeri kiralarında brüt ve stopaj hesabı',
+    'Kiracılar listesinde stopajlı işyerleri renkli gösterilir',
+    'Özet Panel\'de ilçe seçince o ilçenin kiracı listesi de görünür',
+    'Sürüm numarası ve güncelleme bildirimi']],
+  ['1.1','—',['Telefon ve tablet uyumu, ana ekrana eklenebilen uygulama simgesi']],
+  ['1.0','—',['İlk web sürümü: 1 yönetici + 4 izleyici, Supabase ile güvenli giriş']]
+];
+function showWhatsNew(all){
+  const [v,d,items]=APP_NOTES[0];
+  showModal(`${hdr('🎉 Program güncellendi')}<div class="body">
+   <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><div style="font-size:22px;font-weight:800;color:var(--acc)">Sürüm ${v}</div><div class="sm-mut">${d}</div></div>
+   <b>Yenilikler</b><ul class="vnotes">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   ${APP_NOTES.length>1?`<div class="vhist"><b class="sm-mut">Önceki sürümler</b>${APP_NOTES.slice(1).map(([v2,d2,it])=>`<div class="sm-mut" style="margin-top:6px"><b>${v2}</b> – ${it.map(esc).join(' · ')}</div>`).join('')}</div>`:''}
+  </div><footer><button class="btn pri" onclick="closeModal()">Tamam</button></footer>`);
+  try{localStorage.setItem('kiraTakip.seenVer',APP_VER)}catch(e){}
+}
+function checkSeenVer(){let s=null;try{s=localStorage.getItem('kiraTakip.seenVer')}catch(e){}if(s!==APP_VER)setTimeout(()=>showWhatsNew(),400)}
+const verNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/Math.pow(1000,i),0);
+async function checkNewVer(){
+  if(document.hidden||!document.getElementById('verBar').classList.contains('hidden'))return;
+  try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const APP_VER='([\d.]+)'/);
+    if(m&&verNum(m[1])>verNum(APP_VER)){document.getElementById('verBarTxt').textContent=`Yeni sürüm yayınlandı (v${m[1]}).`;document.getElementById('verBar').classList.remove('hidden')}}catch(e){}
+}
+async function reloadForUpdate(){try{await saveChain}catch(e){}location.reload()}
+document.getElementById('verTag').textContent='Sürüm '+APP_VER;
+setInterval(checkNewVer,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewVer()});
 
 /* ================== AÇILIŞ ================== */
 (async function boot(){
