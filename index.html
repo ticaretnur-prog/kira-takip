@@ -174,6 +174,7 @@ table{border-collapse:collapse;width:100%}
 .tbl tr.stp td{background:#f5f3ff}.tbl tr.stp:hover td{background:#ede9fe}
 .t-stp{background:#ede9fe;color:#6d28d9}
 .banner.stp{background:#f5f3ff;color:#5b21b6}
+.tic{display:inline-block;width:1.4em;margin-right:4px;text-align:center;font-size:15px}
 .legend-stp{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}.legend-stp i{width:14px;height:14px;border-radius:3px;background:#ede9fe;border:1px solid #ddd6fe}
 .lockbox input[type=text]{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;margin-top:8px}
 .lockbox input[type=text]:focus{outline:2px solid var(--acc2);border-color:transparent}
@@ -701,14 +702,16 @@ function gridTable(){
 
 /* ---------- KİRACILAR ---------- */
 function renderTenants(){
-  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp"><i></i>Stopajlı işyeri</span><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
+  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp">🏭 Stopajlı işyeri · 🏠 Konut · 🏞️ Arsa</span><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
 }
+/* Kiracı türü simgesi: arsa → arazi, stopajlı işyeri → fabrika, diğerleri → ev */
+function tIcon(t){const a=unitType(t)==='Arsa';const [i,l]=a?['🏞️','Arsa / arazi']:t.stopaj?['🏭','Stopajlı işyeri']:['🏠','Konut / stopajsız'];return `<span class="tic" title="${l}">${i}</span>`}
 function drawTenants(){document.getElementById('tWrap').innerHTML=tenantsTable()}
 function tenantsTable(){
   const list=allT().filter(matchT);
   const rows=list.map(t=>{const d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
     const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">gelecek ay</span>':'';
-    return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
+    return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${tIcon(t)}${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
      <td><div>${esc(mulk(t))}</div><div class="sm-mut">${esc(t.district)}${t.rooms?' · '+esc(t.rooms):''}</div></td><td class="r"><b>${tl(t.rent)}</b>${t.cashShare?`<div class="sm-mut">B ${num(t.bankShare)} / E ${num(t.cashShare)}</div>`:''}</td>
      <td class="c">${t.payDay}</td><td>${AYLAR[t.incMonth-1]||'—'} ${it}</td><td>${fd(t.start)}${c?`<div><span class="tag ${c.st==='expired'?'t-red':'t-amb'}">${c.st==='expired'?'süre doldu':c.left+' gün'}</span></div>`:''}</td>
      <td class="r">${tl(t.deposit)}</td><td class="r" style="color:${d.debt?'var(--red)':'var(--mut)'};font-weight:700">${d.debt?tl(d.debt):'—'}</td>
@@ -1517,6 +1520,7 @@ const APP_NOTES=[
     'DASK poliçe bitiş tarihi: bitişi yaklaşan / dolan poliçeler Özet Panel\'de uyarı verir',
     'Elektrik, su, doğalgaz ve internet abone numaraları; kefil adı ve telefonu; kiracı e-postası',
     'Kiracılar listesinde yeni "Alan (m²)" sütunu: m², kira / m² ve portföy ortalaması',
+    'Kiracılar listesinde tür simgeleri: 🏭 stopajlı işyeri, 🏠 konut, 🏞️ arsa',
     'Kiracı Excel\'inde yeni "Mülk & İletişim" sayfası; Özet Excel\'inde toplam alan ve ortalama kira / m²']],
   ['2.0','16.12.2026',['Excel aktarımları artık biçimli .xlsx: başlık bandı, renkli durum hücreleri, toplam satırı, filtre, yazdırmaya hazır sayfa',
     'Tüm sekmelerde "📊 Excel" düğmesi (Özet Panel, Gecikmeler ve Kira Artışları dahil)',
