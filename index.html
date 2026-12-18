@@ -2346,15 +2346,9 @@ setInterval(async()=>{
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.4';
+const APP_VER='2.5';
 const APP_NOTES=[
-  ['2.4','18.12.2026',['Yeni premium görünüm: gündüz (açık) ve gece (koyu) renkleri, telefon gece modundaysa kendiliğinden koyu olur',
-    'Özet Panel\'de ayın tahsilatı halka şeklinde; altında ayın günleri — bir güne dokununca o gün ödeyecek kiracılar açılır',
-    'Telefonda alt menünün ortasında "Ödeme al" düğmesi; pencereler alttan açılır',
-    'Program klasik görünümle açılır; premium görünümü Daha → 🎨 Görünüm\'den seçebilirsiniz (seçim yalnızca o cihazda geçerlidir)',
-    'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor',
-    'Kontrat olarak artık Word dosyası (.doc, .docx) da yüklenebilir. .docx kontratlar indirmeden program içinde açılır; eski .doc dosyaları "İndir" ile açılır',
-    'PDF ve fotoğraf kontratlar da yeni sekme yerine program içindeki pencerede açılır; + / − ile büyütülüp küçültülebilir',
+  ['2.5','18.12.2026',['PDF ve fotoğraf kontratlar da yeni sekme yerine program içindeki pencerede açılır; + / − ile büyütülüp küçültülebilir',
     'Gelir analizi: kiracı puanına m² fiyatı eklendi (10 puan). Binadaki benzerlerinden m² başına daha fazla ödeyen kiracı daha yüksek puan alır. Yeni dağılım: zamanında ödeme 45, gecikme süresi 15, güncel borç 20, kiracılık süresi 10, m² fiyatı 10',
     'Gelir analizi tablosunda yeni "Puan dağılımı" sütunu: her kiracının her bölümden aldığı puan ayrı ayrı görünür; Excel\'de de her bölüm ayrı sütunda',
     'Gelir analizinde yeni "⚖ Puan ağırlıkları" düğmesi: yönetici her bölümün kaç puan getireceğini kendisi belirler (toplam 100). Ayar tüm kullanıcılarda geçerlidir; "Varsayılana dön" ile eski haline gelir',
@@ -2362,6 +2356,12 @@ const APP_NOTES=[
     'Kiracı kartında yeni "📥 Devreden kira" bölümü: takip başlangıcından önceki yıldan kalan kirayı kiracının kartına elle girin; tutar kiracının borcuna, Gecikmeler\'e ve puanına eklenir. Ödeme alırken dönem olarak "Devreden kira" seçilir',
     'Özet Panel\'in üst kutusunda ‹ › okları: geçmiş ayların tahsilatına ve ödeme takvimine bakılabilir; "Bu aya dön" ile bugüne gelinir. Program her açılışta içinde bulunulan ayı gösterir',
     'Düzeltme: yüksekliği küçük bilgisayar ekranlarında sol menünün son sekmesi (Ayarlar & Yedek) kesilmiyor; menü alçak ekranlarda sıkışır; alt bölüm (takip yılı, Şifrem / Görünüm / Çıkış, sürüm) küçültüldü']],
+  ['2.4','18.12.2026',['Yeni premium görünüm: gündüz (açık) ve gece (koyu) renkleri, telefon gece modundaysa kendiliğinden koyu olur',
+    'Özet Panel\'de ayın tahsilatı halka şeklinde; altında ayın günleri — bir güne dokununca o gün ödeyecek kiracılar açılır',
+    'Telefonda alt menünün ortasında "Ödeme al" düğmesi; pencereler alttan açılır',
+    'Program klasik görünümle açılır; premium görünümü Daha → 🎨 Görünüm\'den seçebilirsiniz (seçim yalnızca o cihazda geçerlidir)',
+    'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor',
+    'Kontrat olarak artık Word dosyası (.doc, .docx) da yüklenebilir. .docx kontratlar indirmeden program içinde açılır; eski .doc dosyaları "İndir" ile açılır']],
   ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
     'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
     'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
