@@ -11,7 +11,10 @@
 <link rel="icon" type="image/png" href="icon-192.png?v=2"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>Kira Takip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Onest:wght@400;500;600;700;800&display=swap">
+<script>/* görünüm sayfa çizilmeden seçilsin (göz kırpmasın) */
+try{(function(){var t=localStorage.getItem('kiraTakip.theme')||'klasik',h=document.documentElement;if(t==='klasik')return;h.classList.add('th-prem');
+  if(t==='gece'||(t==='oto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))h.classList.add('th-dark')})()}catch(e){}</script>
 <style>
 :root{
   --bg:#f3f5f8;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;
@@ -303,7 +306,7 @@ nav .lbs,nav .more{display:none}
 /* alçak ekranlarda (dizüstü) menü kaydırma çubuğu çıkmadan sığsın */
 @media(min-width:901px) and (max-height:840px){
   .brand{padding:12px 18px 10px}.bico{width:30px;height:30px}.bname small{display:none}
-  .cotabs .cn i{display:none}.cotabs .ci{width:24px;height:24px}
+  .cotabs .ci{width:24px;height:24px}
   nav button{padding:6px 12px}
   #meBox>div:nth-child(2){display:none}
 }
@@ -358,7 +361,7 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .cotabs{flex-direction:row;margin:0 0 0 auto;padding:3px;gap:3px;border-radius:10px;min-width:0}
   .cotabs button{padding:5px 9px;gap:6px;font-size:12.5px;width:auto;min-width:0}
   .cotabs .ci{width:22px;height:22px;font-size:13px;border-radius:6px}
-  .cotabs .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cotabs .cn i{display:none}
+  .cotabs .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}.cotabs .cn i{font-size:9.5px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
   .cotabs small{padding:1px 6px;font-size:10.5px}
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--nav);border-top:1px solid #1e4560;padding-bottom:env(safe-area-inset-bottom);flex:none}
   nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px 6px;overflow:visible;gap:2px}
@@ -452,6 +455,173 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .antbl td.an-b{grid-column:1/-1}.antbl td.an-b:empty{display:none}.antbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
   .kpis.led .kpi .dist .tag{font-size:10.5px}
 }
+/* --- görünüm seçimi --- */
+.thlist{display:grid;gap:8px}
+.thopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit}
+.thopt b{display:block;font-size:15px}.thopt small{color:var(--mut);font-size:12.5px}
+.thopt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+/* klasik görünümde premium parçaları gizli */
+.pring,.dstrip,nav .npay{display:none}
+.hero-txt{min-width:0}
+
+/* ================= PREMIUM GÖRÜNÜM: Porselen (gündüz) ve Gece ================= */
+.th-prem{
+  --bg:#f1f3f6;--card:#fff;--bg2:#f6f7f9;--ink:#102233;--mut:#5f6f7d;--line:#e3e7ec;
+  --nav:#0f2638;--nav2:#173550;--acc:#0f2638;--acc2:#4f86b8;
+  --red:#c2412f;--redbg:#fbe4e0;--amb:#a8700f;--ambbg:#fbefd6;--grn:#1f8a62;--grnbg:#e1f3ea;--blu:#3d6a96;--blubg:#e6edf4;
+  --pirinc:#c9a35c;--pirinc-yazi:#8a6524;--pirinc-zemin:#f6eddc;--btnyazi:#fff;
+  --golge:0 1px 2px rgba(16,34,51,.05),0 6px 18px rgba(16,34,51,.06);--cam:rgba(246,247,249,.82);
+  --k-paid:#62cfa6;--k-part:#ebb862;--k-late:#f08473;
+}
+.th-prem.th-dark{
+  --bg:#0b1c2a;--card:#122a3c;--bg2:#0f2434;--ink:#eef2f5;--mut:#97aab9;--line:rgba(255,255,255,.09);
+  --nav:#0e2435;--nav2:#173550;--acc:#c9a35c;--acc2:#6fa3d1;
+  --red:#f08473;--redbg:rgba(240,132,115,.15);--amb:#ebb862;--ambbg:rgba(235,184,98,.15);--grn:#62cfa6;--grnbg:rgba(98,207,166,.14);--blu:#9fc0e0;--blubg:rgba(159,192,224,.14);
+  --pirinc-yazi:#e3c88f;--pirinc-zemin:rgba(201,163,92,.16);--btnyazi:#2a1f0c;--golge:none;--cam:rgba(14,36,52,.82);
+  color-scheme:dark}
+.th-prem body{background:var(--bg);color:var(--ink);font-size:15px}
+.th-prem .top h1,.th-prem .card h3,.th-prem .kpi .v,.th-prem .hero-v,.th-prem .mb header h2,.th-prem .lockbox h2,.th-prem .pring b{font-family:Fraunces,Georgia,serif;font-weight:500;font-optical-sizing:auto}
+.th-prem .top h1{font-size:30px;letter-spacing:-.4px}
+.th-prem .card h3{font-size:17px}
+.th-prem .kpi .v{letter-spacing:-.2px}
+.th-prem .card,.th-prem .kpis.led,.th-prem .scroll{border:0;border-radius:18px;box-shadow:var(--golge),0 0 0 1px var(--line)}
+.th-prem .kpis.led .kpi{background:var(--card)}
+.th-prem .btn{background:var(--card);color:var(--ink);border-color:var(--line);border-radius:12px}
+.th-prem .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--btnyazi)}
+.th-prem .btn.pri:hover{filter:brightness(1.12)}
+.th-prem .btn.xl{background:var(--grnbg);border-color:transparent;color:var(--grn)}
+.th-prem .chip{background:var(--card);color:var(--ink);border-color:var(--line)}
+.th-prem .chip.on{background:var(--nav);border-color:var(--nav);color:#fff}
+.th-prem.th-dark .chip.on{background:var(--pirinc-zemin);color:var(--pirinc-yazi);border-color:var(--pirinc)}
+.th-prem .tbl th{background:var(--bg2);color:var(--mut)}
+.th-prem .tbl td{border-color:var(--line)}
+.th-prem .tbl tfoot td,.th-prem .tbl tr.click:hover td{background:var(--bg2)}
+.th-prem .tbl th,.th-prem .tbl tfoot td{border-color:var(--line)}
+.th-prem .li{border-color:var(--line)}
+.th-prem .li .n:hover{color:var(--pirinc-yazi)}
+.th-prem .t-gry{background:var(--bg2);color:var(--mut)}
+.th-prem .pb{background:var(--line)}
+.th-prem a{color:var(--pirinc-yazi)}
+.th-prem .daybox.past{background:var(--bg2)}
+.th-prem .daybox.now{background:var(--pirinc);color:#2a1f0c}
+
+/* ay kartı: halka + rakamlar (iki temada da lacivert, programın imzası) */
+.th-prem .hero{background:radial-gradient(130% 90% at 100% 0%,#22506f 0%,rgba(34,80,111,0) 55%),#0f2638;border-radius:26px}
+.th-prem .hero-sum{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
+.th-prem .pring{display:block;position:relative;width:132px;height:132px}
+.th-prem .pring svg{width:100%;height:100%;display:block}
+.th-prem .pring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:#fff}
+.th-prem .hero-track{display:none}
+.th-prem .hero-v{font-size:34px}
+.th-prem .hero-leg{gap:6px}
+.th-prem .hero-leg span{background:rgba(255,255,255,.08);border-radius:9px;padding:4px 9px;font-weight:600;font-size:12px}
+.th-prem .hero-leg i{border-radius:50%;width:7px;height:7px}
+/* gün şeridi: her gün 44 px'ten büyük bir düğme, noktalar o gün ödeyecek kiracılar */
+.th-prem .dstrip{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:-2px 0 16px;padding:2px 2px 4px}
+.th-prem .dstrip::-webkit-scrollbar{display:none}
+.th-prem .dy{flex:none;width:48px;min-height:64px;border-radius:15px;border:0;background:var(--card);box-shadow:var(--golge),0 0 0 1px var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 16px Onest,sans-serif;padding:0}
+.th-prem .dy small{font:500 10.5px Onest,sans-serif;color:var(--mut)}
+.th-prem .dy .dots{display:flex;gap:3px;height:6px}.th-prem .dy .dots i{width:6px;height:6px;border-radius:50%}
+.th-prem .dy.today{box-shadow:inset 0 0 0 2px var(--pirinc)}
+.th-prem .dy.empty{opacity:.5}
+
+/* masaüstü yan menü */
+.th-prem .side{background:var(--nav)}
+.th-prem nav button.on{background:rgba(255,255,255,.08);box-shadow:inset 3px 0 0 var(--pirinc);color:#fff}
+.th-prem .cotabs button.on .ci{background:var(--pirinc-zemin)}
+.th-prem .cotabs button.on small{background:var(--pirinc);color:#2a1f0c}
+.th-prem .ver{color:#e3c88f}
+
+/* pencereler */
+.th-prem .mb{background:var(--bg);color:var(--ink);border-radius:22px}
+.th-prem .mb header,.th-prem .mb footer{border-color:var(--line)}
+.th-prem .form label{color:var(--mut)}
+.th-prem .form input,.th-prem .form select,.th-prem .form textarea,.th-prem .toolbar input,.th-prem .toolbar select,.th-prem .setrow input,.th-prem .setrow select,.th-prem .simctl input,.th-prem .simrates input{background:var(--card);color:var(--ink);border-color:var(--line);border-radius:11px}
+.th-prem .sumbox,.th-prem .ctr{background:var(--bg2);border-color:var(--line)}
+.th-prem .sumbox b,.th-prem .info b{color:var(--ink)}
+.th-prem .lock{background:radial-gradient(120% 70% at 100% 0%,#22506f,rgba(34,80,111,0) 60%),#0b1c2a}
+.th-prem .lockbox{background:var(--bg);color:var(--ink);border-radius:24px}
+.th-prem .lockbox input{background:var(--card);color:var(--ink);border-color:var(--line)}
+
+/* ---- Gece: açık renge sabitlenmiş eski parçaları koyulaştır ---- */
+.th-prem.th-dark .mb{background:#11293b;box-shadow:0 0 0 1px var(--line),0 -20px 50px rgba(0,0,0,.4)}
+.th-prem.th-dark .scroll,.th-prem.th-dark .mbox,.th-prem.th-dark .grid .stk,.th-prem.th-dark .simt .stk{background:var(--card)}
+.th-prem.th-dark .grid th.stk,.th-prem.th-dark .simt th.stk,.th-prem.th-dark .simt tfoot .stk,.th-prem.th-dark .grid tr:hover .stk{background:var(--bg2)}
+.th-prem.th-dark .grid td.cell{border-left-color:var(--line)}
+.th-prem.th-dark .c-partial{background:rgba(235,184,98,.18);color:#ebb862}
+.th-prem.th-dark .c-plate{background:rgba(240,150,90,.2);color:#f3a46d}
+.th-prem.th-dark .c-na{background:transparent;color:#4b6274}
+.th-prem.th-dark .c-future{color:#4b6274}
+.th-prem.th-dark .c-inc,.th-prem.th-dark .tbl.simt tr td.c-inc{background:rgba(98,207,166,.12);color:#9fe3c7}
+.th-prem.th-dark .c-inc1,.th-prem.th-dark .tbl.simt tr td.c-inc1{background:rgba(98,207,166,.3);color:#d6f5e8}
+.th-prem.th-dark .tbl tr.stp td,.th-prem.th-dark .simt tr.stp .stk{background:rgba(167,139,250,.1)}
+.th-prem.th-dark .tbl tr.stp:hover td{background:rgba(167,139,250,.16)}
+.th-prem.th-dark .t-stp,.th-prem.th-dark .banner.stp{background:rgba(167,139,250,.16);color:#c4b5fd}
+.th-prem.th-dark .legend i{border-color:var(--line)}
+.th-prem.th-dark tr[style*="#f0f9ff"]{background:rgba(159,192,224,.08)!important}
+.th-prem.th-dark .scm{background:var(--line)}
+.th-prem.th-dark .mbox.now{box-shadow:0 0 0 2px rgba(159,192,224,.35)}
+.th-prem.th-dark .bars .b.e{background:#3a5468}
+.th-prem.th-dark .sbt i{background:#4f86b8}
+.th-prem.th-dark .tip{background:#eef2f5;color:#0b1c2a}
+.th-prem.th-dark #toast{background:#eef2f5;color:#0b1c2a}
+.th-prem.th-dark .key{color:#0b2131}
+.th-prem.th-dark .btn.wa{background:#1f8a62;border-color:#1f8a62;color:#fff}
+
+/* ---- telefon ve tablet ---- */
+@media(max-width:900px){
+  /* not: üst çubuğa backdrop-filter verilmez; içindeki sabit alt çubuğun yerini bozar */
+  .th-prem .side{background:var(--bg);border-bottom:1px solid var(--line);color:var(--ink)}
+  .th-prem .cotabs{background:var(--bg2);border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:13px}
+  .th-prem .cotabs button{color:var(--mut);border-radius:10px;min-height:36px}
+  .th-prem .cotabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--golge),0 0 0 1px var(--line)}
+  .th-prem .cotabs .ci{background:transparent}
+  .th-prem .cotabs small{background:var(--line);color:var(--mut)}
+  .th-prem .dock{background:var(--cam);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid var(--line)}
+  .th-prem nav button{color:var(--mut)}
+  .th-prem nav button.on{background:var(--pirinc-zemin);color:var(--pirinc-yazi);box-shadow:none}
+  .th-prem nav .more.on{background:var(--pirinc-zemin)}
+  /* sekme çubuğunun ortasında düz "Ödeme al" düğmesi (yükseltilmiş değil) */
+  .th-prem nav.haspay{grid-template-columns:1fr 1fr 78px 1fr 1fr 1fr}
+  .th-prem nav button{order:3}
+  .th-prem nav button:nth-child(1),.th-prem nav button:nth-child(2){order:1}
+  .th-prem nav .npay{display:flex;order:2;background:var(--nav);color:#fff;border-radius:15px;margin:2px 0}
+  .th-prem.th-dark nav .npay{background:var(--pirinc);color:#2a1f0c}
+  .th-prem nav .npay .ic{font-weight:700;font-size:19px;color:#e3c88f}
+  .th-prem.th-dark nav .npay .ic{color:#2a1f0c}
+  .th-prem nav .more{order:4}
+  .th-prem body.navmore nav button.x{order:0}
+  .th-prem body.navmore .dock{background:var(--bg)}
+  .th-prem body.navmore .side-foot{border-color:var(--line);color:var(--mut)}
+  .th-prem body.navmore #meBox{border-color:var(--line)!important}
+  .th-prem #meBox>div:first-child,.th-prem #todayInfo b{color:var(--ink)!important}
+  .th-prem .lockbtn{border-color:var(--line);color:var(--ink);background:var(--card)}
+  .th-prem .brand{color:var(--ink)}
+  .th-prem .side-foot select{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  .th-prem .hero{border-radius:24px}
+  .th-prem .hero-keys{display:none}
+  .th-prem .dstrip{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}
+}
+@media(max-width:600px){
+  .th-prem .top .actions .btn.pri{display:none}
+  .th-prem main{padding-bottom:calc(var(--dockh) + 30px + env(safe-area-inset-bottom))}
+  .th-prem .top h1{font-size:28px}
+  .th-prem .hero{padding:16px}
+  .th-prem .hero-sum{grid-template-columns:112px minmax(0,1fr);gap:14px}
+  .th-prem .pring{width:112px;height:112px}.th-prem .pring b{font-size:21px}
+  .th-prem .hero-v{font-size:27px;letter-spacing:-.6px}
+  .th-prem .hero-s{font-size:12.5px}
+  .th-prem .hero-leg{margin-top:10px}
+  .th-prem .dstrip{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  /* pencereler alttan açılan sayfa olur */
+  .th-prem .modal{align-items:flex-end;padding:0}
+  .th-prem .mb{border-radius:26px 26px 0 0;max-height:94vh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom);animation:sheetUp .22s ease-out}
+  .th-prem .mb::before{content:"";display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+  .th-prem .mb footer .btn{min-height:46px;justify-content:center;flex:1}
+  .th-prem .mb footer .left{flex:0 0 100%}
+  .th-prem .li{min-height:56px}
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -726,6 +896,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
 const NAV_MAIN=['panel','tahsilat','kiracilar','gecikme'];
 const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',gecikme:'Gecikme',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
 function keyTap(id,p){if(ADMIN)openPayment(id,p);else openDetail(id)}
+/* ---- GÖRÜNÜM: her kişi kendi cihazında seçer (bu cihazda saklanır) ---- */
+const THEMES=[['klasik','Klasik','Standart görünüm'],['oto','Premium – otomatik','Telefon gündüz modundaysa açık, gece modundaysa koyu'],['gunduz','Premium – gündüz','Hep açık renk (Porselen)'],['gece','Premium – gece','Hep koyu renk']];
+const themeNow=()=>{try{return localStorage.getItem('kiraTakip.theme')||'klasik'}catch(e){return 'klasik'}};
+function applyTheme(){const t=themeNow(),h=document.documentElement,dark=t==='gece'||(t==='oto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  h.classList.toggle('th-prem',t!=='klasik');h.classList.toggle('th-dark',t!=='klasik'&&dark);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='klasik'?'#0f2a3d':dark?'#0b1c2a':'#f1f3f6'}
+function setTheme(t){try{localStorage.setItem('kiraTakip.theme',t)}catch(e){}applyTheme();closeModal();toggleMore(false);render();toast('Görünüm: '+THEMES.find(x=>x[0]===t)[1])}
+function openTheme(){const c=themeNow();
+  showModal(`${hdr('🎨 Görünüm')}<div class="body"><p class="sm-mut" style="margin-top:0">Seçim yalnızca bu cihazda geçerlidir; diğer kullanıcıların görünümü değişmez.</p>
+   <div class="thlist">${THEMES.map(([k,n,d])=>`<button class="thopt${k===c?' on':''}" onclick="setTheme('${k}')"><b>${n}</b><small>${d}</small></button>`).join('')}</div></div>`)}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themeNow()==='oto')applyTheme()})}catch(e){}
+applyTheme();
+/* gün şeridinden bir güne dokununca o gün ödeyecek kiracılar */
+function dayList(d){
+  const tp=perOf(today()),ts=active().filter(t=>expected(t,tp)>0&&due(t,tp).getDate()===d);
+  const stT={paid:['Ödedi','t-grn'],partial:['Kısmi','t-amb'],late:['Gecikti','t-red'],plate:['Kısmi – gecikti','t-red'],wait:['Bekleniyor','t-blu']};
+  showModal(`${hdr(`🗓️ ${d} ${AYLAR[+tp.slice(5,7)-1]}`)}<div class="body">${ts.length?ts.map(t=>{const s=cellSt(t,tp),o=paidO(t,tp),e=expected(t,tp),x=stT[s]||['—','t-gry'];
+    return `<div class="li"><div class="m"><div class="n" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="d">${esc(mulk(t))} · ${tl(e)}${o.total&&o.total<e?` · ödenen ${tl(o.total)}`:''}</div></div><span class="tag ${x[1]}">${x[0]}</span>${ADMIN&&s!=='paid'?`<button class="btn sm pri" onclick="closeModal();openPayment('${t.id}','${tp}')">Ödeme al</button>`:''}</div>`}).join(''):'<div class="empty">Bu gün ödemesi olan kiracı yok.</div>'}</div>`)}
 function render(){
   document.body.classList.toggle('nocash',NOCASH());
   document.getElementById('coTabs').innerHTML=COS.map(([k,n,ic])=>`<button class="${k===CO?'on':''}" onclick="setCo('${k}')"><span class="ci">${ic}</span><span class="cn">${n}${COS.find(c=>c[0]===k)[3]?`<i>(${COS.find(c=>c[0]===k)[3]})</i>`:''}</span><small>${S.tenants.filter(t=>(coOf(t)===k||coOf(t)==='ortak')&&t.status==='Aktif').length}</small></button>`).join('');
@@ -735,7 +923,9 @@ function render(){
   document.getElementById('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>ADMIN||k!=='ayarlar').map(([k,[ic,n]])=>{
     let b='';if(k==='gecikme'&&lateN)b=`<span class="bdg">${lateN}</span>`;if(k==='artis'&&incN)b=`<span class="bdg amb">${incN}</span>`;
     return `<button class="${k===VIEW?'on':''}${NAV_MAIN.includes(k)?'':' x'}" onclick="go('${k}')"><span class="ic">${ic}</span><span class="lb">${n}</span><span class="lbs">${NAV_SHORT[k]||n}</span>${b}</button>`}).join('')
+    +(ADMIN?`<button class="npay" onclick="toggleMore(false);openPayment()" aria-label="Ödeme al"><span class="ic">₺</span><span class="lbs">Ödeme al</span></button>`:'')
     +`<button class="more${NAV_MAIN.includes(VIEW)?'':' on'}" onclick="toggleMore()" aria-label="Diğer sayfalar, takip yılı ve hesap"><span class="ic">☰</span><span class="lbs">Daha</span></button>`;
+  document.getElementById('nav').classList.toggle('haspay',ADMIN);
   const ys=document.getElementById('yearSel');const Y=S.settings.year;
   ys.innerHTML=[Y-2,Y-1,Y,Y+1,Y+2].map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('');
   document.getElementById('todayInfo').innerHTML=`Bugün: <b style="color:#fff">${fd(today())}</b>${S.settings.todayOverride?' <span class="tag t-amb">test tarihi</span>':''}`;
@@ -780,17 +970,25 @@ function renderPanel(){
   const ks=curOn?act.filter(t=>expected(t,tp)>0).sort((a,b)=>due(a,tp)-due(b,tp)||a.no-b.no):[];
   const keysHtml=ks.map(t=>{const s=cellSt(t,tp);return `<button class="key ${kcl[s]||'k-wait'}" onclick="keyTap('${t.id}','${tp}')" title="${esc(t.name)} · ${esc(mulk(t))} · ${tl(expected(t,tp))} · ${kst[s]||''}"><b>${due(t,tp).getDate()}</b><span>${esc(shortN(t.name))}</span></button>`}).join('');
   const cPct=cE?Math.min(100,cP/cE*100):0;
+  // premium görünüm: halka (ayın günleri, bugün işaretli) ve gün şeridi
+  const dIM=dim(td.getFullYear(),td.getMonth()+1);
+  const ringSvg=(()=>{const r=56,L=2*Math.PI*r;let s=`<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--k-paid)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*cPct/100} ${L}" transform="rotate(-90 66 66)"/>`;
+    for(let i=0;i<dIM;i++){const a=i/dIM*2*Math.PI-Math.PI/2,on=i+1===td.getDate(),k=on?60:62;s+=`<line x1="${66+64*Math.cos(a)}" y1="${66+64*Math.sin(a)}" x2="${66+k*Math.cos(a)}" y2="${66+k*Math.sin(a)}" stroke="${on?'#e3c88f':'rgba(255,255,255,.25)'}" stroke-width="${on?2.4:1}" stroke-linecap="round"/>`}
+    return s+`</svg><b>${pct(cP,cE).replace('.',',')}</b>`})();
+  const GUN=['Pz','Pt','Sa','Ça','Pe','Cu','Ct'],dotC={paid:'var(--k-paid)',partial:'var(--k-part)',late:'var(--k-late)',plate:'var(--k-late)',wait:'var(--mut)'};
+  const stripHtml=curOn?`<div class="dstrip" aria-label="Ayın günleri">${Array.from({length:dIM},(_,i)=>{const d=i+1,ts=ks.filter(t=>due(t,tp).getDate()===d);
+    return `<button class="dy${d===td.getDate()?' today':''}${ts.length?'':' empty'}" onclick="dayList(${d})"><small>${GUN[new Date(td.getFullYear(),td.getMonth(),d).getDay()]}</small>${d}<span class="dots">${ts.slice(0,3).map(t=>`<i style="background:${dotC[cellSt(t,tp)]||'var(--mut)'}"></i>`).join('')}</span></button>`}).join('')}</div>`:'';
   html+=curOn?`<section class="hero">
-    <div class="hero-sum">
+    <div class="hero-sum"><div class="pring">${ringSvg}</div><div class="hero-txt">
       <div class="hero-l">${pName(tp)} tahsilatı</div>
       <div class="hero-v">${tl(cP)}</div>
       <div class="hero-s">${tl(cE)} beklenen · kalan ${tl(Math.max(0,cE-cP))}</div>
       <div class="hero-track" role="img" aria-label="Bu ay tahsil edilen ${pct(cP,cE)}"><i style="width:${cPct}%"></i><span>${pct(cP,cE)}</span></div>
       <div class="hero-leg"><span><i class="k-paid"></i>${cnt.paid} ödedi</span><span><i class="k-part"></i>${cnt.partial} kısmi</span><span><i class="k-wait"></i>${cnt.wait} bekleniyor</span><span><i class="k-late"></i>${cnt.late} gecikti</span></div>
-    </div>
+    </div></div>
     <div class="hero-keys"><div class="hero-kh">Ödeme gününe göre kiracılar<span>${ADMIN?'Ödeme girmek için kiracıya dokunun':'Ayrıntı için kiracıya dokunun'}</span></div>
       <div class="keys">${keysHtml||'<div class="sm-mut">Bu ay ödemesi beklenen kiracı yok.</div>'}</div></div>
-  </section>`
+  </section>${stripHtml}`
   :`<section class="hero hero-off"><div class="hero-sum"><div class="hero-l">Takip başlangıcı</div><div class="hero-v">${pName(TS)}</div><div class="hero-s">Bu ay beklenen: ${tl(act.reduce((s,t)=>s+expected(t,tp),0))}</div></div></section>`;
   html+=`<div class="kpis led">
     <div class="kpi"><div class="l">Aylık toplam kira</div><div class="v">${tl(monthly)}</div><div class="s">${act.length} aktif kiracı · ort. ${tl(act.length?monthly/act.length:0)}</div></div>
@@ -1830,7 +2028,7 @@ let REAL_ADMIN=false,PREVIEW=false;
 function setMe(p){ME={id:p.id,name:p.name||p.email,email:p.email,role:p.role};REAL_ADMIN=p.role==='admin';if(!REAL_ADMIN)PREVIEW=false;ADMIN=REAL_ADMIN&&!PREVIEW;document.body.classList.toggle('ro',!ADMIN);
   document.getElementById('pvBar').classList.toggle('hidden',!PREVIEW);document.body.classList.toggle('pv',PREVIEW);
   document.getElementById('meBox').innerHTML=`<div style="color:#fff;font-weight:600">${esc(ME.name)}</div><div>${PREVIEW?'İzleyici önizlemesi':ADMIN?'Yönetici':'İzleyici (salt okunur)'}</div>
-   <div style="display:flex;gap:6px;margin-top:8px"><button class="lockbtn" style="margin:0" onclick="openMyPw()">🔑 Şifrem</button><button class="lockbtn" style="margin:0" onclick="logout()">Çıkış</button></div>
+   <div style="display:flex;gap:6px;margin-top:8px"><button class="lockbtn" style="margin:0" onclick="openMyPw()">🔑 Şifrem</button><button class="lockbtn" style="margin:0" onclick="openTheme()">🎨 Görünüm</button><button class="lockbtn" style="margin:0" onclick="logout()">Çıkış</button></div>
    ${REAL_ADMIN?`<button class="lockbtn pvbtn" onclick="togglePreview()">${PREVIEW?'✕ Önizlemeden çık':'👁 İzleyici gözüyle bak'}</button>`:''}
    <a href="#" class="ver" style="text-decoration:none" onclick="showWhatsNew();return false">Sürüm ${APP_VER} · yenilikler</a>`}
 async function togglePreview(){if(!REAL_ADMIN)return;
@@ -1948,8 +2146,13 @@ setInterval(async()=>{
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.3';
+const APP_VER='2.4';
 const APP_NOTES=[
+  ['2.4','18.12.2026',['Yeni premium görünüm: gündüz (açık) ve gece (koyu) renkleri, telefon gece modundaysa kendiliğinden koyu olur',
+    'Özet Panel\'de ayın tahsilatı halka şeklinde; altında ayın günleri — bir güne dokununca o gün ödeyecek kiracılar açılır',
+    'Telefonda alt menünün ortasında "Ödeme al" düğmesi; pencereler alttan açılır',
+    'Program klasik görünümle açılır; premium görünümü Daha → 🎨 Görünüm\'den seçebilirsiniz (seçim yalnızca o cihazda geçerlidir)',
+    'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor']],
   ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
     'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
     'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
