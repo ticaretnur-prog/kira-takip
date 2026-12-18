@@ -455,6 +455,13 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .antbl td.an-b{grid-column:1/-1}.antbl td.an-b:empty{display:none}.antbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
   .kpis.led .kpi .dist .tag{font-size:10.5px}
 }
+/* --- Word kontrat görüntüleyici: kâğıt her temada beyaz kalır --- */
+.docxwrap{padding:0!important;background:#e8ebef;max-height:72vh;overflow:auto}
+#docxView{min-height:200px}
+#docxView .empty{padding:30px 16px}
+#docxView .dx-wrapper{background:transparent!important;padding:12px 8px!important}
+#docxView section.dx{box-shadow:0 1px 4px rgba(0,0,0,.18)!important;margin:0 auto 12px!important;color:#000}
+@media(max-width:600px){.docxwrap{max-height:none}}
 /* --- görünüm seçimi --- */
 .thlist{display:grid;gap:8px}
 .thopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit}
@@ -1726,35 +1733,63 @@ const KB='kontratlar';
 const fsz=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function contractBlock(t){const c=t.contract;
   if(!c&&!ADMIN)return '';
-  return `<div class="ctr">📄 <b>Kontrat</b> ${c?`<span class="sm-mut">${esc(c.name)} · ${fsz(c.size||0)} · ${fd(String(c.at).slice(0,10))}</span><span class="sp"></span><button class="btn sm pri" onclick="viewContract('${t.id}')">Görüntüle</button>${ADMIN?`<button class="btn sm" onclick="uploadContract('${t.id}')">Değiştir</button><button class="btn sm red" onclick="delContract('${t.id}')">Sil</button>`:''}`
+  return `<div class="ctr">📄 <b>Kontrat</b> ${c?`<span class="sm-mut">${esc(c.name)} · ${fsz(c.size||0)} · ${fd(String(c.at).slice(0,10))}</span><span class="sp"></span><button class="btn sm pri" onclick="viewContract('${t.id}')">${/\.doc$/i.test(c.path||'')?'⬇ İndir':'Görüntüle'}</button>${ADMIN?`<button class="btn sm" onclick="uploadContract('${t.id}')">Değiştir</button><button class="btn sm red" onclick="delContract('${t.id}')">Sil</button>`:''}`
     :`<span class="sm-mut">yüklenmemiş</span><span class="sp"></span><button class="btn sm pri" onclick="uploadContract('${t.id}')">📎 Kontrat yükle</button>`}</div>`}
 function contractCell(t){
   if(t.contract)return `<button class="btn sm ctrb" title="${esc(t.contract.name)}" onclick="event.stopPropagation();viewContract('${t.id}')">📄 Gör</button>`;
-  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF veya fotoğraf)" onclick="event.stopPropagation();uploadContract('${t.id}')">📎 Yükle</button>`:'<span class="sm-mut">—</span>';
+  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF, Word veya fotoğraf)" onclick="event.stopPropagation();uploadContract('${t.id}')">📎 Yükle</button>`:'<span class="sm-mut">—</span>';
 }
 function uploadContract(tid){if(!ADMIN)return;
-  const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*';
+  const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
-    if(f.size>15*1048576){alert('Dosya 15 MB\'tan büyük olamaz. PDF\'i küçültüp tekrar deneyin.');return}
+    if(f.size>15*1048576){alert('Dosya 15 MB\'tan büyük olamaz. Küçültüp tekrar deneyin.');return}
     const t=TR(tid);if(!t)return;
     const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5))||(f.type==='application/pdf'?'pdf':'jpg');
+    // bazı tarayıcılar Word dosyasının türünü boş verir; depo türe göre kabul ettiği için uzantıdan belirle
+    const WT={doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+    const ctype=WT[ext]||f.type||'application/octet-stream';
     const path=`${tid}/${Date.now()}.${ext}`;toast('Kontrat yükleniyor…');
     try{
-      await q(SB.storage.from(KB).upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false}));
+      await q(SB.storage.from(KB).upload(path,f,{contentType:ctype,upsert:false}));
       const old=t.contract&&t.contract.path;
-      t.contract={path,name:f.name,type:f.type,size:f.size,at:new Date().toISOString(),by:ME?ME.name:''};
+      t.contract={path,name:f.name,type:ctype,size:f.size,at:new Date().toISOString(),by:ME?ME.name:''};
       await save();if(old)SB.storage.from(KB).remove([old]).catch(()=>{});
       render();if(document.querySelector('.modal .ctr'))openDetail(tid);toast('Kontrat yüklendi');
-    }catch(e){alert('Kontrat yüklenemedi: '+e.message+(/bucket|not.?found|row-level|policy/i.test(e.message)?'\n\nSupabase\'de "kontratlar" deposu kurulmamış olabilir (supabase-kontrat-deposu.sql).':''))}
+    }catch(e){alert('Kontrat yüklenemedi: '+e.message+(/mime|type.*not.*supported|invalid.*type/i.test(e.message)?'\n\nWord dosyaları için Supabase\'de "supabase-kontrat-word.sql" komutunun çalıştırılması gerekiyor.':'')+(/bucket|not.?found|row-level|policy/i.test(e.message)?'\n\nSupabase\'de "kontratlar" deposu kurulmamış olabilir: SQL Editor\'de "supabase-kontrat-word.sql" dosyasını çalıştırın.':''))}
   };
   inp.click();
 }
 async function viewContract(tid){const t=T(tid);if(!t||!t.contract)return;
+  // .docx program içinde gösterilir (dosya bu cihazda çözülür, kimseye gönderilmez)
+  if(/\.docx$/i.test(t.contract.path))return viewDocx(t);
   const w=window.open('','_blank');
-  try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600));
+  // eski .doc tarayıcıda gösterilemez: asıl adıyla indirilir
+  const isW=/\.doc$/i.test(t.contract.path);
+  try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,isW?{download:t.contract.name}:undefined));
     if(w&&!w.closed)w.location.href=r.signedUrl;else location.href=r.signedUrl}
   catch(e){if(w)w.close();alert('Kontrat açılamadı: '+e.message)}
 }
+let DOCXLIB=null;
+const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Görüntüleyici yüklenemedi (internet bağlantısını kontrol edin)'));document.head.appendChild(s)});
+function docxLib(){return DOCXLIB||(DOCXLIB=loadJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js').then(()=>loadJs('https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js')).catch(e=>{DOCXLIB=null;throw e}))}
+async function viewDocx(t){
+  showModal(`${hdr('📄 '+esc(t.contract.name))}<div class="body docxwrap"><div id="docxView"><div class="empty">Kontrat açılıyor…</div></div></div>
+    <footer><span class="sp"></span><button class="btn" onclick="dlContract('${t.id}')">⬇ İndir</button><button class="btn pri" onclick="closeModal()">Kapat</button></footer>`,true);
+  try{
+    const [blob]=await Promise.all([q(SB.storage.from(KB).download(t.contract.path)),docxLib()]);
+    const el=document.getElementById('docxView');if(!el)return;el.innerHTML='';
+    await window.docx.renderAsync(blob,el,null,{className:'dx',inWrapper:true,ignoreLastRenderedPageBreak:true,breakPages:true});
+    fitDocx();
+  }catch(e){const el=document.getElementById('docxView');if(el)el.innerHTML=`<div class="empty">Kontrat gösterilemedi: ${esc(e.message||String(e))}<br><br><button class="btn pri" onclick="dlContract('${t.id}')">⬇ İndirerek aç</button></div>`}
+}
+// sayfayı ekran genişliğine sığdır (telefonda A4 sayfa küçültülerek gösterilir)
+function fitDocx(){const w=document.querySelector('#docxView .dx-wrapper');if(!w)return;w.style.zoom='';
+  const pg=w.querySelector('section.dx');if(!pg)return;const avail=document.getElementById('docxView').clientWidth-8,need=pg.offsetWidth+16;
+  if(need>avail)w.style.zoom=(avail/need).toFixed(3)}
+addEventListener('resize',()=>{if(document.getElementById('docxView'))fitDocx()});
+async function dlContract(tid){const t=T(tid);if(!t||!t.contract)return;
+  try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,{download:t.contract.name}));location.href=r.signedUrl}
+  catch(e){alert('Kontrat indirilemedi: '+e.message)}}
 async function delContract(tid){if(!ADMIN)return;const t=TR(tid);if(!t||!t.contract)return;
   if(!confirm(`"${t.name}" kiracısının kontrat dosyası (${t.contract.name}) kalıcı olarak silinsin mi?`))return;
   const p=t.contract.path;delete t.contract;await save();SB.storage.from(KB).remove([p]).catch(()=>{});
@@ -2152,7 +2187,8 @@ const APP_NOTES=[
     'Özet Panel\'de ayın tahsilatı halka şeklinde; altında ayın günleri — bir güne dokununca o gün ödeyecek kiracılar açılır',
     'Telefonda alt menünün ortasında "Ödeme al" düğmesi; pencereler alttan açılır',
     'Program klasik görünümle açılır; premium görünümü Daha → 🎨 Görünüm\'den seçebilirsiniz (seçim yalnızca o cihazda geçerlidir)',
-    'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor']],
+    'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor',
+    'Kontrat olarak artık Word dosyası (.doc, .docx) da yüklenebilir. .docx kontratlar indirmeden program içinde açılır; eski .doc dosyaları "İndir" ile açılır']],
   ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
     'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
     'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
