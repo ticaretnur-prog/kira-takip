@@ -470,6 +470,9 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .pmb{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 .pmb:hover:not(:disabled){background:rgba(255,255,255,.18)}.pmb:disabled{opacity:.3;cursor:default}
 .pmt{border:0;border-radius:999px;background:#e3c88f;color:#0f2a3d;font:inherit;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer}
+.cmiss{font-size:10px;font-weight:700;color:var(--red);line-height:1.1;white-space:nowrap}
+.spx{margin:12px 0 4px;width:100%}.spx td,.spx th{padding:5px 8px}
+.spq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
 .cvbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:color-mix(in srgb,var(--amb) 7%,transparent)}
 .cvh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}.cvh .sm-mut{font-size:12px}
 .cvrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
@@ -868,6 +871,9 @@ function expected0(t,p){
 const paidO=(t,p)=>{const o=ix().pay[t.id+'|'+p]||{bank:0,cash:0,total:0,list:[]};
   if(!t._part)return o;   // ortak kiracı: sadece bu firmanın ödeme türü sayılır
   return t._part==='cash'?{bank:0,cash:o.cash,total:o.cash,list:o.list.filter(x=>x.method==='Elden')}:{bank:o.bank,cash:0,total:o.bank,list:o.list.filter(x=>x.method!=='Elden')}};
+/* Karma (banka + elden) ödeyen kiracı: o ayın kirasının banka ve elden payı, ne kadarının geldiği */
+function splitExp(t,p){const b=+t.bankShare||0,c=+t.cashShare||0;if(t._part||!b||!c||p===DV)return null;const e=expected(t,p);if(!e)return null;const ec=Math.round(e*c/(b+c));return {b:e-ec,c:ec}}
+function splitMiss(t,p){const s=splitExp(t,p);if(!s)return null;const o=paidO(t,p);if(o.total>=s.b+s.c)return null;return {b:Math.max(0,s.b-o.bank),c:Math.max(0,s.c-o.cash),s,o}}
 function due(t,p){if(p===DV){const s=S.settings.trackStart;return new Date(+s.slice(0,4),+s.slice(5,7)-1,1)}const y=+p.slice(0,4),m=+p.slice(5,7);return new Date(y,m-1,Math.min(t.payDay||1,dim(y,m)))}
 function cellSt(t,p){
   const e=expected(t,p),pd=paidO(t,p).total,td=today();
@@ -1201,7 +1207,7 @@ function filterBar(target,withSt=true){
 function renderGrid(){
   return `<div class="toolbar">${filterBar('drawGrid')}<span class="sp"></span><button class="btn xl" onclick="exportGridXlsx()">📊 Excel'e aktar</button></div>
   <div class="scroll" id="gridWrap">${gridTable()}</div>
-  <div class="legend"><span><i class="c-paid"></i>Ödendi</span><span><i class="c-partial"></i>Kısmi ödeme</span><span><i class="c-wait"></i>Bu ay – vadesi gelmedi</span><span><i class="c-late"></i>Gecikti (ödenmedi)</span><span><i class="c-plate"></i>Gecikti (kısmi)</span><span><i class="c-na"></i>Sözleşme dışı</span><span>Hücreye tıklayarak ödeme girin / düzeltin.</span></div>`;
+  <div class="legend"><span><i class="c-paid"></i>Ödendi</span><span><i class="c-partial"></i>Kısmi ödeme</span><span><i class="c-wait"></i>Bu ay – vadesi gelmedi</span><span><i class="c-late"></i>Gecikti (ödenmedi)</span><span><i class="c-plate"></i>Gecikti (kısmi)</span><span><i class="c-na"></i>Sözleşme dışı</span><span>"banka eksik / elden eksik": banka + elden ödeyen kiracının gelmeyen kısmı</span><span>Hücreye tıklayarak ödeme girin / düzeltin.</span></div>`;
 }
 function drawGrid(){document.getElementById('gridWrap').innerHTML=gridTable()}
 function gridTable(){
@@ -1212,8 +1218,9 @@ function gridTable(){
     let rp=0;
     const cells=ys.map((p,i)=>{const e=expected(t,p),o=paidO(t,p),st=cellSt(t,p);colE[i]+=e;colP[i]+=o.total;rp+=o.total;
       const cls={paid:'c-paid',partial:'c-partial',late:'c-late',plate:'c-plate',wait:'c-wait',future:'c-future',na:'c-na'}[st]+(p===tp?' c-cur':'');
-      const txt=o.total?num(o.total):st==='late'?'ödenmedi':st==='na'?'':st==='future'||st==='wait'?`<span style="opacity:.6">${num(e)}</span>`:'';
-      const tip=`${pName(p)} · Beklenen ${tl(e)} · Ödenen ${tl(o.total)}${o.bank?' (banka '+num(o.bank)+')':''}${o.cash?' (elden '+num(o.cash)+')':''} · Vade ${fd(due(t,p))}`;
+      const ms=o.total?splitMiss(t,p):null;
+      const txt=o.total?num(o.total)+(ms?`<div class="cmiss">${ms.b&&ms.c?'B+E':ms.b?'banka':'elden'} eksik</div>`:''):st==='late'?'ödenmedi':st==='na'?'':st==='future'||st==='wait'?`<span style="opacity:.6">${num(e)}</span>`:'';
+      const tip=`${pName(p)} · Beklenen ${tl(e)} · Ödenen ${tl(o.total)}${o.bank?' (banka '+num(o.bank)+')':''}${o.cash?' (elden '+num(o.cash)+')':''}${ms?` · Eksik: ${ms.b?'banka '+num(ms.b):''}${ms.b&&ms.c?', ':''}${ms.c?'elden '+num(ms.c):''}`:''} · Vade ${fd(due(t,p))}`;
       return `<td class="cell ${cls}" title="${esc(tip)}" onclick="openPayment('${t.id}','${p}')">${txt}</td>`}).join('');
     const d=debtInfo(t);totP+=rp;totD+=d.debt;
     return `<tr><td class="stk"><div class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="sm-mut">${esc(mulk(t))}${t.status!=='Aktif'?' · <span class="tag t-gry">Ayrıldı</span>':''}</div></td>
@@ -1691,8 +1698,11 @@ function openPayment(tid,p){
   const t=tid?T(tid):list[0];
   p=p||firstUnpaid(t);
   const e=expected(t,p),o=paidO(t,p),rem=Math.max(0,e-o.total);
-  let bank=rem,cash=0;const sh=(+t.bankShare||0)+(+t.cashShare||0);
-  if(sh>0&&t.cashShare>0&&coOf(t)!=='bahcecik'){cash=Math.round(rem*t.cashShare/sh);bank=rem-cash}
+  let bank=rem,cash=0;const sh=(+t.bankShare||0)+(+t.cashShare||0),sx=splitExp(t,p);
+  if(sx){cash=Math.min(rem,Math.max(0,sx.c-o.cash));bank=Math.max(0,rem-cash)}
+  else if(sh>0&&t.cashShare>0&&coOf(t)!=='bahcecik'){cash=Math.round(rem*t.cashShare/sh);bank=rem-cash}
+  const mB=sx?Math.max(0,sx.b-o.bank):0,mC=sx?Math.max(0,sx.c-o.cash):0;
+  const spRow=(n,cls,ex,pd,m)=>`<tr><td><span class="tag ${cls}">${n}</span></td><td class="r">${tl(ex)}</td><td class="r" style="color:var(--grn)">${tl(pd)}</td><td class="r"><b style="color:${m?'var(--red)':'var(--grn)'}">${m?tl(m):'✓ geldi'}</b></td></tr>`;
   // dönem listesi: takip başlangıcından seçili yıl sonuna
   const per0=S.settings.trackStart<per(S.settings.year,1)?S.settings.trackStart:per(S.settings.year,1);
   const opts=[];for(let q=per0;q<=per(S.settings.year,12);q=addM(q,1))opts.push(q);if(!opts.includes(p))opts.push(p);
@@ -1705,16 +1715,19 @@ function openPayment(tid,p){
     <label>Ödeme tarihi<input type="date" id="pD" value="${isoD(today())}"></label>
    </div>
    <div class="sumbox" style="margin-top:14px"><div>Beklenen<b>${tl(e)}</b></div><div>Ödenmiş<b style="color:var(--grn)">${tl(o.total)}</b></div><div>Kalan<b style="color:${rem?'var(--red)':'var(--grn)'}">${tl(rem)}</b></div></div>
+   ${sx?`<table class="tbl spx"><thead><tr><th></th><th class="r">Beklenen</th><th class="r">Gelen</th><th class="r">Kalan</th></tr></thead><tbody>${spRow('Banka','t-blu',sx.b,o.bank,mB)}${spRow('Elden','t-amb',sx.c,o.cash,mC)}</tbody></table>
+   ${mB&&mC?`<div class="spq"><span class="sm-mut">Şimdi gelen:</span><button class="btn sm" onclick="pFill(${mB},0)">Sadece banka</button><button class="btn sm" onclick="pFill(0,${mC})">Sadece elden</button><button class="btn sm" onclick="pFill(${bank},${cash})">İkisi de</button></div>`:''}`:''}
    <div class="form">
     <label>Bankaya yatan (₺)<input id="pB" inputmode="decimal" value="${bank?num(bank):''}" autofocus></label>
     <label class="cashx">Elden alınan (₺)<input id="pC" inputmode="decimal" value="${cash?num(cash):''}"></label>
     <label class="full">Not<input id="pN" placeholder="isteğe bağlı (dekont no, açıklama…)"></label>
    </div>
-   ${sh&&t.cashShare?`<div class="sm-mut" style="margin-top:8px">Bu kiracının olağan dağılımı: Banka ${tl(t.bankShare)} + Elden ${tl(t.cashShare)}</div>`:''}
+   ${!sx&&sh&&t.cashShare?`<div class="sm-mut" style="margin-top:8px">Bu kiracının olağan dağılımı: Banka ${tl(t.bankShare)} + Elden ${tl(t.cashShare)}</div>`:''}
    ${o.list.length?`<div style="margin-top:16px"><b style="font-size:13px">Bu döneme ait kayıtlı ödemeler</b><table class="tbl" style="margin-top:6px">${o.list.map(x=>`<tr><td>${fd(x.date)}</td><td><span class="tag ${x.method==='Elden'?'t-amb':'t-blu'}">${x.method}</span></td><td class="r"><b>${tl(x.amount)}</b></td><td class="sm-mut">${esc(x.note||'')}</td><td class="r"><button class="btn sm red" onclick="delPay('${x.id}')">Sil</button></td></tr>`).join('')}</table></div>`:''}
    <div id="pErr"></div></div>
    <footer><button class="btn left" onclick="openDetail('${t.id}')">Kiracı kartı</button><button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="savePayment('${t.id}')">Kaydet</button></footer>`);
 }
+function pFill(b,c){document.getElementById('pB').value=b?num(b):'';document.getElementById('pC').value=c?num(c):'';document.getElementById(b?'pB':'pC').focus()}
 function savePayment(tid){
   const p=document.getElementById('pP').value,d=document.getElementById('pD').value,b=money(document.getElementById('pB').value),c=money(document.getElementById('pC').value),n=document.getElementById('pN').value.trim();
   if(b<0||c<0||b+c<=0){document.getElementById('pErr').innerHTML='<div class="err">Banka veya elden tutarından en az birini girin.</div>';return}
@@ -2346,8 +2359,10 @@ setInterval(async()=>{
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.5';
+const APP_VER='2.6';
 const APP_NOTES=[
+  ['2.6','18.12.2026',['Banka + elden ödeyen kiracılar: ödeme penceresinde o ayın banka ve elden kısmı ayrı ayrı görünür (beklenen, gelen, kalan). "Sadece banka" / "Sadece elden" düğmeleriyle gelen kısım tek dokunuşla yazılır; sonra kalan kısım ayrıca girilir',
+    'Tahsilat Tablosu\'nda bir kısmı gelmemiş aylarda tutarın altında "banka eksik" ya da "elden eksik" yazar; hücrenin üzerine gelince eksik tutar da görünür']],
   ['2.5','18.12.2026',['PDF ve fotoğraf kontratlar da yeni sekme yerine program içindeki pencerede açılır; + / − ile büyütülüp küçültülebilir',
     'Gelir analizi: kiracı puanına m² fiyatı eklendi (10 puan). Binadaki benzerlerinden m² başına daha fazla ödeyen kiracı daha yüksek puan alır. Yeni dağılım: zamanında ödeme 45, gecikme süresi 15, güncel borç 20, kiracılık süresi 10, m² fiyatı 10',
     'Gelir analizi tablosunda yeni "Puan dağılımı" sütunu: her kiracının her bölümden aldığı puan ayrı ayrı görünür; Excel\'de de her bölüm ayrı sütunda',
