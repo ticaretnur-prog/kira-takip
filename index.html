@@ -315,6 +315,14 @@ nav .lbs,nav .more{display:none}
   nav button{padding:4px 12px;font-size:13px}
   #meBox .pvbtn,#todayInfo{display:none}
 }
+@media(min-width:901px) and (max-height:680px){
+  .brand{padding:8px 18px 6px;font-size:15px}.bico{width:26px;height:26px}
+  .cotabs{margin-bottom:6px}.cotabs .ci{width:20px;height:20px}.cotabs .cn i{display:none}
+  nav button{padding:3px 12px;font-size:12.5px;margin:0}
+  .side-foot{padding:6px 18px 8px;gap:5px}#meBox{padding-top:6px}#meBox .ver{display:none}
+}
+/* çok alçak ekranlarda bile hiçbir sekme kaybolmasın: menü gerekirse görünmez çubukla kayar */
+@media(min-width:901px){nav{overflow-y:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}}
 .scrim{display:none}
 
 /* --- bu ayın tahsilatı: sayfanın açılış bölümü --- */
@@ -2359,7 +2367,8 @@ const APP_NOTES=[
     'Gelir analizinde yeni "⚖ Puan ağırlıkları" düğmesi: yönetici her bölümün kaç puan getireceğini kendisi belirler (toplam 100). Ayar tüm kullanıcılarda geçerlidir; "Varsayılana dön" ile eski haline gelir',
     'Düzeltme: bir yılın kira artışı atlanıp sonraki yılın artışı yapıldığında, eski artış artık "Gecikti – artış girilmedi" olarak görünmüyor',
     'Yeni sekme: 📥 Devreden Kira. Takip başlangıcından önceki yıldan kalan kiraları kiracı başına elle girin; tutar kiracının borcuna, Gecikmeler\'e ve puanına eklenir. Ödeme alırken dönem olarak "Devreden kira" seçilir',
-    'Özet Panel\'in üst kutusunda ‹ › okları: geçmiş ayların tahsilatına ve ödeme takvimine bakılabilir; "Bu aya dön" ile bugüne gelinir. Program her açılışta içinde bulunulan ayı gösterir']],
+    'Özet Panel\'in üst kutusunda ‹ › okları: geçmiş ayların tahsilatına ve ödeme takvimine bakılabilir; "Bu aya dön" ile bugüne gelinir. Program her açılışta içinde bulunulan ayı gösterir',
+    'Düzeltme: yüksekliği küçük bilgisayar ekranlarında sol menünün son sekmesi (Ayarlar & Yedek) kesilmiyor; menü alçak ekranlarda sıkışır']],
   ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
     'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
     'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
