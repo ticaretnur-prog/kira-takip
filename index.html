@@ -284,18 +284,34 @@ body{font-family:"Onest","Segoe UI",system-ui,-apple-system,sans-serif;font-size
 .brand{display:flex;align-items:center;gap:11px;padding:20px 18px 16px;font-size:17px;letter-spacing:-.2px}
 .bico{width:36px;height:36px;border-radius:10px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .bname small{font-size:11.5px;margin-top:1px}
-.brand .ver{margin-top:5px}
-.cotabs{margin:0 12px 12px}
+.brand .ver{display:none}
+.brand{padding:16px 18px 12px}
+.side{overflow:hidden}
+.cotabs{margin:0 12px 10px}
+.cotabs button{padding:6px 9px}
 .dock{display:flex;flex-direction:column;flex:1;min-height:0}
-nav{padding:0 10px;overflow-y:auto}
-nav button{border-left:0;border-radius:9px;padding:10px 12px;margin:1px 0;color:#b9c8d4}
+nav{padding:0 10px;overflow:hidden}
+nav button{border-left:0;border-radius:9px;padding:8px 12px;margin:1px 0;color:#b9c8d4}
 nav button:hover{background:rgba(255,255,255,.06)}
 nav button.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 #7fb0f0}
 nav .lbs,nav .more{display:none}
-.side-foot{display:flex;flex-direction:column;gap:10px;padding:14px 18px 18px}
+.side-foot{display:flex;flex-direction:column;gap:8px;padding:12px 18px 14px}
 .side-foot .yr{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.side-foot select{width:auto;margin:0;padding:5px 8px;background:#fff;color:var(--ink)}
-#meBox{padding-top:12px;border-top:1px solid #1e4560}
+.side-foot select{width:auto;margin:0;padding:4px 8px;background:#fff;color:var(--ink)}
+#meBox{padding-top:10px;border-top:1px solid #1e4560}
+#meBox .lockbtn{padding:5px 6px}#meBox .pvbtn{margin-top:6px}#meBox .ver{margin-top:6px}
+/* alçak ekranlarda (dizüstü) menü kaydırma çubuğu çıkmadan sığsın */
+@media(min-width:901px) and (max-height:840px){
+  .brand{padding:12px 18px 10px}.bico{width:30px;height:30px}.bname small{display:none}
+  .cotabs .cn i{display:none}.cotabs .ci{width:24px;height:24px}
+  nav button{padding:6px 12px}
+  #meBox>div:nth-child(2){display:none}
+}
+@media(min-width:901px) and (max-height:700px){
+  .cotabs{gap:2px}.cotabs button{padding:3px 8px}
+  nav button{padding:4px 12px;font-size:13px}
+  #meBox .pvbtn,#todayInfo{display:none}
+}
 .scrim{display:none}
 
 /* --- bu ayın tahsilatı: sayfanın açılış bölümü --- */
@@ -410,6 +426,31 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .daytbl tfoot td:nth-child(4){grid-column:1/-1}
   .daytbl tfoot td:nth-child(2)::before{content:"Beklenen ";color:var(--mut);font-weight:400}
   .daytbl tfoot td:nth-child(3)::before{content:"Tahsil ";color:var(--mut);font-weight:400}
+}
+/* --- gelir analizi --- */
+.anbase{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.toolbar .anbase input{width:80px;text-align:center}
+.kpi .of{font-size:13px;font-weight:500;color:var(--mut)}
+.kpi .dist{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.antbl td{vertical-align:top;white-space:nowrap}
+#anWrap{overflow-x:auto}
+.antbl td.an-n{white-space:normal;min-width:190px}
+.antbl td.an-b{vertical-align:middle;text-align:right}
+.scb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;white-space:nowrap}
+.scv{font-size:17px;font-weight:800;min-width:26px;font-variant-numeric:tabular-nums}
+.scm{display:inline-block;width:52px;height:6px;border-radius:3px;background:#e6ebf0;overflow:hidden}.scm i{display:block;height:100%;border-radius:3px}
+.scb:hover .scv{color:var(--acc)}
+.anhelp summary{cursor:pointer}.anhelp p,.anhelp ul{font-size:13px;line-height:1.6;max-width:80ch}.anhelp ul{padding-left:20px}
+@media(max-width:600px){
+  .anbase{flex:1 1 100%}.toolbar .anbase input{flex:1;width:auto}
+  .antbl thead{display:none}
+  .antbl,.antbl tbody{display:block}
+  .antbl tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .antbl td{display:block;padding:0!important;border:0!important;text-align:left!important;white-space:normal;min-width:0}
+  .antbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut);margin-bottom:1px}
+  .antbl td.an-n{grid-column:1/-1}
+  .antbl td.an-b{grid-column:1/-1}.antbl td.an-b:empty{display:none}.antbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
+  .kpis.led .kpi .dist .tag{font-size:10.5px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -672,6 +713,7 @@ const VIEWS={
   kiracilar:['👥','Kiracılar',renderTenants],
   gecikme:['⏰','Gecikmeler',renderLate],
   artis:['📈','Kira Artışları',renderInc],
+  analiz:['🎯','Gelir Analizi',renderAnalysis],
   odemeler:['🧾','Ödeme Kayıtları',renderPays],
   stopaj:['🏛️','Stopaj / Beyanname',renderStopaj],
   projeksiyon:['🔮','Kira Projeksiyonu',renderSim],
@@ -682,7 +724,7 @@ function go(v){VIEW=v;document.body.classList.remove('navmore');render();window.
 function toggleMore(on){document.body.classList.toggle('navmore',on===undefined?!document.body.classList.contains('navmore'):on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
 const NAV_MAIN=['panel','tahsilat','kiracilar','gecikme'];
-const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',gecikme:'Gecikme',artis:'Artışlar',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
+const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',gecikme:'Gecikme',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
 function keyTap(id,p){if(ADMIN)openPayment(id,p);else openDetail(id)}
 function render(){
   document.body.classList.toggle('nocash',NOCASH());
@@ -1135,6 +1177,135 @@ function renderInc(){
   return h;
 }
 
+/* ---------- GELİR ANALİZİ: kiracı puanı ve artış önerisi ----------
+   Puan (0–100), son 12 ayın vadesi geçmiş kiralarına bakar:
+     zamanında ödeme oranı 50 · ortalama gecikme süresi 20 · güncel borç 20 · kiracılık süresi 10.
+   Önerilen artış = baz oran × puan çarpanı × m² fiyatı çarpanı; baz oranı (yasal sınırı) asla aşmaz. */
+const AN={base:'',q:'',sort:'score'};
+const SC_GRACE=3;   // ödeme gününden sonra bu kadar güne kadar "zamanında" sayılır
+const SC_BANDS=[[85,'Çok iyi','t-grn',.85],[70,'İyi','t-blu',.92],[50,'Orta','t-amb',1],[0,'Zayıf','t-red',1]];
+function scBand(s){if(s===null)return {n:'Az veri',c:'t-gry',f:1};const b=SC_BANDS.find(x=>s>=x[0]);return {n:b[1],c:b[2],f:b[3]}}
+function tenantScore(t){
+  const td=today(),tp=perOf(td);
+  const from=[addM(tp,-11),S.settings.trackStart,t.start?t.start.slice(0,7):'0000-00'].sort().pop();
+  let n=0,onT=0,dsum=0,maxD=0;
+  for(let p=from;p<=tp;p=addM(p,1)){
+    const e=expected(t,p);if(e<=0)continue;const du=due(t,p);if(td<=du)continue;
+    const o=paidO(t,p);let dl;
+    if(o.total>=e){const last=o.list.reduce((m,x)=>x.date>m?x.date:m,'');dl=last?Math.max(0,days(du,parseD(last))):0}
+    else dl=days(du,td);
+    n++;if(dl<=SC_GRACE)onT++;dsum+=dl;maxD=Math.max(maxD,dl)}
+  const debt=debtInfo(t).debt,yrs=t.start?Math.max(0,days(parseD(t.start),td)/365.25):0,avg=n?dsum/n:0;
+  if(n<3)return {score:null,n,onT,avg,maxD,debt,yrs,parts:null};
+  const parts=[onT/n*50,20*Math.max(0,1-avg/30),debt<=0?20:debt<=(+t.rent||0)?10:0,Math.min(10,yrs*2)];
+  return {score:Math.round(parts.reduce((a,b)=>a+b,0)),n,onT,avg,maxD,debt,yrs,parts};
+}
+/* m² fiyatı: aynı binadaki (yoksa aynı ilçedeki) aynı kullanım türündeki diğer kiracıların ortalamasıyla karşılaştırılır */
+function m2Pos(t,list){
+  if(!(+t.m2>0&&+t.rent>0))return null;
+  const peer=key=>list.filter(x=>x.id!==t.id&&+x.m2>0&&+x.rent>0&&unitType(x)===unitType(t)&&key(x));
+  let g=t.building?peer(x=>x.building===t.building):[],where='bina';
+  if(!g.length){g=peer(x=>x.district===t.district);where='ilçe'}
+  if(!g.length)return null;
+  const avg=g.reduce((s,x)=>s+x.rent/x.m2,0)/g.length,own=t.rent/t.m2;
+  return {own,avg,pct:(own/avg-1)*100,where,n:g.length};
+}
+function analyzeT(t,list,base){
+  const td=today(),tp=perOf(td),Y=td.getFullYear(),M=td.getMonth()+1;
+  const sc=tenantScore(t),band=scBand(sc.score),pos=m2Pos(t,list);
+  let eT=0,nT=0,pT=0,eL=0,nL=0;
+  for(let m=1;m<=M;m++){const p=per(Y,m),e=expected(t,p);if(e>0){eT+=e;nT++;pT+=paidO(t,p).total}const q=per(Y-1,m),e2=expected(t,q);if(e2>0){eL+=e2;nL++}}
+  const avgT=nT?eT/nT:0,avgL=nL?eL/nL:0,yoy=avgL&&avgT?(avgT/avgL-1)*100:null;
+  const pf=!pos?1:pos.pct>10?.95:pos.pct<-10?1.05:1;
+  let rate=null;if(!isNaN(base)){rate=Math.min(base,base*band.f*pf);rate=Math.round(rate*2)/2}
+  const inc=incInfo(t);
+  return {t,sc,band,pos,avgT,paidAvg:nT?pT/nT:0,yoy,pf,rate,newRent:rate===null?null:Math.round((+t.rent||0)*(1+rate/100)),inc};
+}
+function anBase(){const b=AN.base!==''?money(AN.base):parseFloat(S.settings.maxRate);return isNaN(b)||b<=0?NaN:b}
+function anRows(){
+  const act=active(),base=anBase();
+  let r=act.map(t=>analyzeT(t,act,base));
+  if(AN.q)r=r.filter(x=>trLow(x.t.name+' '+mulk(x.t)).includes(trLow(AN.q)));
+  const sv=x=>x.sc.score===null?-1:x.sc.score;
+  if(AN.sort==='score')r.sort((a,b)=>sv(b)-sv(a)||a.t.no-b.t.no);
+  else if(AN.sort==='low')r.sort((a,b)=>(sv(a)<0?999:sv(a))-(sv(b)<0?999:sv(b))||a.t.no-b.t.no);
+  else if(AN.sort==='inc')r.sort((a,b)=>((a.inc&&a.inc.P)||'9999').localeCompare((b.inc&&b.inc.P)||'9999')||a.t.no-b.t.no);
+  else if(AN.sort==='m2')r.sort((a,b)=>(a.pos?a.pos.pct:999)-(b.pos?b.pos.pct:999));
+  return r;
+}
+const sgn=v=>(v>0?'+':v<0?'−':'')+'%'+Math.abs(v).toFixed(1).replace('.',',');
+function renderAnalysis(){
+  const base=anBase(),all=anRows(),act=active();
+  const sc=all.filter(x=>x.sc.score!==null),avgS=sc.length?sc.reduce((s,x)=>s+x.sc.score,0)/sc.length:null;
+  const cnt=SC_BANDS.map(b=>sc.filter(x=>scBand(x.sc.score).n===b[1]).length);
+  const wm=act.filter(t=>+t.m2>0),m2a=wm.reduce((s,t)=>s+(+t.m2),0),m2r=wm.reduce((s,t)=>s+(+t.rent||0),0);
+  const yy=all.filter(x=>x.yoy!==null),avgY=yy.length?yy.reduce((s,x)=>s+x.yoy,0)/yy.length:null;
+  let h=`<div class="toolbar">
+    <label class="anbase">Baz artış oranı %<input type="text" inputmode="decimal" placeholder="${isNaN(parseFloat(S.settings.maxRate))?'örn. 33':String(S.settings.maxRate).replace('.',',')}" value="${esc(AN.base)}" onchange="AN.base=this.value.trim();render()"></label>
+    <input type="search" placeholder="🔍 Kiracı ara…" value="${esc(AN.q)}" oninput="AN.q=this.value;drawAnalysis()">
+    <select onchange="AN.sort=this.value;drawAnalysis()">${[['score','Puana göre (yüksekten)'],['low','Puana göre (düşükten)'],['inc','Artış ayına göre'],['m2','m² fiyatına göre (ucuzdan)']].map(([v,n])=>`<option value="${v}" ${AN.sort===v?'selected':''}>${n}</option>`).join('')}</select>
+    <span class="sp"></span><button class="btn xl" onclick="exportAnalysisXlsx()">📊 Excel</button></div>`;
+  if(isNaN(base))h+=`<div class="banner amb">Artış önerisi için baz oranı girin. Boş bırakırsanız Ayarlar'daki yasal azami artış oranı (TÜFE 12 aylık ortalama) kullanılır; o da girilmemiş.</div>`;
+  h+=`<div class="kpis led">
+    <div class="kpi"><div class="l">Ortalama puan</div><div class="v">${avgS===null?'—':Math.round(avgS)}<span class="of"> / 100</span></div><div class="s">${sc.length} kiracı puanlandı${all.length-sc.length?` · ${all.length-sc.length} kiracıda veri az`:''}</div></div>
+    <div class="kpi"><div class="l">Puan dağılımı</div><div class="dist">${SC_BANDS.map((b,i)=>`<span class="tag ${b[2]}">${cnt[i]} ${b[1].toLocaleLowerCase('tr')}</span>`).join('')}</div></div>
+    <div class="kpi"><div class="l">Ortalama kira / m²</div><div class="v">${m2a?num(m2r/m2a)+' ₺':'—'}</div><div class="s">${wm.length} / ${act.length} kiracıda m² girili</div></div>
+    <div class="kpi"><div class="l">Önceki yıla göre kira</div><div class="v">${avgY===null?'—':sgn(avgY)}</div><div class="s">Aylık ortalama kira, kiracı başına ortalama</div></div>
+  </div>`;
+  h+=`<div class="card"><h3>🎯 Kiracı puanları ve artış önerisi <span class="cnt">${all.length}</span>${isNaN(base)?'':`<span class="sm-mut r" style="font-weight:400">Baz oran %${String(base).replace('.',',')}</span>`}</h3><div id="anWrap">${anTable(all,base)}</div></div>`;
+  h+=`<details class="card anhelp"><summary><b>Puan ve öneri nasıl hesaplanıyor?</b></summary>
+    <p>Puan, son 12 ayın ödeme günü geçmiş kiralarına bakar (takip başlangıcından ve kiracının giriş tarihinden önceki aylar sayılmaz). En az 3 ay veri olmayan kiracı puanlanmaz.</p>
+    <ul><li><b>Zamanında ödeme – 50 puan:</b> ödeme gününden sonra en geç ${SC_GRACE} gün içinde tam ödenen ayların oranı.</li>
+    <li><b>Gecikme süresi – 20 puan:</b> aylık ortalama gecikme 0 gün ise 20, 30 gün ve üstündeyse 0.</li>
+    <li><b>Güncel borç – 20 puan:</b> borç yoksa 20, bir aylık kiraya kadar borç varsa 10, daha fazlaysa 0.</li>
+    <li><b>Kiracılık süresi – 10 puan:</b> her yıl için 2 puan, 5 yılda tam puan.</li></ul>
+    <p><b>Önerilen artış</b> = baz oran × puan çarpanı × m² çarpanı. Puan çarpanı: ${SC_BANDS.map(b=>`${b[1]} (${b[0]}+) ×${String(b[3]).replace('.',',')}`).join(', ')}. m² çarpanı: kiracının m² fiyatı aynı binadaki (yoksa aynı ilçedeki) aynı türdeki diğer kiracıların ortalamasından %10'dan fazla yüksekse ×0,95, %10'dan fazla düşükse ×1,05. Öneri hiçbir zaman baz oranı (yasal sınırı) aşmaz ve 0,5'e yuvarlanır.</p>
+    <p class="sm-mut">Öneri yalnızca yol göstericidir; artış kararı ve kaydı her zaman sizin onayınızla "Artış yap" penceresinden yapılır.</p></details>`;
+  return h;
+}
+function drawAnalysis(){const w=document.getElementById('anWrap');if(w)w.innerHTML=anTable(anRows(),anBase())}
+function anTable(rows,base){
+  if(!rows.length)return '<div class="empty">Aramaya uyan aktif kiracı yok.</div>';
+  return `<table class="tbl antbl"><thead><tr><th>Kiracı</th><th class="r">Aylık kira</th><th class="r">Ort. aylık tahsilat</th><th class="r">Önceki yıla göre</th><th>m² fiyatı</th><th>Ödeme düzeni</th><th>Puan</th><th>Sonraki artış</th><th class="r">Önerilen artış</th><th></th></tr></thead><tbody>
+  ${rows.map(x=>{const {t,sc,band,pos,inc}=x;const due=inc&&inc.st!=='later';
+    return `<tr${t.stopaj?' class="stp"':''}>
+    <td class="an-n"><div class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="sm-mut">${esc(mulk(t))} · ${unitType(t)}</div></td>
+    <td class="r" data-l="Aylık kira"><b>${tl(t.rent)}</b></td>
+    <td class="r" data-l="Ort. aylık tahsilat">${tl(x.paidAvg)}<div class="sm-mut">/ ${tl(x.avgT)} beklenen</div></td>
+    <td class="r" data-l="Önceki yıla göre">${x.yoy===null?'<span class="sm-mut">—</span>':`<b style="color:${x.yoy>0?'var(--grn)':'var(--mut)'}">${sgn(x.yoy)}</b>`}</td>
+    <td data-l="m² fiyatı">${pos?`${num(pos.own)} ₺/m²<div class="sm-mut">${Math.abs(pos.pct)<1?`${pos.where} ortalamasında`:`${pos.where} ort. ${pos.pct>0?'%'+pos.pct.toFixed(0)+' üstünde':'%'+(-pos.pct).toFixed(0)+' altında'}`}</div>`:`<span class="sm-mut">${+t.m2>0?'karşılaştırma yok':'m² girilmemiş'}</span>`}</td>
+    <td data-l="Ödeme düzeni">${sc.n?`${sc.onT} / ${sc.n} ay zamanında<div class="sm-mut">ort. ${Math.round(sc.avg)} gün gecikme${sc.debt>0?` · <span style="color:var(--red)">borç ${tl(sc.debt)}</span>`:''}</div>`:'<span class="sm-mut">henüz vadesi gelen ay yok</span>'}</td>
+    <td data-l="Puan"><button class="scb" onclick="openScore('${t.id}')" aria-label="Puan ayrıntısı">${sc.score===null?'<span class="tag t-gry">Az veri</span>':`<span class="scv">${sc.score}</span><span class="scm"><i style="width:${sc.score}%;background:var(--${band.c.slice(2)})"></i></span><span class="tag ${band.c}">${band.n}</span>`}</button></td>
+    <td data-l="Sonraki artış">${inc?`${pName(inc.P)}${inc.st==='overdue'?' <span class="tag t-red">yapılmadı</span>':inc.st==='thisMonth'?' <span class="tag t-amb">bu ay</span>':inc.st==='nextMonth'?' <span class="tag t-blu">gelecek ay</span>':''}`:'<span class="sm-mut">—</span>'}</td>
+    <td class="r" data-l="Önerilen artış">${x.rate===null?'<span class="sm-mut">—</span>':`<b>%${String(x.rate).replace('.',',')}</b><div class="sm-mut">${tl(x.newRent)}</div>`}</td>
+    <td class="an-b">${due&&x.rate!==null?`<button class="btn sm pri" onclick="openIncrease('${t.id}','${inc.P}',${x.rate},${sc.score===null?'null':sc.score})">Artış yap</button>`:''}</td></tr>`}).join('')}
+  </tbody></table>`;
+}
+function openScore(id){
+  const t=T(id),act=active(),x=analyzeT(t,act,anBase()),sc=x.sc;
+  const row=(n,v,max,txt)=>`<div class="aging"><div class="an" style="width:150px">${n}</div><div style="flex:1">${pbar(v,max,'var(--acc2)')}</div><div class="aa" style="width:70px">${Math.round(v)} / ${max}</div></div><div class="sm-mut" style="margin:-4px 0 8px">${txt}</div>`;
+  showModal(`${hdr('🎯 Puan – '+esc(t.name))}<div class="body">
+   ${sc.score===null?`<p style="margin-top:0">Bu kiracı için son 12 ayda ödeme günü geçmiş yalnızca <b>${sc.n}</b> ay var. Puan için en az 3 ay gerekiyor.</p>`:
+   `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px"><div style="font-size:34px;font-weight:800">${sc.score}</div><div class="sm-mut">/ 100</div><span class="tag ${x.band.c}">${x.band.n}</span></div>
+   ${row('Zamanında ödeme',sc.parts[0],50,`${sc.onT} / ${sc.n} ay, ödeme gününden sonra en geç ${SC_GRACE} gün içinde ödendi`)}
+   ${row('Gecikme süresi',sc.parts[1],20,`Aylık ortalama ${sc.avg.toFixed(1).replace('.',',')} gün, en uzun ${sc.maxD} gün`)}
+   ${row('Güncel borç',sc.parts[2],20,sc.debt>0?`${tl(sc.debt)} gecikmiş borç`:'Gecikmiş borç yok')}
+   ${row('Kiracılık süresi',sc.parts[3],10,t.start?`${sc.yrs.toFixed(1).replace('.',',')} yıldır kiracı (${fd(t.start)})`:'Giriş tarihi girilmemiş')}`}
+   <div class="info2" style="margin-top:12px">${x.rate===null?'<span class="sm-mut">Önerilen artış için baz oran girilmemiş.</span>':`Önerilen artış: <b>%${String(x.rate).replace('.',',')}</b> → ${tl(x.newRent)} <span class="sm-mut">(baz %${String(anBase()).replace('.',',')} × puan ×${String(x.band.f).replace('.',',')} × m² ×${String(x.pf).replace('.',',')})</span>`}</div>
+  </div><footer><button class="btn" onclick="closeModal()">Kapat</button>${x.inc&&x.inc.st!=='later'&&x.rate!==null?`<button class="btn pri" onclick="openIncrease('${t.id}','${x.inc.P}',${x.rate},${sc.score===null?'null':sc.score})">Artış yap</button>`:''}</footer>`);
+}
+function exportAnalysisXlsx(){
+  const rows=anRows(),base=anBase();
+  const bf={'Çok iyi':[XLC.paid,XLC.grn],'İyi':[XLC.wait,'1D4ED8'],'Orta':[XLC.partial,XLC.amb],'Zayıf':[XLC.late,XLC.red],'Az veri':['F1F5F9',XLC.mut]};
+  xlsx(`Gelir_Analizi_${isoD(today())}`,[{name:'Gelir Analizi',title:'Gelir Analizi – Kiracı Puanları',sub:`${fd(today())} itibarıyla · ${rows.length} aktif kiracı${isNaN(base)?'':' · baz artış oranı %'+base}`,freeze:2,
+    cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:28},{h:'Mülk',w:28},{h:'Tür',w:9,t:'c'},{h:'Aylık Kira',w:13,t:'m'},{h:'Ort. Aylık Tahsilat',w:15,t:'m'},{h:'Önceki Yıla Göre',w:11,t:'p'},{h:'Kira / m²',w:11,t:'m'},{h:'Grup Ort. / m²',w:12,t:'m'},{h:'m² Farkı',w:10,t:'p'},
+      {h:'Zamanında / Ay',w:12,t:'c'},{h:'Ort. Gecikme (gün)',w:12,t:'n'},{h:'Borç',w:12,t:'m'},{h:'Puan',w:8,t:'i'},{h:'Değerlendirme',w:13,t:'c'},{h:'Sonraki Artış',w:14,t:'c'},{h:'Önerilen Artış',w:11,t:'p'},{h:'Önerilen Yeni Kira',w:15,t:'m'}],
+    rows:rows.map(x=>[x.t.no,x.t.name,mulk(x.t),unitType(x.t),x.t.rent,x.paidAvg,x.yoy,x.pos?x.pos.own:null,x.pos?x.pos.avg:null,x.pos?x.pos.pct:null,x.sc.n?`${x.sc.onT} / ${x.sc.n}`:'',x.sc.n?Math.round(x.sc.avg):null,x.sc.debt||null,x.sc.score,x.band.n,x.inc?pName(x.inc.P):'',x.rate,x.newRent]),
+    cell:(ri,ci,v)=>ci===14&&bf[v]?{fill:bf[v][0],font:{bold:true,color:{argb:'FF'+bf[v][1]}}}:ci===13?{font:{bold:true}}:ci===12&&v>0?{font:{bold:true,color:{argb:'FF'+XLC.red}}}:ci===1?{font:{bold:true}}:null,
+    notes:['Puan (0–100): zamanında ödeme 50 · ortalama gecikme 20 · güncel borç 20 · kiracılık süresi 10. Son 12 ayın ödeme günü geçmiş kiraları değerlendirilir; '+SC_GRACE+' güne kadar gecikme zamanında sayılır.',
+      'Önerilen artış = baz oran × puan çarpanı ('+SC_BANDS.map(b=>b[1]+' ×'+b[3]).join(', ')+') × m² çarpanı (grup ortalamasından %10+ yüksek ×0,95, %10+ düşük ×1,05); baz oranı aşmaz.']}]);
+}
+
 /* ---------- ÖDEME KAYITLARI ---------- */
 function renderPays(){
   const Y=S.settings.year;
@@ -1308,7 +1479,7 @@ function delTenant(tid){if(!ADMIN)return;
 }
 
 /* ---------- KİRA ARTIŞI ---------- */
-function openIncrease(tid,P){if(!ADMIN){openDetail(tid);return}
+function openIncrease(tid,P,sug,score){if(!ADMIN){openDetail(tid);return}
   const t=TR(tid);P=P||(incInfo(t)||{}).P||perOf(today());
   const old=+t.rent||0,cap=parseFloat(S.settings.maxRate);
   showModal(`${hdr('📈 Kira Artışı – '+esc(t.name))}<div class="body">
@@ -1318,9 +1489,10 @@ function openIncrease(tid,P){if(!ADMIN){openDetail(tid);return}
     <label>Artış kararı tarihi<input type="date" id="iD" value="${isoD(today())}"></label>
     <label>Artış oranı (%)<input id="iR" inputmode="decimal" placeholder="${isNaN(cap)?'örn. 35':String(cap).replace('.',',')}" oninput="incCalc('r',${old})" autofocus></label>
     <label>Yeni aylık kira (₺)<input id="iN" inputmode="decimal" oninput="incCalc('n',${old})"></label>
-    <label class="full">Not<input id="iNote" placeholder="örn. TÜFE oranı uygulandı"></label>
-   </div><div id="iMsg"></div></div>
+    <label class="full">Not<input id="iNote" placeholder="örn. TÜFE oranı uygulandı" value="${sug!=null?esc(`Gelir analizi önerisi${score!=null?' (puan '+score+')':''}`):''}"></label>
+   </div>${sug!=null?`<div class="banner" style="margin:12px 0 0">Gelir analizinin önerisi <b>%${String(sug).replace('.',',')}</b> olarak dolduruldu; isterseniz değiştirin.</div>`:''}<div id="iMsg"></div></div>
    <footer><button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="saveIncrease('${tid}')">Artışı kaydet</button></footer>`);
+  if(sug!=null){document.getElementById('iR').value=String(sug).replace('.',',');incCalc('r',old)}
 }
 function incCalc(src,old){
   const r=document.getElementById('iR'),n=document.getElementById('iN'),cap=parseFloat(S.settings.maxRate);let rate;
@@ -1776,8 +1948,13 @@ setInterval(async()=>{
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.2';
+const APP_VER='2.3';
 const APP_NOTES=[
+  ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
+    'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
+    'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
+    'Puana dokununca hesabın ayrıntısı görünür; tablo Excel\'e aktarılabilir',
+    'Bilgisayarda sol menü sabit; kaydırma çubuğu olmadan ekrana sığar']],
   ['2.2','18.12.2026',['Yeni görünüm: Özet Panel\'in başında bu ayın tahsilatı ve ödeme gününe göre dizilmiş renkli kiracı kutuları (yeşil ödedi, sarı kısmi, kırmızı gecikti). Kutuya dokununca ödeme girilir',
     'Telefon ve tablette sayfalar alttaki sekme çubuğunda; diğer sayfalar, takip yılı ve hesap "Daha" düğmesinde',
     'Telefonda "Ödeme Al" düğmesi sağ altta hep el altında; ödeme takvimi telefona uygun satırlarla gösterilir',
