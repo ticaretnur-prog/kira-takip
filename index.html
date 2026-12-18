@@ -443,6 +443,32 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .scv{font-size:17px;font-weight:800;min-width:26px;font-variant-numeric:tabular-nums}
 .scm{display:inline-block;width:52px;height:6px;border-radius:3px;background:#e6ebf0;overflow:hidden}.scm i{display:block;height:100%;border-radius:3px}
 .scb:hover .scv{color:var(--acc)}
+.spd{display:grid;grid-template-columns:auto auto 44px;gap:2px 8px;align-items:center;font-size:12px;line-height:1.35}
+.spd .sl{color:var(--mut)}.spd .sv{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}.spd .sv b{color:var(--ink)}
+.spd .sb{height:5px;border-radius:3px;background:#e6ebf0;overflow:hidden}.spd .sb i{display:block;height:100%;border-radius:3px}
+.th-prem.th-dark .spd .sb{background:var(--line)}
+/* Özet Panel: üst kutuda ay değiştirme */
+.hero-l.pmnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pmb{width:28px;height:28px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.pmb:hover:not(:disabled){background:rgba(255,255,255,.18)}.pmb:disabled{opacity:.3;cursor:default}
+.pmt{border:0;border-radius:999px;background:#e3c88f;color:#0f2a3d;font:inherit;font-size:12px;font-weight:700;padding:4px 10px;cursor:pointer}
+.cvtbl td{vertical-align:middle}
+.cvtbl .cvin{width:120px;text-align:right;font-weight:700}.cvtbl .cvnote{width:100%;min-width:150px}
+@media(max-width:600px){
+  .cvtbl thead{display:none}.cvtbl,.cvtbl tbody,.cvtbl tfoot{display:block}
+  .cvtbl tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cvtbl td{display:block;padding:0!important;border:0!important;text-align:left!important}
+  .cvtbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}
+  .cvtbl td.nm,.cvtbl td[data-l="Açıklama"],.cvtbl td.an-b{grid-column:1/-1}.cvtbl td.an-b:empty{display:none}.cvtbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
+  .cvtbl .cvin{width:100%}.cvtbl tfoot td:empty{display:none}
+}
+.wgrid{display:grid;gap:10px}
+.wrow{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.wrow span{display:flex;flex-direction:column;gap:2px;min-width:0}.wrow small{color:var(--mut);font-size:12px;line-height:1.35}
+.wrow input{width:70px;flex:none;text-align:center;font-size:17px;font-weight:700}
+.wtot{margin-top:14px;padding:10px 12px;border-radius:10px;font-size:14px}
+.wtot.ok{background:color-mix(in srgb,var(--grn) 12%,transparent);color:var(--grn)}
+.wtot.no{background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red)}
 .anhelp summary{cursor:pointer}.anhelp p,.anhelp ul{font-size:13px;line-height:1.6;max-width:80ch}.anhelp ul{padding-left:20px}
 @media(max-width:600px){
   .anbase{flex:1 1 100%}.toolbar .anbase input{flex:1;width:auto}
@@ -452,6 +478,7 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .antbl td{display:block;padding:0!important;border:0!important;text-align:left!important;white-space:normal;min-width:0}
   .antbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut);margin-bottom:1px}
   .antbl td.an-n{grid-column:1/-1}
+  .antbl td.an-p{grid-column:1/-1}.antbl td.an-p .spd{grid-template-columns:auto auto 1fr;max-width:420px}
   .antbl td.an-b{grid-column:1/-1}.antbl td.an-b:empty{display:none}.antbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
   .kpis.led .kpi .dist .tag{font-size:10.5px}
 }
@@ -461,7 +488,12 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 #docxView .empty{padding:30px 16px}
 #docxView .dx-wrapper{background:transparent!important;padding:12px 8px!important}
 #docxView section.dx{box-shadow:0 1px 4px rgba(0,0,0,.18)!important;margin:0 auto 12px!important;color:#000}
-@media(max-width:600px){.docxwrap{max-height:none}}
+#docxView.pv{padding:12px 8px}
+#docxView.pv .pg{display:block;width:100%;max-width:none;height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.mb footer .zm{display:inline-flex;gap:6px}
+.mb footer .zm .btn{min-width:38px;padding-left:0;padding-right:0;font-size:17px}
+@media(max-width:600px){.docxwrap{max-height:none}
+  .docxwrap~footer{position:sticky;bottom:0;z-index:3;background:inherit;box-shadow:0 -4px 12px rgba(0,0,0,.08);padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
 /* --- görünüm seçimi --- */
 .thlist{display:grid;gap:8px}
 .thopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit}
@@ -701,8 +733,12 @@ const addM=(p,n)=>{const i=(+p.slice(0,4))*12+(+p.slice(5,7))-1+n;return per(Mat
 const dim=(y,m)=>new Date(y,m,0).getDate();
 const days=(a,b)=>Math.round((b-a)/864e5);
 const fd=s=>{if(!s)return '—';const d=typeof s==='string'?parseD(s):s;return d.toLocaleDateString('tr-TR')};
-const pName=p=>AYLAR[+p.slice(5,7)-1]+' '+p.slice(0,4);
-const pShort=p=>AYLAR[+p.slice(5,7)-1].slice(0,3)+' '+p.slice(2,4);
+/* Devreden kira: takip başlangıcından önceki yıldan kalan, elle girilen alacak (kiracıda t.carry, NET).
+   Ödemeleri "DEVIR" dönemine yazılır; borç, gecikme ve puan hesabına girer. */
+const DV='DEVIR';
+const dvYear=()=>+String((S&&S.settings&&S.settings.trackStart)||'').slice(0,4)-1||new Date().getFullYear()-1;
+const pName=p=>p===DV?`Devreden kira (${dvYear()})`:AYLAR[+p.slice(5,7)-1]+' '+p.slice(0,4);
+const pShort=p=>p===DV?`Devir ${String(dvYear()).slice(2)}`:AYLAR[+p.slice(5,7)-1].slice(0,3)+' '+p.slice(2,4);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const trLow=s=>String(s||'').toLocaleLowerCase('tr');
 /* Stopaj: programdaki kira NET (kiraya verene geçen) tutardır. brüt = net / (1 - oran) */
@@ -807,6 +843,7 @@ const mulk=t=>[t.building,t.unit].filter(Boolean).join(' / ');
 /* ================== HESAP MOTORU ================== */
 function expected(t,p){const v=expected0(t._raw||t,p);return t._r!=null?Math.round(v*t._r):v}
 function expected0(t,p){
+  if(p===DV)return +t.carry||0;
   if(t.start&&p<t.start.slice(0,7))return 0;
   if(t.status==='Ayrıldı'&&(!t.leftDate||p>t.leftDate.slice(0,7)))return 0;
   const ch=ix().ch[t.id];
@@ -830,6 +867,8 @@ function cellSt(t,p){
 }
 function debtInfo(t){
   const td=today(),tp=perOf(td);let debt=0,months=[],oldest=null;
+  const ce=expected(t,DV),cr=ce>0?ce-paidO(t,DV).total:0;
+  if(cr>0){debt+=cr;months.push(DV);const ts=S.settings.trackStart;oldest=new Date(+ts.slice(0,4),+ts.slice(5,7)-1,1);if(oldest>td)oldest=td}
   for(let p=S.settings.trackStart;p<=tp;p=addM(p,1)){
     const e=expected(t,p);if(e<=0)continue;const pd=paidO(t,p).total;const d=due(t,p);
     if(pd<e&&td>d){debt+=e-pd;months.push(p);if(!oldest)oldest=d}
@@ -846,6 +885,8 @@ function incInfo(t){
     const P=per(y,t.incMonth);
     if(P<from||P<=sp)continue;
     if(incDone(t,P))continue;
+    // sonraki yılın artışı zaten yapıldıysa atlanmış eski artış artık beklenmez
+    if((ix().ch[t.id]||[]).some(c=>c.from>=addM(P,10)))continue;
     const d=new Date(y,t.incMonth-1,1);
     const st=P<tp?'overdue':P===tp?'thisMonth':P===addM(tp,1)?'nextMonth':'later';
     return {P,date:d,st,left:days(td,d)};
@@ -870,6 +911,7 @@ function contractInfo(t){
 }
 function firstUnpaid(t){
   const tp=perOf(today());let p=S.settings.trackStart;
+  {const ce=expected(t,DV);if(ce>0&&paidO(t,DV).total<ce)return DV}
   const end=addM(per(Math.max(S.settings.year,today().getFullYear()),12),12);
   for(;p<=end;p=addM(p,1)){const e=expected(t,p);if(e>0&&paidO(t,p).total<e)return p}
   return tp<S.settings.trackStart?S.settings.trackStart:tp;
@@ -889,6 +931,7 @@ const VIEWS={
   tahsilat:['🗓️','Tahsilat Tablosu',renderGrid],
   kiracilar:['👥','Kiracılar',renderTenants],
   gecikme:['⏰','Gecikmeler',renderLate],
+  devir:['📥','Devreden Kira',renderCarry],
   artis:['📈','Kira Artışları',renderInc],
   analiz:['🎯','Gelir Analizi',renderAnalysis],
   odemeler:['🧾','Ödeme Kayıtları',renderPays],
@@ -901,7 +944,7 @@ function go(v){VIEW=v;document.body.classList.remove('navmore');render();window.
 function toggleMore(on){document.body.classList.toggle('navmore',on===undefined?!document.body.classList.contains('navmore'):on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
 const NAV_MAIN=['panel','tahsilat','kiracilar','gecikme'];
-const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',gecikme:'Gecikme',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
+const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',gecikme:'Gecikme',devir:'Devreden',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
 function keyTap(id,p){if(ADMIN)openPayment(id,p);else openDetail(id)}
 /* ---- GÖRÜNÜM: her kişi kendi cihazında seçer (bu cihazda saklanır) ---- */
 const THEMES=[['klasik','Klasik','Standart görünüm'],['oto','Premium – otomatik','Telefon gündüz modundaysa açık, gece modundaysa koyu'],['gunduz','Premium – gündüz','Hep açık renk (Porselen)'],['gece','Premium – gece','Hep koyu renk']];
@@ -916,8 +959,8 @@ function openTheme(){const c=themeNow();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themeNow()==='oto')applyTheme()})}catch(e){}
 applyTheme();
 /* gün şeridinden bir güne dokununca o gün ödeyecek kiracılar */
-function dayList(d){
-  const tp=perOf(today()),ts=active().filter(t=>expected(t,tp)>0&&due(t,tp).getDate()===d);
+function dayList(d,p){
+  const tp=p||perOf(today()),ts=active().filter(t=>expected(t,tp)>0&&due(t,tp).getDate()===d);
   const stT={paid:['Ödedi','t-grn'],partial:['Kısmi','t-amb'],late:['Gecikti','t-red'],plate:['Kısmi – gecikti','t-red'],wait:['Bekleniyor','t-blu']};
   showModal(`${hdr(`🗓️ ${d} ${AYLAR[+tp.slice(5,7)-1]}`)}<div class="body">${ts.length?ts.map(t=>{const s=cellSt(t,tp),o=paidO(t,tp),e=expected(t,tp),x=stT[s]||['—','t-gry'];
     return `<div class="li"><div class="m"><div class="n" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="d">${esc(mulk(t))} · ${tl(e)}${o.total&&o.total<e?` · ödenen ${tl(o.total)}`:''}</div></div><span class="tag ${x[1]}">${x[0]}</span>${ADMIN&&s!=='paid'?`<button class="btn sm pri" onclick="closeModal();openPayment('${t.id}','${tp}')">Ödeme al</button>`:''}</div>`}).join(''):'<div class="empty">Bu gün ödemesi olan kiracı yok.</div>'}</div>`)}
@@ -943,12 +986,16 @@ function render(){
 }
 
 /* ---------- ÖZET PANEL ---------- */
-let PF='';
+let PF='',PM='';
+function panelMonth(d){const tp=perOf(today());let p=addM(PM||tp,d);if(p<S.settings.trackStart)return;if(p>=tp)p='';PM=p;render()}
 function unitType(t){if(t.useType)return t.useType==='Depo'?'İşyeri':t.useType;const u=trLow(t.unit+' '+t.building);if(u.includes('arsa'))return 'Arsa';if(u.includes('dükkan')||u.includes('mağaza')||u.includes('iş merkezi'))return 'İşyeri';if(u.includes('daire'))return 'Konut';return 'Diğer'}
 const pbar=(v,max,col)=>`<div class="pb"><i style="width:${max>0?Math.max(0,Math.min(100,v/max*100)):0}%;background:${col||'var(--acc2)'}"></i></div>`;
 const pct=(a,b)=>b?'%'+(a/b*100).toFixed(1):'—';
 function renderPanel(){
   const td=today(),tp=perOf(td),Y=S.settings.year,ys=yearRange(),TS=S.settings.trackStart;
+  // üst kutuda gösterilen ay: hep bugünün ayıyla açılır; ‹ › ile geçmiş aylara bakılır
+  if(PM&&(PM>=tp||PM<TS))PM='';
+  const vp=PM||tp,isCur=vp===tp,vY=+vp.slice(0,4),vM=+vp.slice(5,7);
   const all=coT().filter(t=>!PF||t.district===PF);
   const act=all.filter(t=>t.status==='Aktif').sort((a,b)=>a.no-b.no);
   const dists=[...new Set(coT().map(t=>t.district))].sort((a,b)=>a.localeCompare(b,'tr'));
@@ -964,9 +1011,9 @@ function renderPanel(){
   const dep=act.reduce((s,t)=>s+(+t.deposit||0),0);
   const planB=act.reduce((s,t)=>s+(+t.bankShare||0),0),planC=act.reduce((s,t)=>s+(+t.cashShare||0),0);
   // --- bu ay
-  const curOn=tp>=TS;
+  const curOn=vp>=TS;
   let cE=0,cP=0;const cnt={paid:0,partial:0,wait:0,late:0};
-  for(const t of act){const e=expected(t,tp);if(!e)continue;cE+=e;cP+=Math.min(paidO(t,tp).total,e);const s=cellSt(t,tp);
+  for(const t of act){const e=expected(t,vp);if(!e)continue;cE+=e;cP+=Math.min(paidO(t,vp).total,e);const s=cellSt(t,vp);
     if(s==='paid')cnt.paid++;else if(s==='late'||s==='plate')cnt.late++;else if(s==='partial')cnt.partial++;else cnt.wait++}
 
   let html=`<div class="chips"><span class="sm-mut">Portföy:</span><button class="chip ${PF?'':'on'}" onclick="PF='';render()">Tümü</button>${dists.map(d=>`<button class="chip ${PF===d?'on':''}" onclick="PF='${esc(d)}';render()">${esc(d)} <small>${coT().filter(t=>t.district===d&&t.status==='Aktif').length}</small></button>`).join('')}<button class="btn sm xl" style="margin-left:auto" onclick="exportPanelXlsx()">📊 Excel'e aktar</button></div>`;
@@ -974,20 +1021,20 @@ function renderPanel(){
   const kcl={paid:'k-paid',partial:'k-part',late:'k-late',plate:'k-late',wait:'k-wait'};
   const kst={paid:'ödedi',partial:'kısmi ödedi',late:'gecikti',plate:'kısmi, gecikti',wait:'bekleniyor'};
   const shortN=n=>{const w=String(n||'').trim().split(/\s+/);let s=w[0]||'';if(s.length>10)s=s.slice(0,9)+'…';return w.length>1?s+' '+w[w.length-1][0]+'.':s};
-  const ks=curOn?act.filter(t=>expected(t,tp)>0).sort((a,b)=>due(a,tp)-due(b,tp)||a.no-b.no):[];
-  const keysHtml=ks.map(t=>{const s=cellSt(t,tp);return `<button class="key ${kcl[s]||'k-wait'}" onclick="keyTap('${t.id}','${tp}')" title="${esc(t.name)} · ${esc(mulk(t))} · ${tl(expected(t,tp))} · ${kst[s]||''}"><b>${due(t,tp).getDate()}</b><span>${esc(shortN(t.name))}</span></button>`}).join('');
+  const ks=curOn?act.filter(t=>expected(t,vp)>0).sort((a,b)=>due(a,vp)-due(b,vp)||a.no-b.no):[];
+  const keysHtml=ks.map(t=>{const s=cellSt(t,vp);return `<button class="key ${kcl[s]||'k-wait'}" onclick="keyTap('${t.id}','${vp}')" title="${esc(t.name)} · ${esc(mulk(t))} · ${tl(expected(t,vp))} · ${kst[s]||''}"><b>${due(t,vp).getDate()}</b><span>${esc(shortN(t.name))}</span></button>`}).join('');
   const cPct=cE?Math.min(100,cP/cE*100):0;
   // premium görünüm: halka (ayın günleri, bugün işaretli) ve gün şeridi
-  const dIM=dim(td.getFullYear(),td.getMonth()+1);
+  const dIM=dim(vY,vM),tday=isCur?td.getDate():0;
   const ringSvg=(()=>{const r=56,L=2*Math.PI*r;let s=`<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/><circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--k-paid)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${L*cPct/100} ${L}" transform="rotate(-90 66 66)"/>`;
-    for(let i=0;i<dIM;i++){const a=i/dIM*2*Math.PI-Math.PI/2,on=i+1===td.getDate(),k=on?60:62;s+=`<line x1="${66+64*Math.cos(a)}" y1="${66+64*Math.sin(a)}" x2="${66+k*Math.cos(a)}" y2="${66+k*Math.sin(a)}" stroke="${on?'#e3c88f':'rgba(255,255,255,.25)'}" stroke-width="${on?2.4:1}" stroke-linecap="round"/>`}
+    for(let i=0;i<dIM;i++){const a=i/dIM*2*Math.PI-Math.PI/2,on=i+1===tday,k=on?60:62;s+=`<line x1="${66+64*Math.cos(a)}" y1="${66+64*Math.sin(a)}" x2="${66+k*Math.cos(a)}" y2="${66+k*Math.sin(a)}" stroke="${on?'#e3c88f':'rgba(255,255,255,.25)'}" stroke-width="${on?2.4:1}" stroke-linecap="round"/>`}
     return s+`</svg><b>${pct(cP,cE).replace('.',',')}</b>`})();
   const GUN=['Pz','Pt','Sa','Ça','Pe','Cu','Ct'],dotC={paid:'var(--k-paid)',partial:'var(--k-part)',late:'var(--k-late)',plate:'var(--k-late)',wait:'var(--mut)'};
-  const stripHtml=curOn?`<div class="dstrip" aria-label="Ayın günleri">${Array.from({length:dIM},(_,i)=>{const d=i+1,ts=ks.filter(t=>due(t,tp).getDate()===d);
-    return `<button class="dy${d===td.getDate()?' today':''}${ts.length?'':' empty'}" onclick="dayList(${d})"><small>${GUN[new Date(td.getFullYear(),td.getMonth(),d).getDay()]}</small>${d}<span class="dots">${ts.slice(0,3).map(t=>`<i style="background:${dotC[cellSt(t,tp)]||'var(--mut)'}"></i>`).join('')}</span></button>`}).join('')}</div>`:'';
+  const stripHtml=curOn?`<div class="dstrip" aria-label="Ayın günleri">${Array.from({length:dIM},(_,i)=>{const d=i+1,ts=ks.filter(t=>due(t,vp).getDate()===d);
+    return `<button class="dy${d===tday?' today':''}${ts.length?'':' empty'}" onclick="dayList(${d},'${vp}')"><small>${GUN[new Date(vY,vM-1,d).getDay()]}</small>${d}<span class="dots">${ts.slice(0,3).map(t=>`<i style="background:${dotC[cellSt(t,vp)]||'var(--mut)'}"></i>`).join('')}</span></button>`}).join('')}</div>`:'';
   html+=curOn?`<section class="hero">
     <div class="hero-sum"><div class="pring">${ringSvg}</div><div class="hero-txt">
-      <div class="hero-l">${pName(tp)} tahsilatı</div>
+      <div class="hero-l pmnav"><button class="pmb" onclick="panelMonth(-1)" ${addM(vp,-1)<TS?'disabled':''} aria-label="Önceki ay">‹</button><span>${pName(vp)} tahsilatı</span><button class="pmb" onclick="panelMonth(1)" ${isCur?'disabled':''} aria-label="Sonraki ay">›</button>${isCur?'':`<button class="pmt" onclick="PM='';render()">Bu aya dön</button>`}</div>
       <div class="hero-v">${tl(cP)}</div>
       <div class="hero-s">${tl(cE)} beklenen · kalan ${tl(Math.max(0,cE-cP))}</div>
       <div class="hero-track" role="img" aria-label="Bu ay tahsil edilen ${pct(cP,cE)}"><i style="width:${cPct}%"></i><span>${pct(cP,cE)}</span></div>
@@ -996,7 +1043,7 @@ function renderPanel(){
     <div class="hero-keys"><div class="hero-kh">Ödeme gününe göre kiracılar<span>${ADMIN?'Ödeme girmek için kiracıya dokunun':'Ayrıntı için kiracıya dokunun'}</span></div>
       <div class="keys">${keysHtml||'<div class="sm-mut">Bu ay ödemesi beklenen kiracı yok.</div>'}</div></div>
   </section>${stripHtml}`
-  :`<section class="hero hero-off"><div class="hero-sum"><div class="hero-l">Takip başlangıcı</div><div class="hero-v">${pName(TS)}</div><div class="hero-s">Bu ay beklenen: ${tl(act.reduce((s,t)=>s+expected(t,tp),0))}</div></div></section>`;
+  :`<section class="hero hero-off"><div class="hero-sum"><div class="hero-l">Takip başlangıcı</div><div class="hero-v">${pName(TS)}</div><div class="hero-s">Bu ay beklenen: ${tl(act.reduce((s,t)=>s+expected(t,vp),0))}</div></div></section>`;
   html+=`<div class="kpis led">
     <div class="kpi"><div class="l">Aylık toplam kira</div><div class="v">${tl(monthly)}</div><div class="s">${act.length} aktif kiracı · ort. ${tl(act.length?monthly/act.length:0)}</div></div>
     <div class="kpi"><div class="l">${Y} beklenen</div><div class="v">${tl(yExp)}</div><div class="s">Yıllık toplam kira geliri</div></div>
@@ -1011,24 +1058,24 @@ function renderPanel(){
   if(PF){
     const stL={paid:'<span class="tag t-grn">Ödendi</span>',partial:'<span class="tag t-amb">Kısmi</span>',late:'<span class="tag t-red">Gecikti</span>',plate:'<span class="tag t-red">Kısmi – gecikti</span>',wait:'<span class="tag t-blu">Bekleniyor</span>',future:'<span class="sm-mut">—</span>',na:'<span class="sm-mut">—</span>'};
     const left=all.filter(t=>t.status!=='Aktif').length;
-    const pr=act.map(t=>{const d=debtInfo(t),e=expected(t,tp),o=paidO(t,tp),yE=ys.reduce((s,p)=>s+expected(t,p),0),yP=ys.reduce((s,p)=>s+paidO(t,p).total,0);
+    const pr=act.map(t=>{const d=debtInfo(t),e=expected(t,vp),o=paidO(t,vp),yE=ys.reduce((s,p)=>s+expected(t,p),0),yP=ys.reduce((s,p)=>s+paidO(t,p).total,0);
       return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td><td>${esc(mulk(t))}${+t.m2?`<div class="sm-mut">${m2f(t.m2)} m² · ${num(perM2(t))} ₺/m²</div>`:''}</td>
-       <td class="r"><b>${tl(t.rent)}</b></td><td class="c">${t.payDay}</td><td>${curOn&&e?stL[cellSt(t,tp)]+(o.total&&o.total<e?`<div class="sm-mut">${num(o.total)} / ${num(e)}</div>`:''):'<span class="sm-mut">—</span>'}</td>
+       <td class="r"><b>${tl(t.rent)}</b></td><td class="c">${t.payDay}</td><td>${curOn&&e?stL[cellSt(t,vp)]+(o.total&&o.total<e?`<div class="sm-mut">${num(o.total)} / ${num(e)}</div>`:''):'<span class="sm-mut">—</span>'}</td>
        <td class="r">${num(yP)}<div class="sm-mut">/ ${num(yE)}</div></td><td class="r" style="color:${d.debt?'var(--red)':'var(--mut)'};font-weight:700">${d.debt?tl(d.debt):'—'}</td></tr>`}).join('');
     html+=`<div class="card"><h3>👥 ${esc(PF)} Kiracıları <span class="cnt">${act.length}</span>${left?`<span class="sm-mut" style="font-weight:400">+ ${left} ayrılan</span>`:''}<button class="btn sm r" onclick="F.ilce=PF;F.q='';go('kiracilar')">Kiracılar sayfasında aç →</button></h3>
-     ${act.length?`<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Ödeme Günü</th><th>${pName(tp)}</th><th class="r">${Y} Tahsil / Beklenen</th><th class="r">Gecikmiş</th></tr></thead><tbody>${pr}</tbody>
+     ${act.length?`<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Ödeme Günü</th><th>${pName(vp)}</th><th class="r">${Y} Tahsil / Beklenen</th><th class="r">Gecikmiş</th></tr></thead><tbody>${pr}</tbody>
      <tfoot><tr><td></td><td>${act.length} aktif kiracı</td><td></td><td class="r">${tl(monthly)}</td><td></td><td>${curOn?`${num(cP)} / ${num(cE)}`:''}</td><td class="r">${num(yPaid)}<div class="sm-mut">/ ${num(yExp)}</div></td><td class="r">${tl(totDebt)}</td></tr></tfoot></table>`:'<div class="empty">Bu ilçede aktif kiracı yok.</div>'}</div>`;
   }
   if(!curOn)html+=`<div class="banner">Takip <b>${pName(TS)}</b> itibarıyla başlıyor. Bu tarihten önceki aylar için gecikme hesaplanmaz (Ayarlar'dan değiştirilebilir).</div>`;
 
   // --- bu ayın ödeme takvimi (gün gün)
   if(curOn){
-    const byDay={};for(const t of act){const e=expected(t,tp);if(!e)continue;const d=due(t,tp).getDate();(byDay[d]??=[]).push(t)}
-    const dayRows=Object.keys(byDay).map(Number).sort((a,b)=>a-b).map(d=>{const ts=byDay[d];const e=ts.reduce((s,t)=>s+expected(t,tp),0),p=ts.reduce((s,t)=>s+Math.min(paidO(t,tp).total,expected(t,tp)),0);
+    const byDay={};for(const t of act){const e=expected(t,vp);if(!e)continue;const d=due(t,vp).getDate();(byDay[d]??=[]).push(t)}
+    const dayRows=Object.keys(byDay).map(Number).sort((a,b)=>a-b).map(d=>{const ts=byDay[d];const e=ts.reduce((s,t)=>s+expected(t,vp),0),p=ts.reduce((s,t)=>s+Math.min(paidO(t,vp).total,expected(t,vp)),0);
       const dd=new Date(td.getFullYear(),td.getMonth(),d),l=days(td,dd);
-      const chip=t=>{const s=cellSt(t,tp);const c=s==='paid'?'t-grn':s==='late'||s==='plate'?'t-red':s==='partial'?'t-amb':'t-blu';return `<span class="tag ${c}" style="cursor:pointer;margin:1px" title="${esc(mulk(t))} · ${tl(expected(t,tp))}" onclick="openPayment('${t.id}','${tp}')">${esc(t.name.length>22?t.name.slice(0,21)+'…':t.name)}</span>`};
+      const chip=t=>{const s=cellSt(t,vp);const c=s==='paid'?'t-grn':s==='late'||s==='plate'?'t-red':s==='partial'?'t-amb':'t-blu';return `<span class="tag ${c}" style="cursor:pointer;margin:1px" title="${esc(mulk(t))} · ${tl(expected(t,vp))}" onclick="openPayment('${t.id}','${vp}')">${esc(t.name.length>22?t.name.slice(0,21)+'…':t.name)}</span>`};
       return `<tr><td class="c"><div class="daybox ${l<0?'past':l===0?'now':''}">${d}</div></td><td style="white-space:nowrap">${l<0?`<span class="sm-mut">${-l} gün önce</span>`:l===0?'<b style="color:var(--amb)">Bugün</b>':`<span class="sm-mut">${l} gün sonra</span>`}</td><td>${ts.map(chip).join('')}</td><td class="r">${tl(e)}</td><td class="r" style="color:${p>=e?'var(--grn)':l<0?'var(--red)':'inherit'};font-weight:700">${tl(p)}</td><td style="width:120px">${pbar(p,e,p>=e?'var(--grn)':l<0?'var(--red)':'var(--acc2)')}</td></tr>`}).join('');
-    html+=`<div class="card"><h3>🗓️ ${pName(tp)} Ödeme Takvimi <span class="sm-mut r" style="font-weight:400">Kiracı adına tıklayarak ödeme girin</span></h3><table class="tbl daytbl"><thead><tr><th class="c">Gün</th><th></th><th>Kiracılar</th><th class="r">Beklenen</th><th class="r">Tahsil</th><th></th></tr></thead><tbody>${dayRows}</tbody>
+    html+=`<div class="card"><h3>🗓️ ${pName(vp)} Ödeme Takvimi <span class="sm-mut r" style="font-weight:400">Kiracı adına tıklayarak ödeme girin</span></h3><table class="tbl daytbl"><thead><tr><th class="c">Gün</th><th></th><th>Kiracılar</th><th class="r">Beklenen</th><th class="r">Tahsil</th><th></th></tr></thead><tbody>${dayRows}</tbody>
       <tfoot><tr><td colspan="3">TOPLAM</td><td class="r">${tl(cE)}</td><td class="r">${tl(cP)}</td><td>${pbar(cP,cE)}</td></tr></tfoot></table></div>`;
   }
 
@@ -1335,6 +1382,38 @@ function exportSimXlsx(){
 }
 
 /* ---------- GECİKMELER ---------- */
+/* ---------- DEVREDEN KİRA: takip başlangıcından önceki yıldan kalan alacaklar (elle girilir) ---------- */
+const CV={all:false};
+function renderCarry(){
+  const Y0=dvYear(),ts=S.settings.trackStart;
+  const rows=coT().filter(t=>t.status==='Aktif'||+TR(t.id).carry>0||CV.all).sort((a,b)=>(a.status==='Aktif'?0:1)-(b.status==='Aktif'?0:1)||a.no-b.no);
+  const info=t=>{const e=expected(t,DV),p=paidO(t,DV).total;return {e,p,r:Math.max(0,e-p)}};
+  const tot=rows.reduce((s,t)=>{const x=info(t);s.e+=x.e;s.p+=x.p;s.r+=x.r;if(x.r>0)s.n++;return s},{e:0,p:0,r:0,n:0});
+  let h=`<div class="banner">📥 Takip <b>${pName(ts)}</b> itibarıyla başlıyor. <b>${Y0}</b> yılından (ve öncesinden) kalan, tahsil edilmemiş kiraları burada kiracı başına <b>elle</b> girin (net tutar). Girilen tutar kiracının borcuna, Gecikmeler'e ve puanına eklenir; ödeme alırken dönem olarak <b>${pName(DV)}</b> seçilir.${ts.slice(0,4)<'2027'?` <span class="sm-mut">(Takip başlangıcı Ayarlar & Yedek'ten değiştirilir.)</span>`:''}</div>`;
+  h+=`<div class="kpis">
+    <div class="kpi"><div class="l">Toplam devreden</div><div class="v">${tl(tot.e)}</div><div class="s">${Y0} yılından kalan</div></div>
+    <div class="kpi good"><div class="l">Tahsil edilen</div><div class="v">${tl(tot.p)}</div><div class="s">${tot.e?pct(tot.p,tot.e):'—'}</div></div>
+    <div class="kpi ${tot.r?'bad':'good'}"><div class="l">Kalan devreden</div><div class="v">${tl(tot.r)}</div><div class="s">${tot.n} kiracı</div></div></div>`;
+  h+=`<div class="card"><h3>Kiracı bazında devreden kira <span class="cnt">${rows.length}</span>
+    <label class="sm-mut r" style="font-weight:400;font-size:13px;display:inline-flex;align-items:center;gap:6px"><input type="checkbox" ${CV.all?'checked':''} onchange="CV.all=this.checked;render()" style="width:16px;height:16px;margin:0">Ayrılanları da göster</label></h3>
+    <table class="tbl cvtbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th class="r">Devreden (net ₺)</th><th>Açıklama</th><th class="r">Tahsil edilen</th><th class="r">Kalan</th><th></th></tr></thead><tbody>
+    ${rows.map(t=>{const x=info(t),raw=TR(t.id),sh=t._r!=null;
+      return `<tr><td class="nm" data-l="Kiracı"><span style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</span>${t.status!=='Aktif'?' <span class="tag t-gry">Ayrıldı</span>':''}</td>
+      <td data-l="Mülk">${esc(mulk(t))}</td>
+      <td class="r" data-l="Devreden (net ₺)">${ADMIN?`<input class="cvin" type="text" inputmode="decimal" placeholder="0" value="${+raw.carry?num(raw.carry):''}" onchange="setCarry('${t.id}',this.value)" aria-label="${esc(t.name)} devreden kira">`:(x.e?tl(raw.carry):'<span class="sm-mut">—</span>')}${sh&&+raw.carry?`<div class="sm-mut">bu firmanın payı ${tl(x.e)}</div>`:''}</td>
+      <td data-l="Açıklama">${ADMIN?`<input class="cvnote" type="text" placeholder="örn. Kasım–Aralık ${Y0}" value="${esc(raw.carryNote||'')}" onchange="setCarryNote('${t.id}',this.value)">`:esc(raw.carryNote||'')}</td>
+      <td class="r" data-l="Tahsil edilen">${x.p?`<span style="color:var(--grn)">${tl(x.p)}</span>`:'<span class="sm-mut">—</span>'}</td>
+      <td class="r" data-l="Kalan">${x.r?`<b style="color:var(--red)">${tl(x.r)}</b>`:x.e?'<span class="tag t-grn">✓ Kapandı</span>':'<span class="sm-mut">—</span>'}</td>
+      <td class="an-b">${ADMIN&&x.r?`<button class="btn sm pri" onclick="openPayment('${t.id}','${DV}')">Ödeme al</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Kiracı yok.</td></tr>'}
+    </tbody><tfoot><tr><td colspan="2">TOPLAM</td><td class="r">${tl(tot.e)}</td><td></td><td class="r">${tl(tot.p)}</td><td class="r" style="color:var(--red)">${tl(tot.r)}</td><td></td></tr></tfoot></table></div>`;
+  return h;
+}
+function setCarry(id,v){if(!ADMIN)return;const t=TR(id);if(!t)return;const n=String(v).trim()===''?0:Math.round(money(v));
+  if(isNaN(n)||n<0){alert('Geçerli bir tutar girin.');render();return}
+  const paid=(ix().pay[id+'|'+DV]||{total:0}).total;
+  if(n<paid&&!confirm(`Bu kiracıdan devreden kira için zaten ${tl(paid)} tahsil edilmiş. Tutarı ${tl(n)} yaparsanız fazla ödeme görünür. Devam edilsin mi?`)){render();return}
+  if(n)t.carry=n;else delete t.carry;IX=null;save();render();toast(n?`${t.name}: devreden ${tl(n)}`:`${t.name}: devreden kira silindi`)}
+function setCarryNote(id,v){if(!ADMIN)return;const t=TR(id);if(!t)return;v=String(v).trim();if(v)t.carryNote=v;else delete t.carryNote;save();toast('Kaydedildi')}
 function renderLate(){
   const td=today();
   const list=coT().map(t=>({t,d:debtInfo(t)})).filter(x=>x.d.debt>0).sort((a,b)=>b.d.debt-a.d.debt);
@@ -1384,13 +1463,27 @@ function renderInc(){
 
 /* ---------- GELİR ANALİZİ: kiracı puanı ve artış önerisi ----------
    Puan (0–100), son 12 ayın vadesi geçmiş kiralarına bakar:
-     zamanında ödeme oranı 50 · ortalama gecikme süresi 20 · güncel borç 20 · kiracılık süresi 10.
+     zamanında ödeme oranı 45 · ortalama gecikme süresi 15 · güncel borç 20 · kiracılık süresi 10 · m² fiyatı 10.
+   m² puanı: binadaki benzerlerinin ortalamasına göre %20 ve daha düşük ödeyen 0, ortalamada 5, %20 ve daha fazla ödeyen 10.
+   Karşılaştırma yapılamayan kiracıda (m² girilmemiş / benzeri yok) puan kalan 90 üzerinden 100'e oranlanır.
    Önerilen artış = baz oran × puan çarpanı × m² fiyatı çarpanı; baz oranı (yasal sınırı) asla aşmaz. */
+const SC_W0={on:45,dl:15,debt:20,yrs:10,m2:10};   // varsayılan; yönetici Gelir Analizi → ⚖ Puan ağırlıkları'ndan değiştirebilir
+const SC_W={...SC_W0};
+function syncScW(){const u=S.settings&&S.settings.scW;Object.assign(SC_W,SC_W0);
+  if(u&&typeof u==='object'){const ok=Object.keys(SC_W0).every(k=>Number.isFinite(+u[k])&&+u[k]>=0);
+    if(ok&&Object.keys(SC_W0).reduce((s,k)=>s+ +u[k],0)===100)Object.keys(SC_W0).forEach(k=>SC_W[k]=+u[k])}}
+const SC_PN=[['Zamanında ödeme','on'],['Gecikme süresi','dl'],['Güncel borç','debt'],['Kiracılık süresi','yrs'],['m² fiyatı','m2']];
+// puanın bölüm bölüm dökümü (tabloda her kiracı için)
+function scParts(sc){if(!sc.parts)return '<span class="sm-mut">—</span>';
+  return `<div class="spd">${SC_PN.map(([n,k],i)=>{const v=sc.parts[i],mx=SC_W[k];
+    if(!mx)return `<span class="sl">${n}</span><span class="sv sm-mut" title="Bu bölümün ağırlığı 0">kapalı</span><span></span>`;
+    return v===null?`<span class="sl">${n}</span><span class="sv sm-mut" title="m² girilmemiş ya da karşılaştırılacak benzer mülk yok">yok</span><span></span>`
+      :`<span class="sl">${n}</span><span class="sv"><b>${Math.round(v)}</b>/${mx}</span><span class="sb"><i style="width:${Math.round(v/mx*100)}%;background:var(--${v/mx>=.7?'grn':v/mx>=.4?'amb':'red'})"></i></span>`}).join('')}</div>`}
 const AN={base:'',q:'',sort:'score'};
 const SC_GRACE=3;   // ödeme gününden sonra bu kadar güne kadar "zamanında" sayılır
 const SC_BANDS=[[85,'Çok iyi','t-grn',.85],[70,'İyi','t-blu',.92],[50,'Orta','t-amb',1],[0,'Zayıf','t-red',1]];
 function scBand(s){if(s===null)return {n:'Az veri',c:'t-gry',f:1};const b=SC_BANDS.find(x=>s>=x[0]);return {n:b[1],c:b[2],f:b[3]}}
-function tenantScore(t){
+function tenantScore(t,pos){
   const td=today(),tp=perOf(td);
   const from=[addM(tp,-11),S.settings.trackStart,t.start?t.start.slice(0,7):'0000-00'].sort().pop();
   let n=0,onT=0,dsum=0,maxD=0;
@@ -1402,8 +1495,10 @@ function tenantScore(t){
     n++;if(dl<=SC_GRACE)onT++;dsum+=dl;maxD=Math.max(maxD,dl)}
   const debt=debtInfo(t).debt,yrs=t.start?Math.max(0,days(parseD(t.start),td)/365.25):0,avg=n?dsum/n:0;
   if(n<3)return {score:null,n,onT,avg,maxD,debt,yrs,parts:null};
-  const parts=[onT/n*50,20*Math.max(0,1-avg/30),debt<=0?20:debt<=(+t.rent||0)?10:0,Math.min(10,yrs*2)];
-  return {score:Math.round(parts.reduce((a,b)=>a+b,0)),n,onT,avg,maxD,debt,yrs,parts};
+  const W=SC_W,m2p=pos?W.m2*Math.max(0,Math.min(1,(pos.pct+20)/40)):null;
+  const parts=[onT/n*W.on,W.dl*Math.max(0,1-avg/30),debt<=0?W.debt:debt<=(+t.rent||0)?W.debt/2:0,Math.min(W.yrs,yrs*W.yrs/5),m2p];
+  const sum=parts.reduce((a,b)=>a+(b||0),0),score=Math.round(m2p===null?sum*100/(100-W.m2):sum);
+  return {score:Math.min(100,score),n,onT,avg,maxD,debt,yrs,parts};
 }
 /* m² fiyatı: aynı binadaki (yoksa aynı ilçedeki) aynı kullanım türündeki diğer kiracıların ortalamasıyla karşılaştırılır */
 function m2Pos(t,list){
@@ -1415,9 +1510,9 @@ function m2Pos(t,list){
   const avg=g.reduce((s,x)=>s+x.rent/x.m2,0)/g.length,own=t.rent/t.m2;
   return {own,avg,pct:(own/avg-1)*100,where,n:g.length};
 }
-function analyzeT(t,list,base){
+function analyzeT(t,list,base){syncScW();
   const td=today(),tp=perOf(td),Y=td.getFullYear(),M=td.getMonth()+1;
-  const sc=tenantScore(t),band=scBand(sc.score),pos=m2Pos(t,list);
+  const pos=m2Pos(t,list),sc=tenantScore(t,pos),band=scBand(sc.score);
   let eT=0,nT=0,pT=0,eL=0,nL=0;
   for(let m=1;m<=M;m++){const p=per(Y,m),e=expected(t,p);if(e>0){eT+=e;nT++;pT+=paidO(t,p).total}const q=per(Y-1,m),e2=expected(t,q);if(e2>0){eL+=e2;nL++}}
   const avgT=nT?eT/nT:0,avgL=nL?eL/nL:0,yoy=avgL&&avgT?(avgT/avgL-1)*100:null;
@@ -1439,7 +1534,7 @@ function anRows(){
   return r;
 }
 const sgn=v=>(v>0?'+':v<0?'−':'')+'%'+Math.abs(v).toFixed(1).replace('.',',');
-function renderAnalysis(){
+function renderAnalysis(){syncScW();
   const base=anBase(),all=anRows(),act=active();
   const sc=all.filter(x=>x.sc.score!==null),avgS=sc.length?sc.reduce((s,x)=>s+x.sc.score,0)/sc.length:null;
   const cnt=SC_BANDS.map(b=>sc.filter(x=>scBand(x.sc.score).n===b[1]).length);
@@ -1449,7 +1544,7 @@ function renderAnalysis(){
     <label class="anbase">Baz artış oranı %<input type="text" inputmode="decimal" placeholder="${isNaN(parseFloat(S.settings.maxRate))?'örn. 33':String(S.settings.maxRate).replace('.',',')}" value="${esc(AN.base)}" onchange="AN.base=this.value.trim();render()"></label>
     <input type="search" placeholder="🔍 Kiracı ara…" value="${esc(AN.q)}" oninput="AN.q=this.value;drawAnalysis()">
     <select onchange="AN.sort=this.value;drawAnalysis()">${[['score','Puana göre (yüksekten)'],['low','Puana göre (düşükten)'],['inc','Artış ayına göre'],['m2','m² fiyatına göre (ucuzdan)']].map(([v,n])=>`<option value="${v}" ${AN.sort===v?'selected':''}>${n}</option>`).join('')}</select>
-    <span class="sp"></span><button class="btn xl" onclick="exportAnalysisXlsx()">📊 Excel</button></div>`;
+    <span class="sp"></span><button class="btn" onclick="openWeights()">⚖ Puan ağırlıkları</button><button class="btn xl" onclick="exportAnalysisXlsx()">📊 Excel</button></div>`;
   if(isNaN(base))h+=`<div class="banner amb">Artış önerisi için baz oranı girin. Boş bırakırsanız Ayarlar'daki yasal azami artış oranı (TÜFE 12 aylık ortalama) kullanılır; o da girilmemiş.</div>`;
   h+=`<div class="kpis led">
     <div class="kpi"><div class="l">Ortalama puan</div><div class="v">${avgS===null?'—':Math.round(avgS)}<span class="of"> / 100</span></div><div class="s">${sc.length} kiracı puanlandı${all.length-sc.length?` · ${all.length-sc.length} kiracıda veri az`:''}</div></div>
@@ -1460,18 +1555,41 @@ function renderAnalysis(){
   h+=`<div class="card"><h3>🎯 Kiracı puanları ve artış önerisi <span class="cnt">${all.length}</span>${isNaN(base)?'':`<span class="sm-mut r" style="font-weight:400">Baz oran %${String(base).replace('.',',')}</span>`}</h3><div id="anWrap">${anTable(all,base)}</div></div>`;
   h+=`<details class="card anhelp"><summary><b>Puan ve öneri nasıl hesaplanıyor?</b></summary>
     <p>Puan, son 12 ayın ödeme günü geçmiş kiralarına bakar (takip başlangıcından ve kiracının giriş tarihinden önceki aylar sayılmaz). En az 3 ay veri olmayan kiracı puanlanmaz.</p>
-    <ul><li><b>Zamanında ödeme – 50 puan:</b> ödeme gününden sonra en geç ${SC_GRACE} gün içinde tam ödenen ayların oranı.</li>
-    <li><b>Gecikme süresi – 20 puan:</b> aylık ortalama gecikme 0 gün ise 20, 30 gün ve üstündeyse 0.</li>
-    <li><b>Güncel borç – 20 puan:</b> borç yoksa 20, bir aylık kiraya kadar borç varsa 10, daha fazlaysa 0.</li>
-    <li><b>Kiracılık süresi – 10 puan:</b> her yıl için 2 puan, 5 yılda tam puan.</li></ul>
+    <ul><li><b>Zamanında ödeme – ${SC_W.on} puan:</b> ödeme gününden sonra en geç ${SC_GRACE} gün içinde tam ödenen ayların oranı.</li>
+    <li><b>Gecikme süresi – ${SC_W.dl} puan:</b> aylık ortalama gecikme 0 gün ise ${SC_W.dl}, 30 gün ve üstündeyse 0.</li>
+    <li><b>Güncel borç – ${SC_W.debt} puan:</b> borç yoksa ${SC_W.debt}, bir aylık kiraya kadar borç varsa ${SC_W.debt/2}, daha fazlaysa 0.</li>
+    <li><b>Kiracılık süresi – ${SC_W.yrs} puan:</b> her yıl için ${SC_W.yrs/5} puan, 5 yılda tam puan.</li>
+    <li><b>m² fiyatı – ${SC_W.m2} puan:</b> aynı binadaki (yoksa aynı ilçedeki) aynı türdeki kiracıların ortalamasından %20 ve daha fazla yüksek ödeyen ${SC_W.m2}, ortalamada ödeyen ${SC_W.m2/2}, %20 ve daha düşük ödeyen 0. m² girilmemiş ya da benzeri olmayan kiracıda puan diğer bölümlerden 100 üzerinden hesaplanır.</li></ul>
     <p><b>Önerilen artış</b> = baz oran × puan çarpanı × m² çarpanı. Puan çarpanı: ${SC_BANDS.map(b=>`${b[1]} (${b[0]}+) ×${String(b[3]).replace('.',',')}`).join(', ')}. m² çarpanı: kiracının m² fiyatı aynı binadaki (yoksa aynı ilçedeki) aynı türdeki diğer kiracıların ortalamasından %10'dan fazla yüksekse ×0,95, %10'dan fazla düşükse ×1,05. Öneri hiçbir zaman baz oranı (yasal sınırı) aşmaz ve 0,5'e yuvarlanır.</p>
     <p class="sm-mut">Öneri yalnızca yol göstericidir; artış kararı ve kaydı her zaman sizin onayınızla "Artış yap" penceresinden yapılır.</p></details>`;
   return h;
 }
+/* Puan ağırlıkları: yönetici her bölümün en fazla kaç puan getireceğini belirler; toplam 100 olmalı. Ayar tüm kullanıcılar için geçerlidir. */
+function openWeights(){syncScW();
+  const dis=ADMIN?'':' disabled';
+  const desc={on:'Ödeme gününden sonra en geç '+SC_GRACE+' gün içinde tam ödenen ayların oranı',dl:'Aylık ortalama gecikme; 0 gün tam puan, 30 gün ve üstü 0',debt:'Borç yoksa tam puan, bir aylık kiraya kadar borçta yarısı',yrs:'5 yılda tam puan',m2:'Binadaki benzerlerinden %20+ fazla ödeyen tam puan, ortalamada yarısı'};
+  showModal(`${hdr('⚖ Puan ağırlıkları')}<div class="body">
+    <p class="sm-mut" style="margin-top:0">Her bölümün en fazla kaç puan getireceğini girin. Toplam 100 olmalı. ${ADMIN?'Ayar tüm kullanıcılar için geçerlidir.':'Ağırlıkları yalnızca yönetici değiştirebilir.'}</p>
+    <div class="wgrid">${SC_PN.map(([n,k])=>`<label class="wrow"><span><b>${n}</b><small>${desc[k]}</small></span><input id="w_${k}" type="text" inputmode="numeric" value="${SC_W[k]}" oninput="wSum()"${dis}></label>`).join('')}</div>
+    <div class="wtot" id="wTot"></div>
+  </div><footer>${ADMIN?`<button class="btn" onclick="wReset()">Varsayılana dön</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">${ADMIN?'Vazgeç':'Kapat'}</button>${ADMIN?`<button class="btn pri" id="wSave" onclick="wSave()">Kaydet</button>`:''}</footer>`);
+  wSum();
+}
+function wVals(){const o={};SC_PN.forEach(([,k])=>{const v=String(document.getElementById('w_'+k).value).trim();o[k]=/^\d{1,3}$/.test(v)?+v:NaN});return o}
+function wSum(){const o=wVals(),bad=Object.values(o).some(v=>isNaN(v)),s=Object.values(o).reduce((a,b)=>a+(b||0),0);
+  const ok=!bad&&s===100&&o.m2<100,el=document.getElementById('wTot');if(!el)return ok;
+  el.className='wtot '+(ok?'ok':'no');
+  el.innerHTML=bad?'Her bölüme 0 veya daha büyük tam sayı girin.':s!==100?`Toplam <b>${s}</b> — 100 olmalı (${s>100?(s-100)+' fazla':(100-s)+' eksik'}).`:o.m2>=100?'m² fiyatı tek başına 100 olamaz.':`Toplam <b>100</b> ✓`;
+  const b=document.getElementById('wSave');if(b)b.disabled=!ok;return ok}
+function wReset(){SC_PN.forEach(([,k])=>document.getElementById('w_'+k).value=SC_W0[k]);wSum()}
+async function wSave(){if(!ADMIN||!wSum())return;const o=wVals();
+  const def=Object.keys(SC_W0).every(k=>o[k]===SC_W0[k]);
+  if(def)delete S.settings.scW;else S.settings.scW=o;
+  await save();closeModal();render();toast('Puan ağırlıkları kaydedildi')}
 function drawAnalysis(){const w=document.getElementById('anWrap');if(w)w.innerHTML=anTable(anRows(),anBase())}
 function anTable(rows,base){
   if(!rows.length)return '<div class="empty">Aramaya uyan aktif kiracı yok.</div>';
-  return `<table class="tbl antbl"><thead><tr><th>Kiracı</th><th class="r">Aylık kira</th><th class="r">Ort. aylık tahsilat</th><th class="r">Önceki yıla göre</th><th>m² fiyatı</th><th>Ödeme düzeni</th><th>Puan</th><th>Sonraki artış</th><th class="r">Önerilen artış</th><th></th></tr></thead><tbody>
+  return `<table class="tbl antbl"><thead><tr><th>Kiracı</th><th class="r">Aylık kira</th><th class="r">Ort. aylık tahsilat</th><th class="r">Önceki yıla göre</th><th>m² fiyatı</th><th>Ödeme düzeni</th><th>Puan</th><th>Puan dağılımı</th><th>Sonraki artış</th><th class="r">Önerilen artış</th><th></th></tr></thead><tbody>
   ${rows.map(x=>{const {t,sc,band,pos,inc}=x;const due=inc&&inc.st!=='later';
     return `<tr${t.stopaj?' class="stp"':''}>
     <td class="an-n"><div class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="sm-mut">${esc(mulk(t))} · ${unitType(t)}</div></td>
@@ -1481,6 +1599,7 @@ function anTable(rows,base){
     <td data-l="m² fiyatı">${pos?`${num(pos.own)} ₺/m²<div class="sm-mut">${Math.abs(pos.pct)<1?`${pos.where} ortalamasında`:`${pos.where} ort. ${pos.pct>0?'%'+pos.pct.toFixed(0)+' üstünde':'%'+(-pos.pct).toFixed(0)+' altında'}`}</div>`:`<span class="sm-mut">${+t.m2>0?'karşılaştırma yok':'m² girilmemiş'}</span>`}</td>
     <td data-l="Ödeme düzeni">${sc.n?`${sc.onT} / ${sc.n} ay zamanında<div class="sm-mut">ort. ${Math.round(sc.avg)} gün gecikme${sc.debt>0?` · <span style="color:var(--red)">borç ${tl(sc.debt)}</span>`:''}</div>`:'<span class="sm-mut">henüz vadesi gelen ay yok</span>'}</td>
     <td data-l="Puan"><button class="scb" onclick="openScore('${t.id}')" aria-label="Puan ayrıntısı">${sc.score===null?'<span class="tag t-gry">Az veri</span>':`<span class="scv">${sc.score}</span><span class="scm"><i style="width:${sc.score}%;background:var(--${band.c.slice(2)})"></i></span><span class="tag ${band.c}">${band.n}</span>`}</button></td>
+    <td class="an-p" data-l="Puan dağılımı">${scParts(sc)}</td>
     <td data-l="Sonraki artış">${inc?`${pName(inc.P)}${inc.st==='overdue'?' <span class="tag t-red">yapılmadı</span>':inc.st==='thisMonth'?' <span class="tag t-amb">bu ay</span>':inc.st==='nextMonth'?' <span class="tag t-blu">gelecek ay</span>':''}`:'<span class="sm-mut">—</span>'}</td>
     <td class="r" data-l="Önerilen artış">${x.rate===null?'<span class="sm-mut">—</span>':`<b>%${String(x.rate).replace('.',',')}</b><div class="sm-mut">${tl(x.newRent)}</div>`}</td>
     <td class="an-b">${due&&x.rate!==null?`<button class="btn sm pri" onclick="openIncrease('${t.id}','${inc.P}',${x.rate},${sc.score===null?'null':sc.score})">Artış yap</button>`:''}</td></tr>`}).join('')}
@@ -1492,10 +1611,12 @@ function openScore(id){
   showModal(`${hdr('🎯 Puan – '+esc(t.name))}<div class="body">
    ${sc.score===null?`<p style="margin-top:0">Bu kiracı için son 12 ayda ödeme günü geçmiş yalnızca <b>${sc.n}</b> ay var. Puan için en az 3 ay gerekiyor.</p>`:
    `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px"><div style="font-size:34px;font-weight:800">${sc.score}</div><div class="sm-mut">/ 100</div><span class="tag ${x.band.c}">${x.band.n}</span></div>
-   ${row('Zamanında ödeme',sc.parts[0],50,`${sc.onT} / ${sc.n} ay, ödeme gününden sonra en geç ${SC_GRACE} gün içinde ödendi`)}
-   ${row('Gecikme süresi',sc.parts[1],20,`Aylık ortalama ${sc.avg.toFixed(1).replace('.',',')} gün, en uzun ${sc.maxD} gün`)}
-   ${row('Güncel borç',sc.parts[2],20,sc.debt>0?`${tl(sc.debt)} gecikmiş borç`:'Gecikmiş borç yok')}
-   ${row('Kiracılık süresi',sc.parts[3],10,t.start?`${sc.yrs.toFixed(1).replace('.',',')} yıldır kiracı (${fd(t.start)})`:'Giriş tarihi girilmemiş')}`}
+   ${row('Zamanında ödeme',sc.parts[0],SC_W.on,`${sc.onT} / ${sc.n} ay, ödeme gününden sonra en geç ${SC_GRACE} gün içinde ödendi`)}
+   ${row('Gecikme süresi',sc.parts[1],SC_W.dl,`Aylık ortalama ${sc.avg.toFixed(1).replace('.',',')} gün, en uzun ${sc.maxD} gün`)}
+   ${row('Güncel borç',sc.parts[2],SC_W.debt,sc.debt>0?`${tl(sc.debt)} gecikmiş borç`:'Gecikmiş borç yok')}
+   ${row('Kiracılık süresi',sc.parts[3],SC_W.yrs,t.start?`${sc.yrs.toFixed(1).replace('.',',')} yıldır kiracı (${fd(t.start)})`:'Giriş tarihi girilmemiş')}
+   ${x.pos?row('m² fiyatı',sc.parts[4],SC_W.m2,`${num(x.pos.own)} ₺/m²; ${x.pos.where==='bina'?'binadaki':'ilçedeki'} ${x.pos.n} benzer mülkün ortalaması ${num(x.pos.avg)} ₺/m² (${Math.abs(x.pos.pct)<1?'ortalamada':'%'+Math.abs(x.pos.pct).toFixed(0)+(x.pos.pct>0?' üstünde':' altında')})`)
+     :`<div class="sm-mut" style="margin:4px 0 8px">m² fiyatı: ${+t.m2>0?'karşılaştırılacak benzer mülk yok':'m² girilmemiş'}; puan diğer bölümlerden 100 üzerinden hesaplandı.</div>`}`}
    <div class="info2" style="margin-top:12px">${x.rate===null?'<span class="sm-mut">Önerilen artış için baz oran girilmemiş.</span>':`Önerilen artış: <b>%${String(x.rate).replace('.',',')}</b> → ${tl(x.newRent)} <span class="sm-mut">(baz %${String(anBase()).replace('.',',')} × puan ×${String(x.band.f).replace('.',',')} × m² ×${String(x.pf).replace('.',',')})</span>`}</div>
   </div><footer><button class="btn" onclick="closeModal()">Kapat</button>${x.inc&&x.inc.st!=='later'&&x.rate!==null?`<button class="btn pri" onclick="openIncrease('${t.id}','${x.inc.P}',${x.rate},${sc.score===null?'null':sc.score})">Artış yap</button>`:''}</footer>`);
 }
@@ -1504,10 +1625,14 @@ function exportAnalysisXlsx(){
   const bf={'Çok iyi':[XLC.paid,XLC.grn],'İyi':[XLC.wait,'1D4ED8'],'Orta':[XLC.partial,XLC.amb],'Zayıf':[XLC.late,XLC.red],'Az veri':['F1F5F9',XLC.mut]};
   xlsx(`Gelir_Analizi_${isoD(today())}`,[{name:'Gelir Analizi',title:'Gelir Analizi – Kiracı Puanları',sub:`${fd(today())} itibarıyla · ${rows.length} aktif kiracı${isNaN(base)?'':' · baz artış oranı %'+base}`,freeze:2,
     cols:[{h:'No',w:5,t:'i'},{h:'Kiracı',w:28},{h:'Mülk',w:28},{h:'Tür',w:9,t:'c'},{h:'Aylık Kira',w:13,t:'m'},{h:'Ort. Aylık Tahsilat',w:15,t:'m'},{h:'Önceki Yıla Göre',w:11,t:'p'},{h:'Kira / m²',w:11,t:'m'},{h:'Grup Ort. / m²',w:12,t:'m'},{h:'m² Farkı',w:10,t:'p'},
-      {h:'Zamanında / Ay',w:12,t:'c'},{h:'Ort. Gecikme (gün)',w:12,t:'n'},{h:'Borç',w:12,t:'m'},{h:'Puan',w:8,t:'i'},{h:'Değerlendirme',w:13,t:'c'},{h:'Sonraki Artış',w:14,t:'c'},{h:'Önerilen Artış',w:11,t:'p'},{h:'Önerilen Yeni Kira',w:15,t:'m'}],
-    rows:rows.map(x=>[x.t.no,x.t.name,mulk(x.t),unitType(x.t),x.t.rent,x.paidAvg,x.yoy,x.pos?x.pos.own:null,x.pos?x.pos.avg:null,x.pos?x.pos.pct:null,x.sc.n?`${x.sc.onT} / ${x.sc.n}`:'',x.sc.n?Math.round(x.sc.avg):null,x.sc.debt||null,x.sc.score,x.band.n,x.inc?pName(x.inc.P):'',x.rate,x.newRent]),
+      {h:'Zamanında / Ay',w:12,t:'c'},{h:'Ort. Gecikme (gün)',w:12,t:'n'},{h:'Borç',w:12,t:'m'},{h:'Puan',w:8,t:'i'},{h:'Değerlendirme',w:13,t:'c'},
+      ...SC_PN.map(([n,k])=>({h:`${n} (/${SC_W[k]})`,w:11,t:'c'})),
+      {h:'Sonraki Artış',w:14,t:'c'},{h:'Önerilen Artış',w:11,t:'p'},{h:'Önerilen Yeni Kira',w:15,t:'m'}],
+    rows:rows.map(x=>[x.t.no,x.t.name,mulk(x.t),unitType(x.t),x.t.rent,x.paidAvg,x.yoy,x.pos?x.pos.own:null,x.pos?x.pos.avg:null,x.pos?x.pos.pct:null,x.sc.n?`${x.sc.onT} / ${x.sc.n}`:'',x.sc.n?Math.round(x.sc.avg):null,x.sc.debt||null,x.sc.score,x.band.n,
+      ...SC_PN.map((_,i)=>!x.sc.parts?'':x.sc.parts[i]===null?'yok':Math.round(x.sc.parts[i])),
+      x.inc?pName(x.inc.P):'',x.rate,x.newRent]),
     cell:(ri,ci,v)=>ci===14&&bf[v]?{fill:bf[v][0],font:{bold:true,color:{argb:'FF'+bf[v][1]}}}:ci===13?{font:{bold:true}}:ci===12&&v>0?{font:{bold:true,color:{argb:'FF'+XLC.red}}}:ci===1?{font:{bold:true}}:null,
-    notes:['Puan (0–100): zamanında ödeme 50 · ortalama gecikme 20 · güncel borç 20 · kiracılık süresi 10. Son 12 ayın ödeme günü geçmiş kiraları değerlendirilir; '+SC_GRACE+' güne kadar gecikme zamanında sayılır.',
+    notes:[`Puan (0–100): zamanında ödeme ${SC_W.on} · ortalama gecikme ${SC_W.dl} · güncel borç ${SC_W.debt} · kiracılık süresi ${SC_W.yrs} · m² fiyatı ${SC_W.m2} (binadaki benzerlerinden %20+ fazla ödeyen ${SC_W.m2}, ortalamada ${SC_W.m2/2}, %20+ az ödeyen 0; "yok" ise puan kalan bölümlerden 100 üzerinden hesaplanır).`+' Son 12 ayın ödeme günü geçmiş kiraları değerlendirilir; '+SC_GRACE+' güne kadar gecikme zamanında sayılır.',
       'Önerilen artış = baz oran × puan çarpanı ('+SC_BANDS.map(b=>b[1]+' ×'+b[3]).join(', ')+') × m² çarpanı (grup ortalamasından %10+ yüksek ×0,95, %10+ düşük ×1,05); baz oranı aşmaz.']}]);
 }
 
@@ -1522,7 +1647,7 @@ function renderPays(){
 function drawPays(){document.getElementById('pWrap').innerHTML=paysTable()}
 function paysList(){
   const Y=String(S.settings.year);
-  return S.payments.filter(p=>payIn(p)&&(F.pm?p.period===F.pm:p.period.startsWith(Y))&&(!F.pmeth||p.method===F.pmeth)&&(!F.q||trLow((T(p.tenantId)||{}).name).includes(trLow(F.q))))
+  return S.payments.filter(p=>payIn(p)&&(F.pm?p.period===F.pm:p.period===DV?p.date.startsWith(Y):p.period.startsWith(Y))&&(!F.pmeth||p.method===F.pmeth)&&(!F.q||trLow((T(p.tenantId)||{}).name).includes(trLow(F.q))))
     .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 }
 function paysTable(){
@@ -1571,11 +1696,12 @@ function openPayment(tid,p){
   // dönem listesi: takip başlangıcından seçili yıl sonuna
   const per0=S.settings.trackStart<per(S.settings.year,1)?S.settings.trackStart:per(S.settings.year,1);
   const opts=[];for(let q=per0;q<=per(S.settings.year,12);q=addM(q,1))opts.push(q);if(!opts.includes(p))opts.push(p);
+  if(p!==DV&&expected(t,DV)>0)opts.unshift(DV);else if(p===DV){opts.splice(opts.indexOf(DV),1);opts.unshift(DV)}
   const tOpts=(tid&&t.status!=='Aktif'?[t,...list]:list);
   showModal(`${hdr('₺ Ödeme Kaydı')}<div class="body">
    <div class="form">
     <label class="full">Kiracı<select id="pT" onchange="openPayment(this.value)">${tOpts.map(x=>`<option value="${x.id}" ${x.id===t.id?'selected':''}>${esc(x.name)} — ${esc(mulk(x))}</option>`).join('')}</select></label>
-    <label>Kira dönemi (hangi ayın kirası)<select id="pP" onchange="openPayment('${t.id}',this.value)">${opts.map(q=>{const st=cellSt(t,q);const mk=st==='paid'?' ✓':st==='late'||st==='plate'?' ⚠ gecikti':st==='partial'?' (kısmi)':'';return `<option value="${q}" ${q===p?'selected':''}>${pName(q)}${mk}</option>`}).join('')}</select></label>
+    <label>Kira dönemi (hangi ayın kirası)<select id="pP" onchange="openPayment('${t.id}',this.value)">${opts.map(q=>{const st=q===DV?(paidO(t,DV).total>=expected(t,DV)?'paid':paidO(t,DV).total>0?'partial':'late'):cellSt(t,q);const mk=st==='paid'?' ✓':st==='late'||st==='plate'?' ⚠ gecikti':st==='partial'?' (kısmi)':'';return `<option value="${q}" ${q===p?'selected':''}>${pName(q)}${mk}</option>`}).join('')}</select></label>
     <label>Ödeme tarihi<input type="date" id="pD" value="${isoD(today())}"></label>
    </div>
    <div class="sumbox" style="margin-top:14px"><div>Beklenen<b>${tl(e)}</b></div><div>Ödenmiş<b style="color:var(--grn)">${tl(o.total)}</b></div><div>Kalan<b style="color:${rem?'var(--red)':'var(--grn)'}">${tl(rem)}</b></div></div>
@@ -1762,6 +1888,9 @@ function uploadContract(tid){if(!ADMIN)return;
 async function viewContract(tid){const t=T(tid);if(!t||!t.contract)return;
   // .docx program içinde gösterilir (dosya bu cihazda çözülür, kimseye gönderilmez)
   if(/\.docx$/i.test(t.contract.path))return viewDocx(t);
+  // PDF ve fotoğraflar da program içindeki pencerede gösterilir
+  if(/\.pdf$/i.test(t.contract.path))return viewPdf(t);
+  if(/\.(jpe?g|png|webp|gif)$/i.test(t.contract.path))return viewImg(t);
   const w=window.open('','_blank');
   // eski .doc tarayıcıda gösterilemez: asıl adıyla indirilir
   const isW=/\.doc$/i.test(t.contract.path);
@@ -1787,6 +1916,41 @@ function fitDocx(){const w=document.querySelector('#docxView .dx-wrapper');if(!w
   const pg=w.querySelector('section.dx');if(!pg)return;const avail=document.getElementById('docxView').clientWidth-8,need=pg.offsetWidth+16;
   if(need>avail)w.style.zoom=(avail/need).toFixed(3)}
 addEventListener('resize',()=>{if(document.getElementById('docxView'))fitDocx()});
+// --- PDF / fotoğraf görüntüleyici (dosya bu cihazda çizilir, kimseye gönderilmez) ---
+let PDFLIB=null;
+function pdfLib(){return PDFLIB||(PDFLIB=loadJs('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js').then(()=>{
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}).catch(e=>{PDFLIB=null;throw e}))}
+function viewShell(t,ico){
+  showModal(`${hdr(ico+' '+esc(t.contract.name))}<div class="body docxwrap"><div id="docxView" class="pv"><div class="empty">Kontrat açılıyor…</div></div></div>
+    <footer><span class="zm"><button class="btn" onclick="pvZoom(-1)" title="Küçült">−</button><button class="btn" onclick="pvZoom(1)" title="Büyüt">+</button></span><span class="sp"></span><button class="btn" onclick="dlContract('${t.id}')">⬇ İndir</button><button class="btn pri" onclick="closeModal()">Kapat</button></footer>`,true);
+  PVZ=1;
+}
+function viewFail(t,e){const el=document.getElementById('docxView');if(el)el.innerHTML=`<div class="empty">Kontrat gösterilemedi: ${esc(e.message||String(e))}<br><br><button class="btn pri" onclick="dlContract('${t.id}')">⬇ İndirerek aç</button></div>`}
+let PVZ=1;const PVZS=[1,1.5,2,3];
+function pvZoom(d){const el=document.getElementById('docxView');if(!el)return;const i=Math.max(0,Math.min(PVZS.length-1,PVZS.indexOf(PVZ)+d));PVZ=PVZS[i];
+  el.querySelectorAll('.pg').forEach(p=>p.style.width=(PVZ*100)+'%')}
+async function viewPdf(t){viewShell(t,'📄');
+  try{
+    const [blob]=await Promise.all([q(SB.storage.from(KB).download(t.contract.path)),pdfLib()]);
+    const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    const el=document.getElementById('docxView');if(!el)return;el.innerHTML='';
+    // her sayfayı ekran genişliğinin 2 katı çözünürlükte çiz: büyütünce de net kalsın
+    const target=Math.min(2400,Math.max(900,el.clientWidth*(window.devicePixelRatio||1)*2));
+    for(let n=1;n<=doc.numPages;n++){
+      if(!document.getElementById('docxView'))return;
+      const pg=await doc.getPage(n),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:target/v0.width});
+      const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.className='pg';c.style.width=(PVZ*100)+'%';
+      el.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+    }
+  }catch(e){viewFail(t,e)}
+}
+async function viewImg(t){viewShell(t,'🖼');
+  try{const blob=await q(SB.storage.from(KB).download(t.contract.path));
+    const el=document.getElementById('docxView');if(!el)return;const u=URL.createObjectURL(blob);
+    el.innerHTML=`<img class="pg" alt="${esc(t.contract.name)}" src="${u}">`;
+    el.querySelector('img').onerror=()=>viewFail(t,new Error('Bu fotoğraf biçimi tarayıcıda gösterilemiyor'));
+  }catch(e){viewFail(t,e)}
+}
 async function dlContract(tid){const t=T(tid);if(!t||!t.contract)return;
   try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,{download:t.contract.name}));location.href=r.signedUrl}
   catch(e){alert('Kontrat indirilemedi: '+e.message)}}
@@ -2188,7 +2352,14 @@ const APP_NOTES=[
     'Telefonda alt menünün ortasında "Ödeme al" düğmesi; pencereler alttan açılır',
     'Program klasik görünümle açılır; premium görünümü Daha → 🎨 Görünüm\'den seçebilirsiniz (seçim yalnızca o cihazda geçerlidir)',
     'Şirket sekmesinde "Ana Portföy" altında artık telefonda da "(Ortak Hesap)" yazıyor',
-    'Kontrat olarak artık Word dosyası (.doc, .docx) da yüklenebilir. .docx kontratlar indirmeden program içinde açılır; eski .doc dosyaları "İndir" ile açılır']],
+    'Kontrat olarak artık Word dosyası (.doc, .docx) da yüklenebilir. .docx kontratlar indirmeden program içinde açılır; eski .doc dosyaları "İndir" ile açılır',
+    'PDF ve fotoğraf kontratlar da yeni sekme yerine program içindeki pencerede açılır; + / − ile büyütülüp küçültülebilir',
+    'Gelir analizi: kiracı puanına m² fiyatı eklendi (10 puan). Binadaki benzerlerinden m² başına daha fazla ödeyen kiracı daha yüksek puan alır. Yeni dağılım: zamanında ödeme 45, gecikme süresi 15, güncel borç 20, kiracılık süresi 10, m² fiyatı 10',
+    'Gelir analizi tablosunda yeni "Puan dağılımı" sütunu: her kiracının her bölümden aldığı puan ayrı ayrı görünür; Excel\'de de her bölüm ayrı sütunda',
+    'Gelir analizinde yeni "⚖ Puan ağırlıkları" düğmesi: yönetici her bölümün kaç puan getireceğini kendisi belirler (toplam 100). Ayar tüm kullanıcılarda geçerlidir; "Varsayılana dön" ile eski haline gelir',
+    'Düzeltme: bir yılın kira artışı atlanıp sonraki yılın artışı yapıldığında, eski artış artık "Gecikti – artış girilmedi" olarak görünmüyor',
+    'Yeni sekme: 📥 Devreden Kira. Takip başlangıcından önceki yıldan kalan kiraları kiracı başına elle girin; tutar kiracının borcuna, Gecikmeler\'e ve puanına eklenir. Ödeme alırken dönem olarak "Devreden kira" seçilir',
+    'Özet Panel\'in üst kutusunda ‹ › okları: geçmiş ayların tahsilatına ve ödeme takvimine bakılabilir; "Bu aya dön" ile bugüne gelinir. Program her açılışta içinde bulunulan ayı gösterir']],
   ['2.3','18.12.2026',['Yeni sekme: 🎯 Gelir Analizi. Her kiracıya son 12 aylık ödeme düzenine göre 0–100 arası puan verilir (zamanında ödeme, gecikme süresi, güncel borç, kiracılık süresi)',
     'Gelir analizinde aylık ortalama tahsilat, önceki yıla göre kira değişimi ve m² fiyatının aynı binadaki benzer mülklerle karşılaştırması',
     'Önerilen kira artışı: puanı iyi olan kiracıya daha düşük artış önerilir; öneri yasal sınırı aşmaz. "Artış yap" penceresi önerilen oranla dolu açılır',
