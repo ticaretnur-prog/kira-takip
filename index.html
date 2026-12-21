@@ -1069,7 +1069,6 @@ function renderPanel(){
     <div class="kpi good"><div class="l">${Y} tahsil edilen</div><div class="v">${tl(yPaid)}</div>${pbar(yPaid,yExp,'var(--grn)')}<div class="s">${pct(yPaid,yExp)} · kalan ${tl(Math.max(0,yExp-yPaid))}</div></div>
     <div class="kpi ${totDebt?'bad':'good'}"><div class="l">Gecikmiş alacak</div><div class="v">${tl(totDebt)}</div><div class="s">${debts.length} kiracı${debts.length?' · ort. '+Math.round(debts.reduce((s,x)=>s+x.d.days,0)/debts.length)+' gün':''}</div></div>
     <div class="kpi"><div class="l">Tahsilat oranı</div><div class="v" style="color:${rate===null?'inherit':rate>=.95?'var(--grn)':rate>=.8?'var(--amb)':'var(--red)'}">${rate===null?'—':'%'+(rate*100).toFixed(1)}</div><div class="s">Vadesi gelen ${tl(dueExp)} içinden</div></div>
-    <div class="kpi"><div class="l">Toplam depozito</div><div class="v">${tl(dep)}</div><div class="s">${act.filter(t=>!+t.deposit).length} kiracıda depozito yok</div></div>
     <div class="kpi cashx"><div class="l">Aylık banka / elden (plan)</div><div class="v">${tl(planB)}</div><div class="s">Elden: <b>${tl(planC)}</b> · ${pct(planC,planB+planC)} elden</div></div>
     <div class="kpi cashx"><div class="l">${Y} banka / elden (gerçek)</div><div class="v">${tl(yBank)}</div><div class="s">Elden: <b>${tl(yCash)}</b></div></div>
   </div>`;
@@ -2097,7 +2096,7 @@ function exportPanelXlsx(){
   const monthly=act.reduce((s,t)=>s+(+t.rent||0),0),stp=act.filter(t=>t.stopaj);
   const kp=[['Aktif kiracı sayısı',act.length,'n'],['Aylık toplam kira (net)',monthly,'m'],['Ortalama kira',act.length?monthly/act.length:0,'m'],
     [Y+' beklenen yıllık kira',yE,'m'],[Y+' tahsil edilen',yB+yC,'m'],['   · bankaya yatan',yB,'m'],['   · elden alınan',yC,'m'],['Tahsilat oranı (yıl)',yE?(yB+yC)/yE*100:0,'p'],
-    ['Kalan (yıl sonuna kadar)',Math.max(0,yE-yB-yC),'m'],['Gecikmiş alacak',debt,'m'],['Toplam depozito',act.reduce((s,t)=>s+(+t.deposit||0),0),'m'],
+    ['Kalan (yıl sonuna kadar)',Math.max(0,yE-yB-yC),'m'],['Gecikmiş alacak',debt,'m'],
     ['Stopajlı işyeri sayısı',stp.length,'n'],['Stopajlı işyerlerinin aylık kirası',stp.reduce((s,t)=>s+(+t.rent||0),0),'m']];
   {const wm=act.filter(t=>+t.m2>0),a=wm.reduce((s,t)=>s+(+t.m2),0),r=wm.reduce((s,t)=>s+(+t.rent||0),0);
    kp.push(['Toplam kiralanan alan',a,'a'],['Ortalama kira / m²',a?r/a:0,'m']);
@@ -2355,12 +2354,52 @@ setInterval(async()=>{
     if(v!==VER){await saveChain;await loadData();render();toast('Veriler güncellendi')}}catch(e){}
 },60000);
 
+/* ================== YÖNETİM PANELİ ==================
+   Kira Takip, yöneticinin bilgisayarındaki "Yönetim Paneli" dosyasının içinde (çerçevede) açıldığında,
+   panel isteyince bu ayın özetini panele gönderir. Yalnızca yönetici girişinde, yalnızca doğrudan
+   üstteki çerçeveden ve yalnızca yerel dosyadan (origin "null") gelen isteğe cevap verilir.
+   Telefon, not gibi kişisel bilgiler gönderilmez; yalnızca tutarlar ve kiracı adları. */
+function panelOzet(){
+  const td=today(),tp=perOf(td),act=active(),all=coT();
+  let beklenen=0,tahsil=0;
+  for(const t of act){const e=expected(t,tp);if(!e)continue;beklenen+=e;tahsil+=Math.min(paidO(t,tp).total,e)}
+  const debts=all.map(t=>({t,d:debtInfo(t)})).filter(x=>x.d.debt>0).sort((a,b)=>b.d.debt-a.d.debt);
+  const gecikmis=debts.reduce((s,x)=>s+x.d.debt,0);
+  const yaklasan=[];for(const t of act)for(const p of [tp,addM(tp,1)]){if(p<S.settings.trackStart)continue;const l=days(td,due(t,p)),e=expected(t,p);if(l>=0&&l<=7&&e>paidO(t,p).total)yaklasan.push(t.name)}
+  const incO=act.filter(t=>{const i=incInfo(t);return i&&i.st==='overdue'}).length,incM=act.filter(t=>{const i=incInfo(t);return i&&i.st==='thisMonth'}).length;
+  const kon=act.filter(t=>{const c=contractInfo(t);return c&&c.st==='expired'}).length;
+  const todo=[];
+  if(debts.length)todo.push({lvl:'bad',t:`${debts.length} kiracının gecikmiş kirası var (toplam ${tl(gecikmis)})`,git:'gecikme',btn:'Gecikmeler'});
+  if(incO)todo.push({lvl:'bad',t:`${incO} kiracının kira artışı gecikti`,git:'artis',btn:'Artışlar'});
+  if(incM)todo.push({lvl:'warn',t:`Bu ay ${incM} kiracının kira artışı yapılacak`,git:'artis',btn:'Artışlar'});
+  if(kon)todo.push({lvl:'warn',t:`${kon} kiracının sözleşme süresi doldu`,git:'kiracilar',btn:'Kiracılar'});
+  if(yaklasan.length)todo.push({lvl:'info',t:`7 gün içinde ${yaklasan.length} kiracının ödeme günü geliyor`,git:'panel',btn:'Özet Panel'});
+  return {ad:(COS.find(c=>c[0]===CO)||COS[0])[1],ay:pName(tp),beklenen,tahsil,gecikmis,geciken:debts.length,yaklasan,
+    gecikenler:debts.slice(0,5).map(x=>({id:x.t.id,ad:x.t.name,borc:x.d.debt,gun:x.d.days})),todo,
+    kiracilar:act.map(t=>({id:t.id,ad:t.name,mulk:mulk(t),borc:debtInfo(t).debt}))};
+}
+let PANEL_SRC=null;
+function panelGonder(){if(!PANEL_SRC||!ADMIN||!S)return;try{PANEL_SRC.postMessage({src:'kira-takip',type:'ozet',ozet:panelOzet()},'*')}catch(_){}}
+/* Panelden gelen komutlar: yalnızca pencere açar (ödeme, kiracı kartı, sayfa); kaydetmek yine kullanıcının "Kaydet"ine bağlıdır */
+function panelKomut(d){if(!ADMIN||!S)return;closeModal();
+  if(d.ad==='odeme'){if(d.id&&!T(d.id))return;openPayment(d.id||undefined)}
+  else if(d.ad==='kart'){if(T(d.id))openDetail(d.id)}
+  else if(d.ad==='sayfa'){if(VIEWS[d.sayfa])go(d.sayfa)}}
+window.addEventListener('message',e=>{const d=e.data;
+  if(window.parent===window||e.source!==window.parent||e.origin!=='null'||!d||d.src!=='yonetim-paneli')return;
+  PANEL_SRC=e.source;
+  if(d.type==='ozet-iste')panelGonder();else if(d.type==='komut')panelKomut(d)});
+render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(panelGonder,0);return r})(render);
+
 /* ================== SÜRÜM ==================
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.6';
+const APP_VER='2.9';
 const APP_NOTES=[
+  ['2.9','21.12.2026',['Özet Panel\'deki "Toplam depozito" kutusu kaldırıldı (Özet Excel\'inden de çıkarıldı). Depozitolar kiracı kartında ve Kiracılar listesinde görünmeye devam eder']],
+  ['2.8','21.12.2026',['Yönetim Paneli\'nden Kira Takip işleri: panelin "Bugün" sayfasındaki "Kira tahsilatı al" düğmesi ve arama sonuçlarındaki "Ödeme al" / "Kart" düğmeleri Kira Takip\'te ilgili pencereyi doğrudan açar. Başka hiçbir yerde değişiklik yok']],
+  ['2.7','18.12.2026',['Yönetim Paneli bağlantısı: Kira Takip, bilgisayardaki Yönetim Paneli\'nin içinde yönetici olarak açıldığında bu ayın tahsilatını, gecikmiş alacağı ve yapılacakları panelin "Bugün" sayfasına gönderir. Başka hiçbir yerde değişiklik yok']],
   ['2.6','18.12.2026',['Banka + elden ödeyen kiracılar: ödeme penceresinde o ayın banka ve elden kısmı ayrı ayrı görünür (beklenen, gelen, kalan). "Sadece banka" / "Sadece elden" düğmeleriyle gelen kısım tek dokunuşla yazılır; sonra kalan kısım ayrıca girilir',
     'Tahsilat Tablosu\'nda bir kısmı gelmemiş aylarda tutarın altında "banka eksik" ya da "elden eksik" yazar; hücrenin üzerine gelince eksik tutar da görünür']],
   ['2.5','18.12.2026',['PDF ve fotoğraf kontratlar da yeni sekme yerine program içindeki pencerede açılır; + / − ile büyütülüp küçültülebilir',
