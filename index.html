@@ -459,6 +459,7 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 #anWrap{overflow-x:auto}
 .antbl td.an-n{white-space:normal;min-width:190px}
 .antbl td.an-b{vertical-align:middle;text-align:right}
+.anx{display:none}
 .scb{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font:inherit;color:inherit;text-align:left;white-space:nowrap}
 .scv{font-size:17px;font-weight:800;min-width:26px;font-variant-numeric:tabular-nums}
 .scm{display:inline-block;width:52px;height:6px;border-radius:3px;background:#e6ebf0;overflow:hidden}.scm i{display:block;height:100%;border-radius:3px}
@@ -500,6 +501,10 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
   .antbl td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut);margin-bottom:1px}
   .antbl td.an-n{grid-column:1/-1}
   .antbl td.an-p{grid-column:1/-1}.antbl td.an-p .spd{grid-template-columns:auto auto 1fr;max-width:420px}
+  /* telefonda her kiracı özet görünür; ayrıntılar "Ayrıntılar" ile açılır */
+  .antbl tr:not(.open) td.an-d{display:none}
+  .anx{display:inline-flex;align-items:center;margin-top:6px;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--acc);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+  .anx .c,.antbl tr.open .anx .o{display:none}.antbl tr.open .anx .c{display:inline}
   .antbl td.an-b{grid-column:1/-1}.antbl td.an-b:empty{display:none}.antbl td.an-b .btn{width:100%;justify-content:center;padding:9px}
   .kpis.led .kpi .dist .tag{font-size:10.5px}
 }
@@ -698,6 +703,14 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .mc-foot{color:var(--mut);font-size:12.5px;padding:4px 2px 0}
 /* bilgisayarda kiracı ve mülk sütunları daha geniş: satırlar kısalır */
 #tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
+/* telefonda ilçe/filtre düğmeleri parmakla rahat basılsın */
+@media(max-width:600px){.chip{min-height:40px;padding:8px 14px;display:inline-flex;align-items:center}}
+/* dizüstü ekranlarda Kiracılar tablosu yana kaydırmadan sığsın */
+@media(min-width:901px) and (max-width:1440px){
+  #tWrap .tbl th,#tWrap .tbl td{padding-left:5px;padding-right:5px}
+  #tWrap .tbl td.mk{min-width:125px}#tWrap .tbl td .nm{min-width:115px}#tWrap .tbl td .sm-mut{font-size:11px}
+  #tWrap .ctrb .cl{display:none}#tWrap .ctrb{padding:4px 8px}
+}
 /* Özet Panel: telefonda grafik kartları başlığa dokununca açılır */
 /* Daha menüsü: ayırıcı ve Kapat etiketi */
 nav .nsep,nav .more .mx{display:none}
@@ -727,7 +740,7 @@ html:not(.th-prem) .t-red{color:#b91c1c}
 /* kart listesi: telefon ve tablette (tablette iki sütun) */
 @media(max-width:900px){
   #tWrap,#pWrap{border:0;background:none;max-height:none;overflow:visible;box-shadow:none}
-  #tWrap>table,#pWrap>table,#pWrap>.pnote{display:none}
+  #tWrap>table,#pWrap>table,#pWrap>.pnote,.lateTbl{display:none}
   .mcards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
   .mc-foot,.mcards>.empty{grid-column:1/-1}
 }
@@ -1682,7 +1695,13 @@ function renderLate(){
    <div class="kpi"><div class="l">Borçlu kiracı</div><div class="v">${list.length}</div></div>
    <div class="kpi"><div class="l">1 aydan fazla geciken</div><div class="v">${list.filter(x=>x.d.months.length>1).length}</div></div>
    <div class="kpi"><div class="l">En uzun gecikme</div><div class="v">${list.length?Math.max(...list.map(x=>x.d.days))+' gün':'—'}</div></div></div>`;
-  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe) <button class="btn sm xl r" onclick="exportLateXlsx()">📊 Excel'e aktar</button></h3>${list.length?`<table class="tbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Telefon</th><th>Geciken Aylar</th><th class="c">Gecikme</th><th class="r">Borç</th><th></th></tr></thead><tbody>
+  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe) <button class="btn sm xl r" onclick="exportLateXlsx()">📊 Excel'e aktar</button></h3>${list.length?`<div class="mcards">${list.map(({t,d})=>{const ms=d.months,mt=ms.length<=3?ms.map(pShort).join(', '):`${pShort(ms[0])} – ${pShort(ms[ms.length-1])}`;
+     return `<div class="mc" onclick="openDetail('${t.id}')"><div class="mc-h"><span class="nm">${esc(t.name)}</span><b class="mc-v" style="color:var(--red)">${tl(d.debt)}</b></div>
+      <div class="mc-s">${esc(mulk(t))}</div>
+      <div class="mc-t"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span><span class="tag t-gry">${ms.length} ay · ${mt}</span></div>
+      <div class="mc-t" style="margin-top:8px">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')}${ADMIN?` <button class="btn sm" onclick="event.stopPropagation();openPayment('${t.id}','${ms[0]}')">Ödeme al</button>`:''}</div></div>`}).join('')}
+     <div class="mc-foot">Toplam <b style="color:var(--red)">${tl(tot)}</b> · ${list.length} kiracı</div></div>
+   <table class="tbl lateTbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Telefon</th><th>Geciken Aylar</th><th class="c">Gecikme</th><th class="r">Borç</th><th></th></tr></thead><tbody>
    ${list.map(({t,d})=>`<tr><td class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${esc(t.phone||'—')}</td>
     <td>${d.months.map(p=>`<span class="tag t-red" style="margin:1px">${pShort(p)}</span>`).join('')}</td><td class="c"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span></td>
     <td class="r" style="color:var(--red);font-weight:700">${tl(d.debt)}</td><td style="white-space:nowrap">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')} <button class="btn sm" onclick="openPayment('${t.id}','${d.months[0]}')">Ödeme al</button></td></tr>`).join('')}
@@ -1852,14 +1871,14 @@ function anTable(rows,base){
   return `<table class="tbl antbl"><thead><tr><th>Kiracı</th><th class="r">Aylık kira</th><th class="r">Ort. aylık tahsilat</th><th class="r">Önceki yıla göre</th><th>m² fiyatı</th><th>Ödeme düzeni</th><th>Puan</th><th>Puan dağılımı</th><th>Sonraki artış</th><th class="r">Önerilen artış</th><th></th></tr></thead><tbody>
   ${rows.map(x=>{const {t,sc,band,pos,inc}=x;const due=inc&&inc.st!=='later';
     return `<tr${t.stopaj?' class="stp"':''}>
-    <td class="an-n"><div class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="sm-mut">${esc(mulk(t))} · ${unitType(t)}</div></td>
+    <td class="an-n"><div class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="sm-mut">${esc(mulk(t))} · ${unitType(t)}</div><button class="anx" type="button" onclick="this.closest('tr').classList.toggle('open')" aria-label="Ayrıntıları göster/gizle"><span class="o">Ayrıntılar ▾</span><span class="c">Gizle ▴</span></button></td>
     <td class="r" data-l="Aylık kira"><b>${tl(t.rent)}</b></td>
-    <td class="r" data-l="Ort. aylık tahsilat">${tl(x.paidAvg)}<div class="sm-mut">/ ${tl(x.avgT)} beklenen</div></td>
-    <td class="r" data-l="Önceki yıla göre">${x.yoy===null?'<span class="sm-mut">—</span>':`<b style="color:${x.yoy>0?'var(--grn)':'var(--mut)'}">${sgn(x.yoy)}</b>`}</td>
-    <td data-l="m² fiyatı">${pos?`${num(pos.own)} ₺/m²<div class="sm-mut">${Math.abs(pos.pct)<1?`${pos.where} ortalamasında`:`${pos.where} ort. ${pos.pct>0?'%'+pos.pct.toFixed(0)+' üstünde':'%'+(-pos.pct).toFixed(0)+' altında'}`}</div>`:`<span class="sm-mut">${+t.m2>0?'karşılaştırma yok':'m² girilmemiş'}</span>`}</td>
-    <td data-l="Ödeme düzeni">${sc.n?`${sc.onT} / ${sc.n} ay zamanında<div class="sm-mut">ort. ${Math.round(sc.avg)} gün gecikme${sc.debt>0?` · <span style="color:var(--red)">borç ${tl(sc.debt)}</span>`:''}</div>`:'<span class="sm-mut">henüz vadesi gelen ay yok</span>'}</td>
+    <td class="r an-d" data-l="Ort. aylık tahsilat">${tl(x.paidAvg)}<div class="sm-mut">/ ${tl(x.avgT)} beklenen</div></td>
+    <td class="r an-d" data-l="Önceki yıla göre">${x.yoy===null?'<span class="sm-mut">—</span>':`<b style="color:${x.yoy>0?'var(--grn)':'var(--mut)'}">${sgn(x.yoy)}</b>`}</td>
+    <td class="an-d" data-l="m² fiyatı">${pos?`${num(pos.own)} ₺/m²<div class="sm-mut">${Math.abs(pos.pct)<1?`${pos.where} ortalamasında`:`${pos.where} ort. ${pos.pct>0?'%'+pos.pct.toFixed(0)+' üstünde':'%'+(-pos.pct).toFixed(0)+' altında'}`}</div>`:`<span class="sm-mut">${+t.m2>0?'karşılaştırma yok':'m² girilmemiş'}</span>`}</td>
+    <td class="an-d" data-l="Ödeme düzeni">${sc.n?`${sc.onT} / ${sc.n} ay zamanında<div class="sm-mut">ort. ${Math.round(sc.avg)} gün gecikme${sc.debt>0?` · <span style="color:var(--red)">borç ${tl(sc.debt)}</span>`:''}</div>`:'<span class="sm-mut">henüz vadesi gelen ay yok</span>'}</td>
     <td data-l="Puan"><button class="scb" onclick="openScore('${t.id}')" aria-label="Puan ayrıntısı">${sc.score===null?'<span class="tag t-gry">Az veri</span>':`<span class="scv">${sc.score}</span><span class="scm"><i style="width:${sc.score}%;background:var(--${band.c.slice(2)})"></i></span><span class="tag ${band.c}">${band.n}</span>`}</button></td>
-    <td class="an-p" data-l="Puan dağılımı">${scParts(sc)}</td>
+    <td class="an-p an-d" data-l="Puan dağılımı">${scParts(sc)}</td>
     <td data-l="Sonraki artış">${inc?`${pName(inc.P)}${inc.st==='overdue'?' <span class="tag t-red">yapılmadı</span>':inc.st==='thisMonth'?' <span class="tag t-amb">bu ay</span>':inc.st==='nextMonth'?' <span class="tag t-blu">gelecek ay</span>':''}`:'<span class="sm-mut">—</span>'}</td>
     <td class="r" data-l="Önerilen artış">${x.rate===null?'<span class="sm-mut">—</span>':`<b>%${String(x.rate).replace('.',',')}</b><div class="sm-mut">${tl(x.newRent)}</div>`}</td>
     <td class="an-b">${due&&x.rate!==null?`<button class="btn sm pri" onclick="openIncrease('${t.id}','${inc.P}',${x.rate},${sc.score===null?'null':sc.score})">Artış yap</button>`:''}</td></tr>`}).join('')}
@@ -2128,8 +2147,8 @@ function contractBlock(t){const c=t.contract;
   return `<div class="ctr">📄 <b>Kontrat</b> ${c?`<span class="sm-mut">${esc(c.name)} · ${fsz(c.size||0)} · ${fd(String(c.at).slice(0,10))}</span><span class="sp"></span><button class="btn sm pri" onclick="viewContract('${t.id}')">${/\.doc$/i.test(c.path||'')?'⬇ İndir':'Görüntüle'}</button>${ADMIN?`<button class="btn sm" onclick="uploadContract('${t.id}')">Değiştir</button><button class="btn sm red" onclick="delContract('${t.id}')">Sil</button>`:''}`
     :`<span class="sm-mut">yüklenmemiş</span><span class="sp"></span><button class="btn sm pri" onclick="uploadContract('${t.id}')">📎 Kontrat yükle</button>`}</div>`}
 function contractCell(t){
-  if(t.contract)return `<button class="btn sm ctrb" title="${esc(t.contract.name)}" onclick="event.stopPropagation();viewContract('${t.id}')">📄 Gör</button>`;
-  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF, Word veya fotoğraf)" onclick="event.stopPropagation();uploadContract('${t.id}')">📎 Yükle</button>`:'<span class="sm-mut">—</span>';
+  if(t.contract)return `<button class="btn sm ctrb" title="${esc(t.contract.name)}" aria-label="Kontratı gör" onclick="event.stopPropagation();viewContract('${t.id}')">📄<span class="cl"> Gör</span></button>`;
+  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF, Word veya fotoğraf)" aria-label="Kontrat yükle" onclick="event.stopPropagation();uploadContract('${t.id}')">📎<span class="cl"> Yükle</span></button>`:'<span class="sm-mut">—</span>';
 }
 function uploadContract(tid){if(!ADMIN)return;
   const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -2697,8 +2716,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.16';
+const APP_VER='2.17';
 const APP_NOTES=[
+  ['2.17','22.12.2026',['Dizüstü bilgisayarda Kiracılar tablosu yana kaydırmadan sığar','Telefonda Gecikmeler kart olarak görünür: borç, kaç gün, hangi aylar ve WhatsApp / Ödeme al düğmeleri','Telefonda Gelir Analizi kısaldı: her kiracının özeti görünür, ayrıntılar "Ayrıntılar" ile açılır','Telefonda ilçe düğmeleri parmakla daha rahat basılır']],
   ['2.16','22.12.2026',['Güvenlik güncellemesi: kontrat PDF görüntüleyicisindeki bilinen açık kapatıldı','Program kullandığı dış kütüphaneleri sabit sürümle ve doğrulayarak yükler; değiştirilmiş bir dosya çalıştırılmaz','Ayarlar → 🕘 Kayıt geçmişi: sunucu her kayıttan önce verilerin kopyasını saklar (son 30); yanlış bir değişiklik geri alınabilir']],
   ['2.15','22.12.2026',['Sol üstteki program simgesine (Kira Takip) dokununca her sayfadan Özet Panel\'e dönülür']],
   ['2.14','22.12.2026',['Kiracı kartındaki aylık dökümde artış ayı işaretli: artış yapılacak ay sarı "📈 artış ayı", artışın yapıldığı ay yeşil "📈 +%oran" etiketiyle görünür']],
