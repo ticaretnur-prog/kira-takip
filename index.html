@@ -681,6 +681,70 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 }
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ---- v2.13 arayüz düzeltmeleri ---- */
+/* telefonda tablo yerine kart listesi */
+.mcards{display:none}
+.mc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.mc.stp{background:color-mix(in srgb,#8b5cf6 8%,var(--card))}
+.mc.vac{border-color:color-mix(in srgb,var(--amb) 45%,var(--line));background:color-mix(in srgb,var(--amb) 6%,var(--card))}
+.mc-h{display:flex;align-items:flex-start;gap:10px}
+.mc-h .nm{flex:1;min-width:0;font-weight:700}
+.mc-v{white-space:nowrap;font-size:15px}
+.mc-s{color:var(--mut);font-size:12.5px;margin-top:3px}
+.mc-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.mc-t:empty{display:none}
+.mc-foot{color:var(--mut);font-size:12.5px;padding:4px 2px 0}
+/* bilgisayarda kiracı ve mülk sütunları daha geniş: satırlar kısalır */
+#tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
+/* Özet Panel: telefonda grafik kartları başlığa dokununca açılır */
+/* Daha menüsü: ayırıcı ve Kapat etiketi */
+nav .nsep,nav .more .mx{display:none}
+/* pencere kapatma düğmesi */
+.mb header .x{min-width:44px;min-height:44px;margin-right:-10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.mb header .x:hover{background:var(--bg)}
+/* klavyeyle odaklanabilen satır ve kartlar */
+tr.click:focus-visible td{background:color-mix(in srgb,var(--acc2) 12%,transparent)}
+/* kırmızı etiket okunurluğu (klasik tema) */
+html:not(.th-prem) .t-red{color:#b91c1c}
+.kmore{display:none}
+.dsec{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.dsec>summary{font-weight:700;cursor:pointer;padding:8px 0;list-style:none;display:flex;align-items:center;gap:6px}
+.dsec>summary::-webkit-details-marker{display:none}
+.dsec>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .15s}
+.dsec[open]>summary::after{transform:rotate(180deg)}
+.lnk{color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+@media(max-width:900px){
+  body.navmore nav .nsep{display:block;order:-1;grid-column:1/-1;height:1px;background:#1e4560;margin:6px 4px}
+  .th-prem body.navmore nav .nsep{background:var(--line)}
+  body.navmore nav .more .md{display:none}
+  body.navmore nav .more .mx{display:block}
+}
+/* kart listesi: telefon ve tablette (tablette iki sütun) */
+@media(max-width:900px){
+  #tWrap,#pWrap{border:0;background:none;max-height:none;overflow:visible;box-shadow:none}
+  #tWrap>table,#pWrap>table,#pWrap>.pnote{display:none}
+  .mcards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .mc-foot,.mcards>.empty{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .mcards{grid-template-columns:1fr}
+  .card.fold>h3:first-child{margin-bottom:0;cursor:pointer}
+  .kpis.led:not(.all) .kpi.kx{display:none}
+  .kmore{display:flex;width:100%;justify-content:center;margin:-6px 0 14px;background:transparent}
+  .dsec>summary{min-height:44px}
+  .tbl.dm th:nth-child(2),.tbl.dm td:nth-child(2),.tbl.dm th:nth-child(4),.tbl.dm td:nth-child(4),.tbl.dm th:nth-child(5),.tbl.dm td:nth-child(5){display:none}
+  .card.fold>h3:first-child::after{content:"▾";margin-left:auto;color:var(--mut);font-size:14px;transition:transform .15s}
+  .card.fold.open>h3:first-child::after{transform:rotate(180deg)}
+  .card.fold.open>h3:first-child{margin-bottom:12px}
+  .card.fold:not(.open)>:not(:first-child){display:none}
+  /* dokunma alanları en az 44 px */
+  .cotabs button{min-height:44px}
+  .top .actions .btn,.toolbar .btn,.toolbar select,.toolbar input{min-height:44px}
+  .btn.sm{min-height:40px;padding:6px 12px}
+  .mb footer .btn{min-height:44px}
+  body.v-kiracilar .top .actions .btn:not(.pri){display:none}
+  .top .sub .yrx,.top .sub .sync:is([class="sync"],[class="sync "]){display:none}
+}
 </style>
 </head>
 <body>
@@ -954,10 +1018,10 @@ const VIEWS={
   kiracilar:['👥','Kiracılar',renderTenants],
   mulkler:['🏘️','Mülkler',renderProps],
   gecikme:['⏰','Gecikmeler',renderLate],
-  artis:['📈','Kira Artışları',renderInc],
-  analiz:['🎯','Gelir Analizi',renderAnalysis],
   odemeler:['🧾','Ödeme Kayıtları',renderPays],
+  artis:['📈','Kira Artışları',renderInc],
   stopaj:['🏛️','Stopaj / Beyanname',renderStopaj],
+  analiz:['🎯','Gelir Analizi',renderAnalysis],
   projeksiyon:['🔮','Kira Projeksiyonu',renderSim],
   ayarlar:['⚙️','Ayarlar & Yedek',renderSettings]
 };
@@ -989,21 +1053,22 @@ function dayList(d,p){
 function render(){
   vacIds();
   document.body.classList.toggle('nocash',NOCASH());
+  document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim()+' v-'+VIEW;
   document.getElementById('coTabs').innerHTML=COS.map(([k,n,ic])=>`<button class="${k===CO?'on':''}" onclick="setCo('${k}')"><span class="ci">${ic}</span><span class="cn">${n}${COS.find(c=>c[0]===k)[3]?`<i>(${COS.find(c=>c[0]===k)[3]})</i>`:''}</span><small>${S.tenants.filter(t=>(coOf(t)===k||coOf(t)==='ortak')&&t.status==='Aktif').length}</small></button>`).join('');
   const lateN=coT().filter(t=>debtInfo(t).debt>0).length;
   const incN=active().filter(t=>{const i=incInfo(t);return i&&i.st!=='later'}).length;
   if(!ADMIN&&VIEW==='ayarlar')VIEW='panel';
   document.getElementById('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>ADMIN||k!=='ayarlar').map(([k,[ic,n]])=>{
     let b='';if(k==='gecikme'&&lateN)b=`<span class="bdg">${lateN}</span>`;if(k==='artis'&&incN)b=`<span class="bdg amb">${incN}</span>`;
-    return `<button class="${k===VIEW?'on':''}${NAV_MAIN.includes(k)?'':' x'}" onclick="go('${k}')"><span class="ic">${ic}</span><span class="lb">${n}</span><span class="lbs">${NAV_SHORT[k]||n}</span>${b}</button>`}).join('')
+    return `<button class="${k===VIEW?'on':''}${NAV_MAIN.includes(k)?'':' x'}" onclick="go('${k}')"><span class="ic">${ic}</span><span class="lb">${n}</span><span class="lbs">${NAV_SHORT[k]||n}</span>${b}</button>`}).join('')+'<span class="nsep" aria-hidden="true"></span>'
     +(ADMIN?`<button class="npay" onclick="toggleMore(false);openPayment()" aria-label="Ödeme al"><span class="ic">₺</span><span class="lbs">Ödeme al</span></button>`:'')
-    +`<button class="more${NAV_MAIN.includes(VIEW)?'':' on'}" onclick="toggleMore()" aria-label="Diğer sayfalar, takip yılı ve hesap"><span class="ic">☰</span><span class="lbs">Daha</span></button>`;
+    +`<button class="more${NAV_MAIN.includes(VIEW)?'':' on'}" onclick="toggleMore()" aria-label="Diğer sayfalar, takip yılı ve hesap"><span class="ic md">☰</span><span class="lbs md">Daha</span><span class="ic mx">✕</span><span class="lbs mx">Kapat</span></button>`;
   document.getElementById('nav').classList.toggle('haspay',ADMIN);
   const ys=document.getElementById('yearSel');const Y=S.settings.year;
   ys.innerHTML=[Y-2,Y-1,Y,Y+1,Y+2].map(y=>`<option ${y===Y?'selected':''}>${y}</option>`).join('');
-  document.getElementById('todayInfo').innerHTML=`Bugün: <b style="color:#fff">${fd(today())}</b>${S.settings.todayOverride?' <span class="tag t-amb">test tarihi</span>':''}`;
+  document.getElementById('todayInfo').innerHTML=`Bugün: <b style="color:#fff">${fd(today())}</b>${S.settings.todayOverride?' <span class="tag t-amb">test tarihi</span>':''}${UPD?`<div style="font-size:11.5px;opacity:.75;margin-top:3px">Son güncelleme: ${fdt(UPD.at)}${UPD.by?' · '+esc(UPD.by):''}</div>`:''}`;
   document.getElementById('title').textContent=VIEWS[VIEW][1];
-  document.getElementById('subtitle').innerHTML=`<span class="cotag${CO?' b':''}">${COS.find(c=>c[0]===CO)[2]} ${coName()}</span> ${active().length} aktif kiracı · Takip yılı ${Y}${ADMIN?'':' · <span class="tag t-gry">salt okunur</span>'} · <span id="sync" class="sync">${UPD?'Son güncelleme: '+fdt(UPD.at)+(UPD.by?' · '+esc(UPD.by):''):''}</span>`;
+  document.getElementById('subtitle').innerHTML=`<span class="cotag${CO?' b':''}">${COS.find(c=>c[0]===CO)[2]} ${coName()}</span> ${active().length} aktif kiracı<span class="yrx"> · Takip yılı ${Y}</span>${ADMIN?'':' · <span class="tag t-gry">salt okunur</span>'} · <span id="sync" class="sync">${UPD?'Son güncelleme: '+fdt(UPD.at)+(UPD.by?' · '+esc(UPD.by):''):''}</span>`;
   document.getElementById('view').innerHTML=(ADMIN&&!S.tenants.length?'<div class="banner amb">Sunucuda henüz veri yok. <a href="#" onclick="go(\'ayarlar\');return false">Ayarlar → Yedekten geri yükle</a> ile bilgisayarınızdaki programdan aldığınız yedeği yükleyin.</div>':'')+(S.tenants.length&&!coT().length?`<div class="banner">${esc(coName())} için henüz kiracı yok.${ADMIN?' <a href="#" onclick="openTenantForm();return false">＋ İlk kiracıyı ekleyin</a>':''}</div>`:'')+VIEWS[VIEW][2]();
   if(VIEW==='ayarlar'&&ADMIN)setTimeout(loadUsers);
 }
@@ -1014,6 +1079,15 @@ function panelMonth(d){const tp=perOf(today());let p=addM(PM||tp,d);if(p<S.setti
 function unitType(t){if(t.useType)return t.useType==='Depo'?'İşyeri':t.useType;const u=trLow(t.unit+' '+t.building);if(u.includes('arsa'))return 'Arsa';if(u.includes('dükkan')||u.includes('mağaza')||u.includes('iş merkezi'))return 'İşyeri';if(u.includes('daire'))return 'Konut';return 'Diğer'}
 const pbar=(v,max,col)=>`<div class="pb"><i style="width:${max>0?Math.max(0,Math.min(100,v/max*100)):0}%;background:${col||'var(--acc2)'}"></i></div>`;
 const pct=(a,b)=>b?'%'+(a/b*100).toFixed(1):'—';
+/* telefonda katlanan kartlar: başlığa dokununca açılır; açık olanlar hatırlanır */
+const FOLD=new Set();let KALL=false;const PH=()=>matchMedia('(max-width:600px)').matches;
+const fc=k=>`class="card fold${FOLD.has(k)?' open':''}" data-k="${k}"`;
+function foldTap(h){if(!matchMedia('(max-width:600px)').matches)return;const c=h.parentElement;c.classList.toggle('open');const k=c.dataset.k;if(c.classList.contains('open'))FOLD.add(k);else FOLD.delete(k);h.setAttribute('aria-expanded',c.classList.contains('open'))}
+document.addEventListener('click',e=>{const h=e.target.closest('.card.fold>h3:first-child');if(h&&!e.target.closest('button,a'))foldTap(h)});
+/* klavye: tıklanabilen satır, kart ve katlanan başlıklara Tab ile gelinir, Enter / Boşluk ile açılır */
+function kbPrep(root){(root||document).querySelectorAll('tr.click,.mc').forEach(el=>{if(!el.hasAttribute('tabindex')){el.tabIndex=0;if(!el.matches('tr'))el.setAttribute('role','button')}})}
+new MutationObserver(()=>kbPrep()).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr.click,.mc')){e.preventDefault();e.target.click()}});
 function renderPanel(){
   const td=today(),tp=perOf(td),Y=S.settings.year,ys=yearRange(),TS=S.settings.trackStart;
   // üst kutuda gösterilen ay: hep bugünün ayıyla açılır; ‹ › ile geçmiş aylara bakılır
@@ -1066,16 +1140,16 @@ function renderPanel(){
     <div class="hero-keys"><div class="hero-kh">Ödeme gününe göre kiracılar<span>${ADMIN?'Ödeme girmek için kiracıya dokunun':'Ayrıntı için kiracıya dokunun'}</span></div>
       <div class="keys">${keysHtml||'<div class="sm-mut">Bu ay ödemesi beklenen kiracı yok.</div>'}</div></div>
   </section>${stripHtml}`
-  :`<section class="hero hero-off"><div class="hero-sum"><div class="hero-l">Takip başlangıcı</div><div class="hero-v">${pName(TS)}</div><div class="hero-s">Bu ay beklenen: ${tl(act.reduce((s,t)=>s+expected(t,vp),0))}</div></div></section>`;
-  html+=`<div class="kpis led">
+  :`<section class="hero hero-off"><div class="hero-sum"><div class="hero-l">Bu ay beklenen kira</div><div class="hero-v">${tl(act.reduce((s,t)=>s+expected(t,vp),0))}</div><div class="hero-s">${act.length} aktif kiracı · tahsilat takibi ${pName(TS)} ayında başlıyor</div></div></section>`;
+  html+=`<div class="kpis led${KALL?' all':''}">
     <div class="kpi"><div class="l">Aylık toplam kira</div><div class="v">${tl(monthly)}</div><div class="s">${act.length} aktif kiracı · ort. ${tl(act.length?monthly/act.length:0)}</div></div>
     <div class="kpi"><div class="l">${Y} beklenen</div><div class="v">${tl(yExp)}</div><div class="s">Yıllık toplam kira geliri</div></div>
     <div class="kpi good"><div class="l">${Y} tahsil edilen</div><div class="v">${tl(yPaid)}</div>${pbar(yPaid,yExp,'var(--grn)')}<div class="s">${pct(yPaid,yExp)} · kalan ${tl(Math.max(0,yExp-yPaid))}</div></div>
     <div class="kpi ${totDebt?'bad':'good'}"><div class="l">Gecikmiş alacak</div><div class="v">${tl(totDebt)}</div><div class="s">${debts.length} kiracı${debts.length?' · ort. '+Math.round(debts.reduce((s,x)=>s+x.d.days,0)/debts.length)+' gün':''}</div></div>
-    <div class="kpi"><div class="l">Tahsilat oranı</div><div class="v" style="color:${rate===null?'inherit':rate>=.95?'var(--grn)':rate>=.8?'var(--amb)':'var(--red)'}">${rate===null?'—':'%'+(rate*100).toFixed(1)}</div><div class="s">Vadesi gelen ${tl(dueExp)} içinden</div></div>
-    <div class="kpi cashx"><div class="l">Aylık banka / elden (plan)</div><div class="v">${tl(planB)}</div><div class="s">Elden: <b>${tl(planC)}</b> · ${pct(planC,planB+planC)} elden</div></div>
-    <div class="kpi cashx"><div class="l">${Y} banka / elden (gerçek)</div><div class="v">${tl(yBank)}</div><div class="s">Elden: <b>${tl(yCash)}</b></div></div>
-  </div>`;
+    <div class="kpi kx"><div class="l">Tahsilat oranı</div><div class="v" style="color:${rate===null?'inherit':rate>=.95?'var(--grn)':rate>=.8?'var(--amb)':'var(--red)'}">${rate===null?'—':'%'+(rate*100).toFixed(1)}</div><div class="s">Vadesi gelen ${tl(dueExp)} içinden</div></div>
+    <div class="kpi kx cashx"><div class="l">Aylık banka / elden (plan)</div><div class="v">${tl(planB)}</div><div class="s">Elden: <b>${tl(planC)}</b> · ${pct(planC,planB+planC)} elden</div></div>
+    <div class="kpi kx cashx"><div class="l">${Y} banka / elden (gerçek)</div><div class="v">${tl(yBank)}</div><div class="s">Elden: <b>${tl(yCash)}</b></div></div>
+  </div><button class="btn sm kmore" onclick="KALL=!KALL;render()" aria-expanded="${KALL}">${KALL?'▴ Daha az göster':'▾ Diğer rakamlar ('+(NOCASH()?1:3)+')'}</button>`;
   // --- portföy seçiliyse: o ilçenin kiracı listesi
   if(PF){
     const stL={paid:'<span class="tag t-grn">Ödendi</span>',partial:'<span class="tag t-amb">Kısmi</span>',late:'<span class="tag t-red">Gecikti</span>',plate:'<span class="tag t-red">Kısmi – gecikti</span>',wait:'<span class="tag t-blu">Bekleniyor</span>',future:'<span class="sm-mut">—</span>',na:'<span class="sm-mut">—</span>'};
@@ -1148,7 +1222,7 @@ function renderPanel(){
   const mrows=ys.map((p,i)=>{const e=mE[i],pd=mB[i]+mC[i];cum+=pd;cumE+=e;const past=p<tp||(p===tp);const fut=p>tp;
     return `<tr ${p===tp?'style="background:#f0f9ff"':''}><td>${AYLAR[i]}${p===tp?' <span class="tag t-blu">bu ay</span>':''}</td><td class="r">${num(e)}</td><td class="r">${mB[i]?num(mB[i]):'—'}</td><td class="r">${mC[i]?num(mC[i]):'—'}</td><td class="r"><b>${pd?num(pd):'—'}</b></td>
       <td class="r" style="color:${p<tp&&e-pd>0&&p>=TS?'var(--red)':'inherit'}">${fut&&!pd?'':num(e-pd)}</td><td class="r">${fut&&!pd?'':pct(pd,e)}</td><td style="width:110px">${fut&&!pd?'':pbar(pd,e,pd>=e?'var(--grn)':'var(--acc2)')}</td><td class="r sm-mut">${fut&&!pd?'':num(cum)}</td></tr>`}).join('');
-  html+=`<div class="card"><h3>📊 Aylık Tahsilat Performansı – ${Y} <span class="sm-mut r" style="font-weight:400"><i class="sw" style="background:#cbd5e1"></i>Beklenen <i class="sw" style="background:var(--acc2)"></i>Banka <i class="sw" style="background:#f59e0b"></i>Elden</span></h3>
+  html+=`<div ${fc('perf')}><h3>📊 Aylık Tahsilat Performansı – ${Y} <span class="sm-mut r" style="font-weight:400"><i class="sw" style="background:#cbd5e1"></i>Beklenen <i class="sw" style="background:var(--acc2)"></i>Banka <i class="sw" style="background:#f59e0b"></i>Elden</span></h3>
     <div class="bars">${bars}</div><div class="blabels">${AYLAR.map(a=>`<div>${a.slice(0,3)}</div>`).join('')}</div>
     <table class="tbl" style="margin-top:14px"><thead><tr><th>Ay</th><th class="r">Beklenen</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Toplam Tahsil</th><th class="r">Fark</th><th class="r">Oran</th><th></th><th class="r">Kümülatif</th></tr></thead><tbody>${mrows}</tbody>
     <tfoot><tr><td>TOPLAM</td><td class="r">${num(yExp)}</td><td class="r">${num(yBank)}</td><td class="r">${num(yCash)}</td><td class="r">${num(yPaid)}</td><td class="r">${num(yExp-yPaid)}</td><td class="r">${pct(yPaid,yExp)}</td><td>${pbar(yPaid,yExp)}</td><td></td></tr></tfoot></table></div>`;
@@ -1160,9 +1234,9 @@ function renderPanel(){
   const tcol={Konut:'#0ea5e9',İşyeri:'#14b8a6',Arsa:'#a16207',Diğer:'#94a3b8'};
   const typeHtml=Object.entries(types).sort((a,b)=>b[1].rent-a[1].rent).map(([k,o])=>`<tr><td><i class="sw" style="background:${tcol[k]}"></i><b>${k}</b></td><td class="c">${o.n}</td><td class="r">${tl(o.rent)}</td><td style="width:100px">${pbar(o.rent,monthly,tcol[k])}</td><td class="r">${pct(o.rent,monthly)}</td><td class="r" style="color:${o.debt?'var(--red)':'var(--mut)'}">${o.debt?tl(o.debt):'—'}</td></tr>`).join('');
   html+=`<div class="grid2">
-    <div class="card"><h3>🏆 En Yüksek Kiralar – Gelir Yoğunlaşması</h3><table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th class="r">Aylık</th><th></th><th class="r">Pay</th></tr></thead><tbody>${topHtml}</tbody></table>
+    <div ${fc('top')}><h3>🏆 En Yüksek Kiralar – Gelir Yoğunlaşması</h3><table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th class="r">Aylık</th><th></th><th class="r">Pay</th></tr></thead><tbody>${topHtml}</tbody></table>
       <div class="sm-mut" style="margin-top:8px">İlk ${top.length} kiracı aylık gelirin <b>%${(cumShare*100).toFixed(1)}</b>'ini oluşturuyor.</div></div>
-    <div class="card"><h3>🏢 Mülk Tipine Göre Dağılım</h3><table class="tbl"><thead><tr><th>Tip</th><th class="c">Adet</th><th class="r">Aylık Kira</th><th></th><th class="r">Pay</th><th class="r">Gecikmiş</th></tr></thead><tbody>${typeHtml}</tbody></table>
+    <div ${fc('type')}><h3>🏢 Mülk Tipine Göre Dağılım</h3><table class="tbl"><thead><tr><th>Tip</th><th class="c">Adet</th><th class="r">Aylık Kira</th><th></th><th class="r">Pay</th><th class="r">Gecikmiş</th></tr></thead><tbody>${typeHtml}</tbody></table>
       <h3 style="margin-top:18px">💳 Tahsilat Şekli</h3>
       <div class="aging"><div class="an">Banka (plan)</div><div style="flex:1">${pbar(planB,planB+planC,'var(--acc2)')}</div><div class="aa">${tl(planB)}</div></div>
       <div class="aging cashx"><div class="an">Elden (plan)</div><div style="flex:1">${pbar(planC,planB+planC,'#f59e0b')}</div><div class="aa">${tl(planC)}</div></div>
@@ -1176,7 +1250,7 @@ function renderPanel(){
   const gain=isNaN(cap)?0:rem.reduce((s,x)=>s+x.t.rent*cap/100*x.m,0);
   const doneY=act.map(t=>({t,c:incDone(t,per(Y,t.incMonth||1))})).filter(x=>x.t.incMonth&&x.c&&x.c.from.startsWith(String(Y)));
   const doneGain=doneY.reduce((s,x)=>s+(x.c.new-x.c.old)*(13-(+x.c.from.slice(5,7))),0);
-  html+=`<div class="card"><h3>🔮 ${Y} Kira Artışı Projeksiyonu</h3><div class="kpis" style="margin-bottom:6px">
+  html+=`<div ${fc('proj')}><h3>🔮 ${Y} Kira Artışı Projeksiyonu</h3><div class="kpis" style="margin-bottom:6px">
     <div class="kpi"><div class="l">Yapılan artış</div><div class="v">${doneY.length}</div><div class="s">Yıllık ek gelir: <b>${tl(doneGain)}</b></div></div>
     <div class="kpi"><div class="l">Bekleyen artış</div><div class="v">${rem.length}</div><div class="s">Bu kiracıların aylık toplamı ${tl(remRent)}</div></div>
     <div class="kpi"><div class="l">Tahmini ek gelir (${Y})</div><div class="v" style="color:var(--grn)">${isNaN(cap)?'—':'+'+tl(gain)}</div><div class="s">${isNaN(cap)?'Ayarlar\'dan TÜFE oranını girin':'%'+cap+' artış varsayımıyla, kalan aylar için'}</div></div>
@@ -1186,7 +1260,7 @@ function renderPanel(){
   // --- ilçe & bina
   const g={};for(const t of act){const k=t.district+'|'+t.building;const o=g[k]??={d:t.district,b:t.building,n:0,rent:0,paid:0,debt:0,dep:0};o.n++;o.rent+=+t.rent||0;o.dep+=+t.deposit||0;o.paid+=ys.reduce((s,p)=>s+paidO(t,p).total,0);o.debt+=debtInfo(t).debt}
   const rows=Object.values(g).sort((a,b)=>a.d.localeCompare(b.d,'tr')||b.rent-a.rent);
-  html+=`<div class="card"><h3>🗺️ Portföy – İlçe / Bina Dağılımı</h3><table class="tbl"><thead><tr><th>İlçe</th><th>Bina</th><th class="c">Kiracı</th><th class="r">Aylık Kira</th><th></th><th class="r">Pay</th><th class="r">Depozito</th><th class="r">${Y} Tahsilat</th><th class="r">Gecikmiş</th></tr></thead><tbody>
+  html+=`<div ${fc('port')}><h3>🗺️ Portföy – İlçe / Bina Dağılımı</h3><table class="tbl"><thead><tr><th>İlçe</th><th>Bina</th><th class="c">Kiracı</th><th class="r">Aylık Kira</th><th></th><th class="r">Pay</th><th class="r">Depozito</th><th class="r">${Y} Tahsilat</th><th class="r">Gecikmiş</th></tr></thead><tbody>
     ${rows.map(r=>`<tr class="click" onclick="F.q='${esc(r.b)}';F.ilce='';go('kiracilar')"><td>${esc(r.d)}</td><td>${esc(r.b)}</td><td class="c">${r.n}</td><td class="r">${tl(r.rent)}</td><td style="width:90px">${pbar(r.rent,monthly)}</td><td class="r">${pct(r.rent,monthly)}</td><td class="r">${tl(r.dep)}</td><td class="r">${tl(r.paid)}</td><td class="r" style="color:${r.debt?'var(--red)':'inherit'}">${r.debt?tl(r.debt):'—'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="2">TOPLAM</td><td class="c">${act.length}</td><td class="r">${tl(monthly)}</td><td></td><td></td><td class="r">${tl(dep)}</td><td class="r">${tl(rows.reduce((s,r)=>s+r.paid,0))}</td><td class="r">${tl(totDebt)}</td></tr></tfoot></table></div>`;
   if(ADMIN&&S.tenants.length&&(!S.settings.lastBackup)||ADMIN&&S.settings.lastBackup&&days(parseD(S.settings.lastBackup),new Date())>14)
@@ -1215,11 +1289,11 @@ function vacantCard(){
   const lost=v.reduce((s,x)=>s+(+x.t.rent||0),0);
   const rows=v.map(({t,since,days:d})=>`<div class="li"><div class="m"><div class="n" onclick="openDetail('${t.id}')">🔑 ${esc(mulk(t))}</div><div class="d">${esc(t.district)} · ${since?`${fd(t.leftDate)} tarihinden beri boş · <b style="color:${d>90?'var(--red)':d>30?'var(--amb)':'inherit'}">${d} gün</b>`:'ayrılış tarihi girilmemiş'} · son kira ${tl(t.rent)}${+t.m2?' · '+m2f(t.m2)+' m²':''} · son kiracı ${esc(t.name)}</div></div>${ADMIN?`<button class="btn sm pri" onclick="rentAgain('${t.id}')">Yeniden kirala</button><button class="btn sm" title="Satıldı / kiraya verilmeyecek" onclick="vacHide('${t.id}',1)">Listeden çıkar</button>`:''}</div>`).join('')||'<div class="empty">Boş mülk yok.</div>';
   const hid=ADMIN&&h.length?`<div class="sm-mut" style="margin-top:8px">Listeden çıkarılanlar: ${h.map(({t})=>`${esc(mulk(t))} <a href="#" onclick="vacHide('${t.id}',0);return false">geri al</a>`).join(' · ')}</div>`:'';
-  return `<div class="card vac"><h3>🔑 Boş Mülkler <span class="cnt">${v.length}</span>${lost?`<span class="sm-mut" style="font-weight:400">aylık ${tl(lost)} kira boşta</span>`:''}<button class="btn sm r" onclick="MF.dur='Boş';MF.q='';MF.ilce='';MF.tur='';go('mulkler')">Mülklerde gör →</button></h3>${rows}${hid}</div>`;
+  return `<div class="card vac"><h3>🔑 Boş Mülkler <span class="cnt">${v.length}</span>${lost?`<span class="sm-mut" style="font-weight:400">aylık ${tl(lost)} kira boşta</span>`:''}<button class="btn sm r" onclick="MF.dur='Boş';MF.q='';MF.ilce='';MF.tur='';MF.nom2=0;go('mulkler')">Mülklerde gör →</button></h3>${rows}${hid}</div>`;
 }
 
 /* ---------- MÜLKLER: kiracı kayıtlarından türetilir (aynı ilçe/bina/daire = aynı mülk) ---------- */
-const MF={q:'',ilce:'',tur:'',dur:''};
+const MF={q:'',ilce:'',tur:'',dur:'',nom2:0};
 const enc=s=>encodeURIComponent(s).replace(/'/g,'%27');
 const pType=t=>t.useType||unitType(t);
 const pIcon=(ty,stp)=>ty==='Arsa'?'🏞️':ty==='Depo'?'📦':ty==='Konut'?'🏠':ty==='İşyeri'?(stp?'🏭':'🏪'):'🏢';
@@ -1240,6 +1314,7 @@ function props(){
   }).sort((a,b)=>a.district.localeCompare(b.district,'tr')||a.building.localeCompare(b.building,'tr')||a.unit.localeCompare(b.unit,'tr',{numeric:true}));
 }
 function propMatch(p){
+  if(MF.nom2&&p.m2)return false;
   if(MF.ilce&&p.district!==MF.ilce)return false;
   if(MF.tur&&p.ty!==MF.tur)return false;
   if(MF.dur?p.st!==MF.dur:p.st==='Takip dışı')return false;
@@ -1258,7 +1333,7 @@ function renderProps(){
     <div class="kpi"><div class="l">Toplam mülk</div><div class="v">${vis.length}</div><div class="s">${types.map(([k,a])=>`${pIcon(k)} ${a.length} ${trLow(k)}`).join(' · ')}</div></div>
     <div class="kpi good"><div class="l">Dolu</div><div class="v">${full.length}</div>${pbar(full.length,vis.length,'var(--grn)')}<div class="s">Doluluk ${pct(full.length,vis.length)}</div></div>
     <div class="kpi ${emp.length?'bad':'good'}"><div class="l">Boş</div><div class="v">${emp.length}</div><div class="s">${emp.length?`aylık ${tl(lost)} kira boşta`:'Boş mülk yok'}</div></div>
-    <div class="kpi"><div class="l">Toplam alan</div><div class="v">${m2?m2f(m2)+' m²':'—'}</div><div class="s">${vis.filter(p=>!p.m2).length?vis.filter(p=>!p.m2).length+' mülkte m² girilmemiş':'Tüm mülklerde m² var'}</div></div>
+    <div class="kpi"><div class="l">Toplam alan</div><div class="v">${m2?m2f(m2)+' m²':'—'}</div><div class="s">${vis.filter(p=>!p.m2).length?`<a href="#" class="lnk" onclick="MF.nom2=1;MF.dur='';drawProps();return false">${vis.filter(p=>!p.m2).length} mülkte m² girilmemiş →</a>`:'Tüm mülklerde m² var'}</div></div>
    </div>
    <div class="toolbar"><input type="search" placeholder="🔍 Bina, daire, kiracı ara…" value="${esc(MF.q)}" oninput="MF.q=this.value;drawProps()">
     ${sel('ilce',ds,'Tüm ilçeler')}${sel('tur',types.map(x=>x[0]),'Tüm türler')}
@@ -1282,10 +1357,28 @@ function propsTable(){
     <td class="r">${p.dues?tl(p.dues):'<span class="sm-mut">—</span>'}</td>
     <td class="c">${p.cur&&p.cur.contract?`<button class="btn sm ctrb" onclick="event.stopPropagation();viewContract('${p.cur.id}')">📄 Gör</button>`:'<span class="sm-mut">—</span>'}</td></tr>`).join('');
   const full=list.filter(p=>p.st==='Dolu');
-  return `<table class="tbl"><thead><tr><th>Mülk</th><th>Tür</th><th class="r">Alan</th><th>Oda / Kat</th><th>Durum</th><th>Kiracı</th><th class="r">Aylık Kira</th><th>DASK</th><th class="r">Aidat</th><th class="c">Kontrat</th></tr></thead>
-   <tbody>${rows||'<tr><td colspan="10" class="empty">Kayıt yok.</td></tr>'}</tbody>
-   <tfoot><tr><td>${list.length} mülk</td><td></td><td class="r" style="white-space:nowrap">${m2f(list.reduce((s,p)=>s+p.m2,0))} m²</td><td></td><td>${full.length} dolu · ${list.filter(p=>p.st==='Boş').length} boş</td><td></td><td class="r">${tl(full.reduce((s,p)=>s+p.rent,0))}</td><td colspan="3"></td></tr></tfoot></table>
-   <div class="sm-mut" style="margin-top:8px">Mülk bilgileri (m², oda, kat, aidat, DASK, abonelikler) o mülkteki kiracı kaydında tutulur; değiştirmek için mülke tıklayıp "Mülk bilgilerini düzenle"yi kullanın. Satırın tamamına tıklayınca mülk kartı açılır.</div>`;
+  /* hiç bilgi girilmemiş sütunlar gösterilmez (bilgi girildikçe kendiliğinden çıkar) */
+  const H={m2:list.some(p=>p.m2),ok:list.some(p=>p.rooms||p.floor),dask:list.some(p=>p.dask),dues:list.some(p=>p.dues),ctr:list.some(p=>p.cur&&p.cur.contract)};
+  const cols=[['Mülk',1],['Tür',1],['<span class="r">Alan</span>',H.m2,'r'],['Oda / Kat',H.ok],['Durum',1],['Kiracı',1],['Aylık Kira',1,'r'],['DASK',H.dask],['Aidat',H.dues,'r'],['Kontrat',H.ctr,'c']];
+  const keep=cols.map(c=>!!c[1]),n=keep.filter(Boolean).length;
+  const pick=cells=>cells.filter((_,i)=>keep[i]).join('');
+  const body=list.map((p,ri)=>{const tr=rows.split('</tr>')[ri];const tds=tr.split(/(?=<td)/);const head=tds.shift();return head+pick(tds)+'</tr>'}).join('');
+  const foot=pick([`<td>${list.length} mülk</td>`,'<td></td>',`<td class="r" style="white-space:nowrap">${m2f(list.reduce((s,p)=>s+p.m2,0))} m²</td>`,'<td></td>',`<td>${full.length} dolu · ${list.filter(p=>p.st==='Boş').length} boş</td>`,'<td></td>',`<td class="r">${tl(full.reduce((s,p)=>s+p.rent,0))}</td>`,'<td></td>','<td></td>','<td></td>']);
+  const hidN=cols.filter(c=>!c[1]).map(c=>c[0].replace(/<[^>]+>/g,''));
+  return `${MF.nom2?`<div class="banner amb" style="margin-bottom:10px">Sadece <b>m² bilgisi girilmemiş</b> mülkler gösteriliyor (${list.length}). Mülke dokunup "Mülk bilgilerini düzenle" ile m² girin. <a href="#" class="lnk" onclick="MF.nom2=0;render();return false">Tümünü göster</a></div>`:''}
+   <table class="tbl"><thead><tr>${cols.filter((_,i)=>keep[i]).map(c=>`<th${c[2]?` class="${c[2]}"`:''}>${c[0].replace(/<[^>]+>/g,'')}</th>`).join('')}</tr></thead>
+   <tbody>${body||`<tr><td colspan="${n}" class="empty">Kayıt yok.</td></tr>`}</tbody>
+   <tfoot><tr>${foot}</tr></tfoot></table>
+   <div class="sm-mut pnote" style="margin-top:8px">Mülk bilgileri (m², oda, kat, aidat, DASK, abonelikler) o mülkteki kiracı kaydında tutulur; değiştirmek için mülke tıklayıp "Mülk bilgilerini düzenle"yi kullanın.${hidN.length?` Henüz hiçbir mülkte girilmemiş bilgiler (${hidN.join(', ')}) tabloda gösterilmiyor; girildikçe sütunu kendiliğinden açılır.`:''}</div>`+propCards(list);
+}
+/* telefonda tablo yerine mülk kartları */
+function propCards(list){
+  if(!list.length)return '<div class="mcards"><div class="empty">Kayıt yok.</div></div>';
+  return `<div class="mcards">${list.map(p=>`<div class="mc${p.st==='Boş'?' vac':''}" onclick="openProp(decodeURIComponent('${enc(p.key)}'))">
+     <div class="mc-h"><span class="nm"><span class="tic">${pIcon(p.ty,p.stopaj)}</span>${esc(p.building)}${p.unit?' / '+esc(p.unit):''}</span><b class="mc-v${p.cur?'':' sm-mut'}">${tl(p.rent)}</b></div>
+     <div class="mc-s">${esc(p.district)}${p.m2?' · '+m2f(p.m2)+' m²':''}${p.rooms?' · '+esc(p.rooms):''}${p.floor?' · Kat '+esc(p.floor):''} · ${p.cur?esc(p.act.map(t=>t.name).join(', ')):'son kiracı: '+esc(p.last.name)}</div>
+     <div class="mc-t">${p.st==='Dolu'?'<span class="tag t-grn">Dolu</span>':p.st==='Boş'?`<span class="tag t-amb">🔑 Boş${p.vdays!=null?' · '+p.vdays+' gündür':''}</span>`:'<span class="tag t-gry">Takip dışı</span>'}${pTag(p.ty)}${p.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${p.cur&&p.cur.contract?'<span class="tag t-gry">📄 kontrat</span>':''}</div></div>`).join('')}
+   <div class="mc-foot">${list.length} mülk · ${list.filter(p=>p.st==='Dolu').length} dolu · ${list.filter(p=>p.st==='Boş').length} boş</div></div>`;
 }
 function openProp(key){
   const p=props().find(x=>x.key===key);if(!p)return;
@@ -1365,14 +1458,26 @@ function tenantsTable(){
   const rows=list.map(t=>{const d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
     const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">gelecek ay</span>':'';
     return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${tIcon(t)}${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}${dvTag(t)}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
-     <td><div>${esc(mulk(t))}</div><div class="sm-mut">${esc(t.district)}${t.rooms?' · '+esc(t.rooms):''}</div></td><td class="r"><b>${tl(t.rent)}</b>${t.cashShare&&t.bankShare?`<div class="sm-mut">B ${num(t.bankShare)} / E ${num(t.cashShare)}</div>`:''}${t._part?`<div class="sm-mut">🔗 ortak · ${t._part==='cash'?'elden':'banka'} payı</div>`:''}</td>
+     <td class="mk"><div title="${esc(mulk(t))}">${esc(mulk(t))}</div><div class="sm-mut">${esc(t.district)}${t.rooms?' · '+esc(t.rooms):''}</div></td><td class="r"><b>${tl(t.rent)}</b>${t.cashShare&&t.bankShare?`<div class="sm-mut">B ${num(t.bankShare)} / E ${num(t.cashShare)}</div>`:''}${t._part?`<div class="sm-mut">🔗 ortak · ${t._part==='cash'?'elden':'banka'} payı</div>`:''}</td>
      <td class="c">${contractCell(t)}</td>
      <td class="c">${t.payDay}</td><td>${AYLAR[t.incMonth-1]||'—'} ${it}</td><td>${fd(t.start)}${c?`<div><span class="tag ${c.st==='expired'?'t-red':'t-amb'}">${c.st==='expired'?'süre doldu':c.left+' gün'}</span></div>`:''}</td>
      <td class="r">${tl(t.deposit)}</td><td class="r" style="color:${d.debt?'var(--red)':'var(--mut)'};font-weight:700">${d.debt?tl(d.debt):'—'}</td>
           <td class="r" style="white-space:nowrap">${+t.m2?`<b>${m2f(t.m2)} m²</b>${perM2(t)?`<div class="sm-mut">${num(perM2(t))} ₺/m²</div>`:''}`:'<span class="sm-mut">—</span>'}</td>
      <td>${t.status==='Aktif'?(d.debt?'<span class="tag t-red">Borçlu</span>':'<span class="tag t-grn">Aktif</span>'):('<span class="tag t-gry">Ayrıldı</span>'+(VS.has(t.id)?' <span class="tag t-amb" title="Bu mülkte şu an aktif kiracı yok">🔑 Mülk boş</span>':''))}</td></tr>`}).join('');
-  return `<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Kontrat</th><th class="c">Ödeme Günü</th><th>Artış Ayı</th><th>Sözleşme</th><th class="r">Depozito</th><th class="r">Gecikmiş</th><th class="r">Alan <span style="text-transform:none">(m²)</span></th><th>Durum</th></tr></thead><tbody>${rows||'<tr><td colspan="12" class="empty">Kayıt yok.</td></tr>'}</tbody>
-  <tfoot><tr><td></td><td>${list.length} kiracı${(()=>{const a=list.filter(t=>t.status==='Aktif'),k=a.filter(t=>dvC(t)).length;return a.length?`<div class="sm-mut">${dvYear()} kapanışı: ${k} / ${a.length}</div>`:''})()}</td><td></td><td class="r">${tl(list.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0))}</td><td class="c sm-mut" style="white-space:nowrap">📄 ${list.filter(t=>t.contract).length} / ${list.length}</td><td colspan="3"></td><td class="r">${tl(list.reduce((s,t)=>s+(+t.deposit||0),0))}</td><td class="r">${tl(list.reduce((s,t)=>s+debtInfo(t).debt,0))}</td><td class="r" style="white-space:nowrap">${(()=>{const w=list.filter(t=>+t.m2>0),a=w.reduce((s,t)=>s+(+t.m2),0),r=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0),aa=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.m2),0);return a?`${m2f(a)} m²${aa?`<div class="sm-mut">ort. ${num(r/aa)} ₺/m²</div>`:''}`:''})()}</td><td></td></tr></tfoot></table>`;
+  return `<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Kontrat</th><th class="c" title="Ödeme günü">Gün</th><th title="Artış ayı">Artış</th><th>Sözleşme</th><th class="r">Depozito</th><th class="r">Gecikmiş</th><th class="r" title="Alan (m²)"><span style="text-transform:none">m²</span></th><th>Durum</th></tr></thead><tbody>${rows||'<tr><td colspan="12" class="empty">Kayıt yok.</td></tr>'}</tbody>
+  <tfoot><tr><td></td><td>${list.length} kiracı${(()=>{const a=list.filter(t=>t.status==='Aktif'),k=a.filter(t=>dvC(t)).length;return a.length?`<div class="sm-mut">${dvYear()} kapanışı: ${k} / ${a.length}</div>`:''})()}</td><td></td><td class="r">${tl(list.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0))}</td><td class="c sm-mut" style="white-space:nowrap">📄 ${list.filter(t=>t.contract).length} / ${list.length}</td><td colspan="3"></td><td class="r">${tl(list.reduce((s,t)=>s+(+t.deposit||0),0))}</td><td class="r">${tl(list.reduce((s,t)=>s+debtInfo(t).debt,0))}</td><td class="r" style="white-space:nowrap">${(()=>{const w=list.filter(t=>+t.m2>0),a=w.reduce((s,t)=>s+(+t.m2),0),r=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0),aa=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.m2),0);return a?`${m2f(a)} m²${aa?`<div class="sm-mut">ort. ${num(r/aa)} ₺/m²</div>`:''}`:''})()}</td><td></td></tr></tfoot></table>`+tenantCards(list);
+}
+/* telefonda tablo yerine kiracı kartları */
+function tenantCards(list){
+  if(!list.length)return '<div class="mcards"><div class="empty">Kayıt yok.</div></div>';
+  const a=list.filter(t=>t.status==='Aktif');
+  return `<div class="mcards">${list.map(t=>{const d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
+    const st=t.status==='Aktif'?(d.debt?`<span class="tag t-red">Borç ${tl(d.debt)}</span>`:'<span class="tag t-grn">Aktif</span>'):'<span class="tag t-gry">Ayrıldı</span>'+(VS.has(t.id)?' <span class="tag t-amb">🔑 Mülk boş</span>':'');
+    const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">artış bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">artış gelecek ay</span>':'';
+    return `<div class="mc${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><div class="mc-h"><span class="nm">${tIcon(t)}${esc(t.name)}</span><b class="mc-v">${tl(t.rent)}</b></div>
+      <div class="mc-s">${esc(mulk(t))} · ${esc(t.district)}${+t.m2?' · '+m2f(t.m2)+' m²':''} · ödeme günü ${t.payDay}</div>
+      <div class="mc-t">${st}${t.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${dvRem(t)>0?'':dvTag(t)}${it}${c?`<span class="tag ${c.st==='expired'?'t-red':'t-amb'}">sözleşme ${c.st==='expired'?'doldu':c.left+' gün'}</span>`:''}${t.contract?'<span class="tag t-gry">📄 kontrat</span>':''}</div></div>`}).join('')}
+    <div class="mc-foot">${list.length} kiracı · aylık toplam ${tl(a.reduce((s,t)=>s+(+t.rent||0),0))}</div></div>`;
 }
 
 /* ---------- STOPAJ / BEYANNAME ---------- */
@@ -1830,7 +1935,7 @@ function renderSettings(){
 function showModal(html,wide){const m=document.getElementById('modal');document.getElementById('mbox').className='mb'+(wide?' wide':'');document.getElementById('mbox').innerHTML=html;m.classList.remove('hidden');const f=m.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),30)}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
-const hdr=t=>`<header><h2>${t}</h2><button class="x no-print" onclick="closeModal()">×</button></header>`;
+const hdr=t=>`<header><h2>${t}</h2><button class="x no-print" onclick="closeModal()" aria-label="Kapat" title="Kapat">×</button></header>`;
 
 /* ---------- ÖDEME ---------- */
 function openPayment(tid,p){
@@ -2128,7 +2233,7 @@ function openDetail(tid){
     <div>Telefon<b>${esc(t.phone||'—')}</b></div><div>Güncel kira<b>${tl(t.rent)}</b></div><div>Ödeme günü<b>Ayın ${t.payDay}. günü</b></div><div>Tahsilat şekli<b>${t.cashShare?(t.bankShare?`Banka ${num(t.bankShare)} + Elden ${num(t.cashShare)}`:'Elden'):'Banka'}</b></div>
     <div>Sözleşme başlangıcı<b>${fd(t.start)}</b></div><div>Sözleşme bitişi<b>${fd(t.endDate)}${c?` <span class="tag ${c.st==='expired'?'t-red':'t-amb'}">${c.st==='expired'?'doldu':c.left+' gün'}</span>`:''}</b></div><div>Artış ayı<b>${AYLAR[t.incMonth-1]||'—'}${i?` <span class="tag ${i.st==='overdue'?'t-red':i.st==='thisMonth'?'t-amb':'t-blu'}">${i.st==='overdue'?'gecikti':i.st==='thisMonth'?'bu ay':i.left+' gün'}</span>`:''}</b></div><div>Depozito<b>${tl(t.deposit)}</b></div>
    </div>
-   ${(()=>{const dk=daskInfo(t),pm=perM2(t),sub=[t.elec&&'Elektrik: '+esc(t.elec),t.water&&'Su: '+esc(t.water),t.gas&&'Doğalgaz: '+esc(t.gas),t.net&&'İnternet/diğer: '+esc(t.net)].filter(Boolean);
+   <details class="dsec" ${PH()?'':'open'}><summary>🏠 Mülk, abonelik ve kefil bilgileri</summary>${(()=>{const dk=daskInfo(t),pm=perM2(t),sub=[t.elec&&'Elektrik: '+esc(t.elec),t.water&&'Su: '+esc(t.water),t.gas&&'Doğalgaz: '+esc(t.gas),t.net&&'İnternet/diğer: '+esc(t.net)].filter(Boolean);
      return `<div class="info info2">
     <div>Kullanım türü<b>${esc(unitType(t))}${t.rooms?' · '+esc(t.rooms):''}${t.floor?' · Kat '+esc(t.floor):''}</b></div>
     <div>Alan<b>${+t.m2?m2f(t.m2)+' m²':'—'}</b></div>
@@ -2138,16 +2243,16 @@ function openDetail(tid){
     <div>E-posta<b>${esc(t.email||'—')}</b></div>
     <div>Kefil<b>${esc(t.guarantor||'—')}${t.guarantorPhone?' <span class="sm-mut">'+esc(t.guarantorPhone)+'</span>':''}</b></div>
     <div>Abonelikler<b style="font-size:12px;font-weight:500">${sub.length?sub.join('<br>'):'—'}</b></div>
-   </div>`})()}
+   </div>`})()}</details>
    ${t._part?`<div class="banner">🔗 <b>Ortak kiracı</b> · toplam kira ${tl(t._fullRent)} = banka ${tl(t._raw.bankShare)} <span class="sm-mut">(Bahçecik İş Merkezi)</span> + elden ${tl(t._raw.cashShare)} <span class="sm-mut">(Ana Portföy)</span>. Bu ekranda <b>${t._part==='cash'?'elden':'banka'}</b> kısmı gösteriliyor.${!t.rent?' <b style="color:var(--red)">Bu firmaya düşen pay girilmemiş; Düzenle\'den banka / elden tutarlarını yazın.</b>':''}</div>`:''}
    ${contractBlock(t)}
    ${carryBlock(t)}
    ${t.stopaj?`<div class="banner stp">🏛️ <b>Stopajlı işyeri</b> (%${stRate()}) · aylık net ${tl(t.rent)} → brüt ${tl(grossOf(t.rent))} · stopaj ${tl(stopOf(t.rent))} / ay</div>`:''}
    ${t.note?`<div class="banner">${esc(t.note)}</div>`:''}
-   <b>${Y} Aylık Döküm</b>
-   <table class="tbl" style="margin-top:6px"><thead><tr><th>Ay</th><th>Vade</th><th class="r">Beklenen</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Toplam</th><th class="r">Fark</th><th>Durum</th></tr></thead><tbody>${rows}</tbody>
-   <tfoot><tr><td colspan="2">TOPLAM</td><td class="r">${num(tE)}</td><td class="r">${num(tB)}</td><td class="r">${num(tC)}</td><td class="r">${num(tB+tC)}</td><td class="r">${num(tE-tB-tC)}</td><td></td></tr></tfoot></table>
-   <div style="margin-top:16px"><b>Kira Artış Geçmişi</b>${ch.length?`<table class="tbl" style="margin-top:6px"><thead><tr><th>Geçerli Dönem</th><th class="r">Eski</th><th class="r">Yeni</th><th class="r">Oran</th><th>Not</th></tr></thead><tbody>${ch.map(x=>`<tr><td>${pName(x.from)}</td><td class="r">${tl(x.old)}</td><td class="r"><b>${tl(x.new)}</b></td><td class="r">%${x.old?((x.new/x.old-1)*100).toFixed(2):'—'}</td><td class="sm-mut">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Kayıtlı artış yok.</div>'}</div>
+   <details class="dsec" ${PH()?'':'open'}><summary>📅 ${Y} Aylık Döküm <span class="sm-mut" style="font-weight:400">· ödenen ${tl(tB+tC)} / ${tl(tE)}</span></summary>
+   <table class="tbl dm" style="margin-top:6px"><thead><tr><th>Ay</th><th>Vade</th><th class="r">Beklenen</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Toplam</th><th class="r">Fark</th><th>Durum</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>TOPLAM</td><td></td><td class="r">${num(tE)}</td><td class="r">${num(tB)}</td><td class="r">${num(tC)}</td><td class="r">${num(tB+tC)}</td><td class="r">${num(tE-tB-tC)}</td><td></td></tr></tfoot></table></details>
+   <details class="dsec" ${PH()?'':'open'}><summary>📈 Kira Artış Geçmişi <span class="sm-mut" style="font-weight:400">· ${ch.length} kayıt</span></summary><div>${ch.length?`<table class="tbl" style="margin-top:6px"><thead><tr><th>Geçerli Dönem</th><th class="r">Eski</th><th class="r">Yeni</th><th class="r">Oran</th><th>Not</th></tr></thead><tbody>${ch.map(x=>`<tr><td>${pName(x.from)}</td><td class="r">${tl(x.old)}</td><td class="r"><b>${tl(x.new)}</b></td><td class="r">%${x.old?((x.new/x.old-1)*100).toFixed(2):'—'}</td><td class="sm-mut">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Kayıtlı artış yok.</div>'}</div></details>
    <div class="sm-mut" style="margin-top:12px">Düzenleme tarihi: ${fd(today())}</div>
   </div>
   <footer class="no-print"><button class="btn left" onclick="openTenantForm('${tid}')">✏ Düzenle</button>${d.debt?waBtn(t,msgLate(t,d),'WhatsApp hatırlat'):''}<button class="btn" onclick="window.print()">🖨 Yazdır</button><button class="btn" onclick="openIncrease('${tid}')">📈 Artış yap</button><button class="btn pri" onclick="openPayment('${tid}')">₺ Ödeme al</button></footer>`,true);
@@ -2551,8 +2656,11 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.12';
+const APP_VER='2.13';
 const APP_NOTES=[
+  ['2.13','22.12.2026',['Telefon ve tablette Kiracılar ve Mülkler artık kart olarak görünür: isim, kira, mülk, durum ve borç bir bakışta; yana kaydırmak gerekmez',
+    'Özet Panel telefonda kısaldı: üstte 4 ana rakam ("Diğer rakamlar" ile gerisi açılır), grafik kartları başlığa dokununca açılır. "Daha" menüsü düzenlendi, menü açıkken "Kapat" düğmesi çıkar',
+    'Kiracı kartı telefonda kısaldı (mülk bilgileri, aylık döküm ve artış geçmişi dokununca açılır). Mülkler\'de boş sütunlar gizlenir, "m² girilmemiş" yazısına basınca o mülkler listelenir. Düğmeler daha büyük, kırmızı etiketler daha okunaklı']],
   ['2.12','22.12.2026',['Yeni "🏘️ Mülkler" sekmesi: bütün mülkler tek listede; türü (konut, işyeri, depo, arsa), m², oda, kat, dolu / boş durumu, kiracısı, kirası, kira / m², DASK, aidat ve kontratı',
     'Üstte toplam mülk, doluluk oranı, boş mülk sayısı ve toplam alan; ilçe, tür ve dolu / boş filtresi; Excel\'e aktarım',
     'Mülke tıklayınca mülk kartı: tüm özellikler, abonelik numaraları, şu anki kiracı ve o mülkte oturmuş bütün kiracıların geçmişi; boşsa "Yeniden kirala"']],
