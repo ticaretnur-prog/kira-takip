@@ -2220,11 +2220,15 @@ async function delContract(tid){if(!ADMIN)return;const t=TR(tid);if(!t||!t.contr
 }
 function openDetail(tid){
   const t=T(tid),ys=yearRange(),Y=S.settings.year,d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
-  let tE=0,tB=0,tC=0;
+  let tE=0,tB=0,tC=0,incSeen=false;
   const rows=ys.map(p=>{const e=expected(t,p),o=paidO(t,p),st=cellSt(t,p);tE+=e;tB+=o.bank;tC+=o.cash;
     const lbl={paid:'<span class="tag t-grn">Ödendi</span>',partial:'<span class="tag t-amb">Kısmi</span>',late:'<span class="tag t-red">Gecikti</span>',plate:'<span class="tag t-red">Kısmi – gecikti</span>',wait:'<span class="tag t-blu">Bekleniyor</span>',future:'<span class="sm-mut">—</span>',na:'<span class="sm-mut">sözleşme dışı</span>'}[st];
     const diff=e-o.total;
-    return `<tr class="click" onclick="openPayment('${t.id}','${p}')"><td>${AYLAR[+p.slice(5)-1]}</td><td>${e?fd(due(t,p)):'—'}</td><td class="r">${e?num(e):'—'}</td><td class="r">${o.bank?num(o.bank):''}</td><td class="r">${o.cash?num(o.cash):''}</td><td class="r"><b>${o.total?num(o.total):''}</b></td><td class="r" style="color:${diff>0&&(st==='late'||st==='plate')?'var(--red)':'inherit'}">${e&&o.total?(diff>0?num(diff):diff<0?'+'+num(-diff)+' fazla':'0'):''}</td><td>${lbl}</td></tr>`}).join('');
+    /* artış ayı simgesi: yapılan artış yeşil (oranıyla), beklenen artış ayı sarı */
+    const cm=(ix().ch[tid]||[]).find(c=>c.from===p),im=t.status==='Aktif'&&+t.incMonth===+p.slice(5)&&!(t.start&&p<=t.start.slice(0,7));
+    const itag=cm?` <span class="tag t-grn" title="${pName(p)} itibarıyla ${tl(cm.old)} → ${tl(cm.new)}">📈 ${cm.old?'+%'+((cm.new/cm.old-1)*100).toFixed(1).replace('.',','):'artış'}</span>`:im&&!incDone(t,p)?' <span class="tag t-amb" title="Kira artış ayı; artış henüz girilmedi">📈 artış ayı</span>':'';
+    if(itag)incSeen=true;
+    return `<tr class="click" onclick="openPayment('${t.id}','${p}')"><td style="white-space:nowrap">${AYLAR[+p.slice(5)-1]}${itag}</td><td>${e?fd(due(t,p)):'—'}</td><td class="r">${e?num(e):'—'}</td><td class="r">${o.bank?num(o.bank):''}</td><td class="r">${o.cash?num(o.cash):''}</td><td class="r"><b>${o.total?num(o.total):''}</b></td><td class="r" style="color:${diff>0&&(st==='late'||st==='plate')?'var(--red)':'inherit'}">${e&&o.total?(diff>0?num(diff):diff<0?'+'+num(-diff)+' fazla':'0'):''}</td><td>${lbl}</td></tr>`}).join('');
   const ch=(ix().ch[tid]||[]).slice().reverse();
   showModal(`${hdr('Kiracı Kartı & Hesap Ekstresi')}<div class="body">
    <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:14px"><div><div style="font-size:20px;font-weight:700">${esc(t.name)}</div><div class="sm-mut">${esc(t.district)} · ${esc(mulk(t))}</div></div>
@@ -2251,7 +2255,7 @@ function openDetail(tid){
    ${t.note?`<div class="banner">${esc(t.note)}</div>`:''}
    <details class="dsec" ${PH()?'':'open'}><summary>📅 ${Y} Aylık Döküm <span class="sm-mut" style="font-weight:400">· ödenen ${tl(tB+tC)} / ${tl(tE)}</span></summary>
    <table class="tbl dm" style="margin-top:6px"><thead><tr><th>Ay</th><th>Vade</th><th class="r">Beklenen</th><th class="r">Banka</th><th class="r">Elden</th><th class="r">Toplam</th><th class="r">Fark</th><th>Durum</th></tr></thead><tbody>${rows}</tbody>
-   <tfoot><tr><td>TOPLAM</td><td></td><td class="r">${num(tE)}</td><td class="r">${num(tB)}</td><td class="r">${num(tC)}</td><td class="r">${num(tB+tC)}</td><td class="r">${num(tE-tB-tC)}</td><td></td></tr></tfoot></table></details>
+   <tfoot><tr><td>TOPLAM</td><td></td><td class="r">${num(tE)}</td><td class="r">${num(tB)}</td><td class="r">${num(tC)}</td><td class="r">${num(tB+tC)}</td><td class="r">${num(tE-tB-tC)}</td><td></td></tr></tfoot></table>${incSeen?'<div class="sm-mut" style="margin-top:6px"><span class="tag t-amb">📈 artış ayı</span> kira artışının yapılacağı ay (henüz girilmedi) · <span class="tag t-grn">📈 +%</span> o ay yapılan artış</div>':''}</details>
    <details class="dsec" ${PH()?'':'open'}><summary>📈 Kira Artış Geçmişi <span class="sm-mut" style="font-weight:400">· ${ch.length} kayıt</span></summary><div>${ch.length?`<table class="tbl" style="margin-top:6px"><thead><tr><th>Geçerli Dönem</th><th class="r">Eski</th><th class="r">Yeni</th><th class="r">Oran</th><th>Not</th></tr></thead><tbody>${ch.map(x=>`<tr><td>${pName(x.from)}</td><td class="r">${tl(x.old)}</td><td class="r"><b>${tl(x.new)}</b></td><td class="r">%${x.old?((x.new/x.old-1)*100).toFixed(2):'—'}</td><td class="sm-mut">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Kayıtlı artış yok.</div>'}</div></details>
    <div class="sm-mut" style="margin-top:12px">Düzenleme tarihi: ${fd(today())}</div>
   </div>
@@ -2656,8 +2660,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.13';
+const APP_VER='2.14';
 const APP_NOTES=[
+  ['2.14','22.12.2026',['Kiracı kartındaki aylık dökümde artış ayı işaretli: artış yapılacak ay sarı "📈 artış ayı", artışın yapıldığı ay yeşil "📈 +%oran" etiketiyle görünür']],
   ['2.13','22.12.2026',['Telefon ve tablette Kiracılar ve Mülkler artık kart olarak görünür: isim, kira, mülk, durum ve borç bir bakışta; yana kaydırmak gerekmez',
     'Özet Panel telefonda kısaldı: üstte 4 ana rakam ("Diğer rakamlar" ile gerisi açılır), grafik kartları başlığa dokununca açılır. "Daha" menüsü düzenlendi, menü açıkken "Kapat" düğmesi çıkar',
     'Kiracı kartı telefonda kısaldı (mülk bilgileri, aylık döküm ve artış geçmişi dokununca açılır). Mülkler\'de boş sütunlar gizlenir, "m² girilmemiş" yazısına basınca o mülkler listelenir. Düğmeler daha büyük, kırmızı etiketler daha okunaklı']],
