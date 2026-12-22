@@ -2,6 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<!-- ek kilit: sayfa yalnızca bu kaynaklardan kod/veri yükleyebilir -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://vwfylikmdqroxelnuotp.supabase.co wss://vwfylikmdqroxelnuotp.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f2a3d">
@@ -712,10 +714,13 @@ html:not(.th-prem) .t-red{color:#b91c1c}
 .dsec>summary::-webkit-details-marker{display:none}
 .dsec>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .15s}
 .dsec[open]>summary::after{transform:rotate(180deg)}
+.brand.home{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.brand.home:active .bico{transform:scale(.94)}
 .lnk{color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 @media(max-width:900px){
   body.navmore nav .nsep{display:block;order:-1;grid-column:1/-1;height:1px;background:#1e4560;margin:6px 4px}
   .th-prem body.navmore nav .nsep{background:var(--line)}
+  .brand.home{padding:7px!important;margin:-7px 0 -7px -7px}
   body.navmore nav .more .md{display:none}
   body.navmore nav .more .mx{display:block}
 }
@@ -750,7 +755,7 @@ html:not(.th-prem) .t-red{color:#b91c1c}
 <body>
 <div class="app" style="visibility:hidden">
   <aside class="side">
-    <div class="brand"><img class="bico" src="icon-192.png?v=2" alt=""><div class="bname">Kira Takip<small>Mülk &amp; tahsilat yönetimi</small><span class="ver" id="verTag" onclick="showWhatsNew()"></span></div></div>
+    <div class="brand home" role="link" tabindex="0" title="Ana sayfa (Özet Panel)" aria-label="Ana sayfa: Özet Panel" onclick="goHome()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goHome()}"><img class="bico" src="icon-192.png?v=2" alt=""><div class="bname">Kira Takip<small>Mülk &amp; tahsilat yönetimi</small><span class="ver" id="verTag" onclick="event.stopPropagation();showWhatsNew()"></span></div></div>
     <div class="cotabs" id="coTabs"></div>
     <div class="dock">
       <nav id="nav"></nav>
@@ -797,7 +802,7 @@ html:not(.th-prem) .t-red{color:#b91c1c}
     <p class="sm-mut" style="margin:16px 0 0;font-size:12px" id="forgotLine"><a href="#" onclick="forgotPw();return false">Şifremi unuttum</a></p>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script>
 /* ================== SABİTLER & YARDIMCILAR ================== */
@@ -1026,6 +1031,8 @@ const VIEWS={
   ayarlar:['⚙️','Ayarlar & Yedek',renderSettings]
 };
 function go(v){VIEW=v;document.body.classList.remove('navmore');render();window.scrollTo(0,0)}
+/* sol üstteki program simgesi: açık pencereyi kapatıp Özet Panel'e döner */
+function goHome(){try{closeModal()}catch(e){}PF='';PM='';go('panel')}
 /* telefon/tablet: alttaki "Daha" düğmesi diğer sayfaları, takip yılını ve hesabı açar */
 function toggleMore(on){document.body.classList.toggle('navmore',on===undefined?!document.body.classList.contains('navmore'):on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
@@ -1919,7 +1926,7 @@ function renderSettings(){
    <div class="setrow"><div class="h">Stopaj oranı (%)<small>İşyeri kiralarında kiracının kestiği oran. Programdaki kiralar net kabul edilir.</small></div><input type="text" inputmode="decimal" value="${String(stRate()).replace('.',',')}" onchange="const v=money(this.value);if(!(v>0&&v<100)){alert('0 ile 100 arasında bir oran girin.');this.value=String(stRate()).replace('.',',');return}S.settings.stopajRate=v;save();toast('Kaydedildi')"></div>
    <div class="setrow"><div class="h">Sözleşme uyarı süresi (gün)<small>Bitişine bu kadar gün kalan sözleşmeler uyarı verir.</small></div><input type="number" min="1" value="${s.warnDays}" onchange="S.settings.warnDays=+this.value||60;save();toast('Kaydedildi')"></div>
   </div>
-  <div class="card"><h3>👥 Kullanıcılar <button class="btn sm pri r" onclick="openAddUser()">＋ Kullanıcı ekle</button><button class="btn sm" onclick="openLogs()">📜 Erişim kayıtları</button></h3>
+  <div class="card"><h3>👥 Kullanıcılar <button class="btn sm pri r" onclick="openAddUser()">＋ Kullanıcı ekle</button><button class="btn sm" onclick="openLogs()">📜 Erişim kayıtları</button><button class="btn sm" onclick="openHistory()">🕘 Kayıt geçmişi</button></h3>
    <div id="usersBox"><div class="empty">Yükleniyor…</div></div></div>
   <div class="card"><h3>💾 Yedekleme & Veri Aktarımı</h3>
    <p class="sm-mut" style="margin-top:0">Veriler sunucuda saklanır ve her değişiklikte otomatik kaydedilir. Yine de ayda bir yedek alıp bilgisayarınızda saklamanız önerilir.<br>
@@ -2158,8 +2165,19 @@ async function viewContract(tid){const t=T(tid);if(!t||!t.contract)return;
   catch(e){if(w)w.close();alert('Kontrat açılamadı: '+e.message)}
 }
 let DOCXLIB=null;
-const loadJs=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Görüntüleyici yüklenemedi (internet bağlantısını kontrol edin)'));document.head.appendChild(s)});
-function docxLib(){return DOCXLIB||(DOCXLIB=loadJs('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js').then(()=>loadJs('https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js')).catch(e=>{DOCXLIB=null;throw e}))}
+/* dış kütüphaneler sabit sürümle ve parmak iziyle (SRI) yüklenir: dosya değiştirilmişse tarayıcı çalıştırmaz */
+const LIBS={
+  jszip:['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG'],
+  docx:['https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js','sha384-s/vTi3qXvt33gUqVDnRUSa35s/ktzUQGMKTIiGHXHx55PJ8MHQ3561te3qd7tT6P'],
+  pdf:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e'],
+  pdfw:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js','sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'],
+  excel:['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz']
+};
+/* PDF çizici (worker) parmak izi kontrol edilerek bu cihazda hazırlanır */
+async function sriBlob([url,sri]){const b=await(await fetch(url,{mode:'cors',credentials:'omit'})).arrayBuffer();const d=new Uint8Array(await crypto.subtle.digest('SHA-384',b));let s='';for(let i=0;i<d.length;i++)s+=String.fromCharCode(d[i]);
+  if('sha384-'+btoa(s)!==sri)throw new Error('Görüntüleyici dosyası doğrulanamadı');return URL.createObjectURL(new Blob([b],{type:'text/javascript'}))}
+const loadJs=lib=>new Promise((ok,no)=>{const [src,sri]=Array.isArray(lib)?lib:[lib];const s=document.createElement('script');s.src=src;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.onload=ok;s.onerror=()=>no(new Error('Görüntüleyici yüklenemedi (internet bağlantısını kontrol edin)'));document.head.appendChild(s)});
+function docxLib(){return DOCXLIB||(DOCXLIB=loadJs(LIBS.jszip).then(()=>loadJs(LIBS.docx)).catch(e=>{DOCXLIB=null;throw e}))}
 async function viewDocx(t){
   showModal(`${hdr('📄 '+esc(t.contract.name))}<div class="body docxwrap"><div id="docxView"><div class="empty">Kontrat açılıyor…</div></div></div>
     <footer><span class="sp"></span><button class="btn" onclick="dlContract('${t.id}')">⬇ İndir</button><button class="btn pri" onclick="closeModal()">Kapat</button></footer>`,true);
@@ -2177,8 +2195,8 @@ function fitDocx(){const w=document.querySelector('#docxView .dx-wrapper');if(!w
 addEventListener('resize',()=>{if(document.getElementById('docxView'))fitDocx()});
 // --- PDF / fotoğraf görüntüleyici (dosya bu cihazda çizilir, kimseye gönderilmez) ---
 let PDFLIB=null;
-function pdfLib(){return PDFLIB||(PDFLIB=loadJs('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js').then(()=>{
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}).catch(e=>{PDFLIB=null;throw e}))}
+function pdfLib(){return PDFLIB||(PDFLIB=Promise.all([loadJs(LIBS.pdf),sriBlob(LIBS.pdfw)]).then(([,w])=>{
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=w}).catch(e=>{PDFLIB=null;throw e}))}
 function viewShell(t,ico){
   showModal(`${hdr(ico+' '+esc(t.contract.name))}<div class="body docxwrap"><div id="docxView" class="pv"><div class="empty">Kontrat açılıyor…</div></div></div>
     <footer><span class="zm"><button class="btn" onclick="pvZoom(-1)" title="Küçült">−</button><button class="btn" onclick="pvZoom(1)" title="Büyüt">+</button></span><span class="sp"></span><button class="btn" onclick="dlContract('${t.id}')">⬇ İndir</button><button class="btn pri" onclick="closeModal()">Kapat</button></footer>`,true);
@@ -2191,7 +2209,7 @@ function pvZoom(d){const el=document.getElementById('docxView');if(!el)return;co
 async function viewPdf(t){viewShell(t,'📄');
   try{
     const [blob]=await Promise.all([q(SB.storage.from(KB).download(t.contract.path)),pdfLib()]);
-    const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,enableXfa:false}).promise;
     const el=document.getElementById('docxView');if(!el)return;el.innerHTML='';
     // her sayfayı ekran genişliğinin 2 katı çözünürlükte çiz: büyütünce de net kalsın
     const target=Math.min(2400,Math.max(900,el.clientWidth*(window.devicePixelRatio||1)*2));
@@ -2272,7 +2290,7 @@ const XLC={navy:'0F2A3D',teal:'0F766E',gold:'C9A227',zebra:'F6F8FB',line:'E2E8F0
 let XLP=null;
 function loadXL(){
   if(window.ExcelJS)return Promise.resolve();
-  return XLP||(XLP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+  return XLP||(XLP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIBS.excel[0];s.integrity=LIBS.excel[1];s.crossOrigin='anonymous';
     s.onload=()=>ok();s.onerror=()=>{XLP=null;s.remove();no(new Error('Excel kütüphanesi yüklenemedi; internet bağlantınızı kontrol edin.'))};document.head.appendChild(s)}));
 }
 const xDt=s=>{if(!s)return null;const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return y?new Date(Date.UTC(y,m-1,d||1)):null};
@@ -2611,6 +2629,25 @@ async function openLogs(){
     document.getElementById('logBody').innerHTML=`<p class="sm-mut" style="margin-top:0">Son 300 kayıt. Hatalı şifre denemeleri Supabase → Authentication → Logs bölümünde görünür.</p><div class="scroll" style="max-height:60vh"><table class="tbl"><thead><tr><th>Zaman</th><th>Kim</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>${rows.map(a=>`<tr><td>${fdt(a.at)}</td><td>${esc(a.name||a.email||'—')}</td><td>${esc(ACTN[a.event]||a.event)}</td><td class="sm-mut">${esc(a.event==='login'?'':(a.detail||''))}</td></tr>`).join('')}</tbody></table></div>`;
   }catch(e){document.getElementById('logBody').innerHTML=`<div class="err">${esc(e.message)}</div>`}
 }
+/* Kayıt geçmişi: sunucu her kayıttan önce verinin eski hâlini saklar (son 30). Geri yükleme normal bir kayıttır,
+   yani geri yüklemeden önceki hâl de geçmişe eklenir; yanlış geri yükleme de geri alınabilir. */
+let HIST=[];
+async function openHistory(){if(!ADMIN)return;
+  showModal(`${hdr('🕘 Kayıt Geçmişi')}<div class="body" id="histBody"><div class="empty">Yükleniyor…</div></div>`,true);
+  try{HIST=await q(SB.rpc('admin_history'));
+    document.getElementById('histBody').innerHTML=HIST.length?`<p class="sm-mut" style="margin-top:0">Sunucu her kayıttan önce verilerin o anki hâlini saklar; son 30 kopya tutulur. Bir kopyayı geri yüklediğinizde şu anki hâl de geçmişe eklenir, yani bu işlem de geri alınabilir.</p><div class="scroll" style="max-height:60vh"><table class="tbl"><thead><tr><th>Kaydedildiği an</th><th>Kaydeden</th><th class="r">Kiracı</th><th class="r">Ödeme</th><th></th></tr></thead><tbody>${HIST.map((h,i)=>`<tr><td>${fdt(h.saved_at)}</td><td>${esc(h.saved_by_name||'—')}</td><td class="r">${h.tenants??'—'}</td><td class="r">${h.payments??'—'}</td><td class="r"><button class="btn sm" onclick="restoreHistory(${i})">Geri yükle</button></td></tr>`).join('')}</tbody></table></div>`
+      :'<div class="empty">Henüz kopya yok. İlk kayıttan sonra burada görünür.</div>';
+  }catch(e){document.getElementById('histBody').innerHTML=/admin_history|function|PGRST202|schema cache/i.test(e.message)
+    ?'<div class="banner amb">Kayıt geçmişi sunucuda henüz kurulmamış. Supabase → SQL Editor\'de <b>supabase-gecmis.sql</b> dosyasının tamamını çalıştırın, sonra burayı tekrar açın.</div>'
+    :`<div class="err">${esc(e.message)}</div>`}
+}
+async function restoreHistory(i){const h=HIST[i];if(!h||!ADMIN)return;
+  if(!confirm(`${fdt(h.saved_at)} tarihli hâl geri yüklensin mi?\n\n${h.tenants} kiracı · ${h.payments} ödeme kaydı\n\nŞu anki veriler geçmişe kopyalanır; gerekirse oradan tekrar geri dönebilirsiniz.`))return;
+  try{const d=await q(SB.rpc('admin_history_get',{p_id:h.id}));
+    if(!d||!Array.isArray(d.tenants)||!Array.isArray(d.payments))throw new Error('Kopya okunamadı');
+    await saveChain;S=d;if(!S.settings)S.settings=seed().settings;S.settings.todayOverride='';IX=null;
+    await save();closeModal();render();toast('Geri yüklendi: '+fdt(h.saved_at));
+  }catch(e){alert('Geri yüklenemedi: '+e.message)}}
 
 /* ================== CANLI GÜNCELLEME ================== */
 setInterval(async()=>{
@@ -2651,7 +2688,7 @@ function panelKomut(d){if(!ADMIN||!S)return;closeModal();
   else if(d.ad==='kart'){if(T(d.id))openDetail(d.id)}
   else if(d.ad==='sayfa'){if(VIEWS[d.sayfa])go(d.sayfa)}}
 window.addEventListener('message',e=>{const d=e.data;
-  if(window.parent===window||e.source!==window.parent||e.origin!=='null'||!d||d.src!=='yonetim-paneli')return;
+  if(window.parent===window||window.parent!==window.top||e.source!==window.parent||e.origin!=='null'||!d||d.src!=='yonetim-paneli')return;
   PANEL_SRC=e.source;
   if(d.type==='ozet-iste')panelGonder();else if(d.type==='komut')panelKomut(d)});
 render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(panelGonder,0);return r})(render);
@@ -2660,8 +2697,10 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.14';
+const APP_VER='2.16';
 const APP_NOTES=[
+  ['2.16','22.12.2026',['Güvenlik güncellemesi: kontrat PDF görüntüleyicisindeki bilinen açık kapatıldı','Program kullandığı dış kütüphaneleri sabit sürümle ve doğrulayarak yükler; değiştirilmiş bir dosya çalıştırılmaz','Ayarlar → 🕘 Kayıt geçmişi: sunucu her kayıttan önce verilerin kopyasını saklar (son 30); yanlış bir değişiklik geri alınabilir']],
+  ['2.15','22.12.2026',['Sol üstteki program simgesine (Kira Takip) dokununca her sayfadan Özet Panel\'e dönülür']],
   ['2.14','22.12.2026',['Kiracı kartındaki aylık dökümde artış ayı işaretli: artış yapılacak ay sarı "📈 artış ayı", artışın yapıldığı ay yeşil "📈 +%oran" etiketiyle görünür']],
   ['2.13','22.12.2026',['Telefon ve tablette Kiracılar ve Mülkler artık kart olarak görünür: isim, kira, mülk, durum ve borç bir bakışta; yana kaydırmak gerekmez',
     'Özet Panel telefonda kısaldı: üstte 4 ana rakam ("Diğer rakamlar" ile gerisi açılır), grafik kartları başlığa dokununca açılır. "Daha" menüsü düzenlendi, menü açıkken "Kapat" düğmesi çıkar',
