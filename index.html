@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://hlznmyupxetwppvgotxh.supabase.co data: blob:; manifest-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' https://hlznmyupxetwppvgotxh.supabase.co data: blob:; manifest-src 'self'; frame-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <script>if(self!==top){document.documentElement.style.display='none';throw new Error('cerceve');}</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -469,6 +469,12 @@ body.pv-open{overflow:hidden}
 @media (max-width:960px){.denge-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:699px){.denge-k b{font-size:16px}.denge-b .btn{flex:1 1 100%;justify-content:center}.fgrid.dis-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.surum-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;background:#132a40;color:#fff;padding:10px 12px 10px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14.5px;white-space:nowrap}
+.surum-bar[hidden],body.locked .surum-bar{display:none}.surum-bar .btn{background:#fff;color:#132a40;border-color:#fff}
+.surum h4{margin:0 0 4px;font-size:15px}.surum ul{margin:0 0 16px;padding-left:20px;line-height:1.7}
+@media (max-width:699px){.surum-bar{left:16px;right:16px;transform:none;justify-content:space-between;bottom:calc(var(--tab-h) + 34px + env(safe-area-inset-bottom))}}
+@media print{.surum-bar{display:none}}
+
 /* ===== Tablet: ikon şeridi ===== */
 @media (min-width:700px) and (max-width:1099px){
   .app{grid-template-columns:88px minmax(0,1fr)}
@@ -622,6 +628,7 @@ body.pv-open{overflow:hidden}
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Ana menü"></nav>
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal"><div class="modal-h"><h3 id="mTitle"></h3><button class="btn ghost sm" data-act="closeModal">✕</button></div><div class="modal-b" id="mBody"></div><div class="modal-f" id="mFoot"></div></div></div>
+<div class="surum-bar" id="surumBar" role="status" hidden><span></span><button class="btn sm" data-act="surumGuncelle">Güncelle</button></div>
 <div class="toast" id="toast"></div>
 <div id="print-area"></div>
 <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
@@ -1043,7 +1050,7 @@ function delFirm(id){const f=FIRMS.list.find(x=>x.id===id);if(!f||id===FIRMS.akt
   confirmBox(`<b>${esc(f.ad)}</b> firması bu programdan kaldırılacak (tüm işlemleri, hesapları ve kişileri). Veri klasöründeki <b>${dFile(id)}</b> dosyası ve yedekleri silinmez; önce yedek almanız önerilir. Emin misiniz?`,()=>{
     try{DS.removeItem(dKey(id));}catch(_){}FIRMS.list=FIRMS.list.filter(x=>x.id!==id);saveFirms();toast('Firma kaldırıldı');route();},'Kaldır');}
 function renderFoot(){
-  const el=$('#sideFoot');if(!el||!S)return;if(WEB){el.innerHTML=ME?`<b style="color:#fff">${esc(ME.name||'')}</b><br>${ROL[ME.role]||''} · <a href="#" data-act="webCik" style="color:#fff">Çıkış</a>`:'';return;}
+  const el=$('#sideFoot');if(!el||!S)return;if(WEB){el.innerHTML=ME?`<b style="color:#fff">${esc(ME.name||'')}</b><br>${ROL[ME.role]||''} · <a href="#" data-act="webCik" style="color:#fff">Çıkış</a><br><a href="#" data-act="surumYeni" style="color:inherit">Sürüm ${SURUM}</a>`:'';return;}
   const lb=S.settings.lastBackup;const days=lb?Math.floor((Date.now()-new Date(lb))/864e5):null;
   let h='';
   if(dataDir)h+=`<div><span class="dot"></span>Klasöre kaydediliyor:<br><b style="color:#fff">${esc(dirHandle.name)}${dataDir!==dirHandle?' › Veriler':''}</b></div>`;
@@ -2443,6 +2450,7 @@ PAGES['ayarlar']=()=>{const s=S.settings;
     <div class="sep"></div><b class="small">Tüm işlemleri Excel'e aktar</b><div class="row" style="margin-top:6px"><button class="btn" data-act="exportAllCSV">${ic('dl')}Tüm yıllar (CSV)</button></div>
   </div></div>
   ${authCard()}
+  ${surumKart()}
   ${WEB?'':`<div class="card"><div class="card-h"><h3>Web sürümü (telefon ve tablet)</h3></div><div class="card-b"><p class="small muted" style="margin-top:0">Bütün firmaları, işlemleri ve belgeleri tek dosyaya koyar. Web sürümüne yönetici olarak girip bu dosyayı yükleyin.</p><button class="btn" data-act="webDosya">${ic('dl')}Web&rsquo;e aktarım dosyası indir</button></div></div>`}
   </div></div>`;
 };
@@ -2560,6 +2568,7 @@ function txCSVRows(list){return [['Tarih','Tür','Kategori','Ana kategori','Aç�
 
 /* ===================== Olaylar ===================== */
 const ACT={
+  surumYeni:()=>surumModal(),surumBak:()=>surumBak(true),surumGuncelle:()=>surumGuncelle(),
   dKapsam:el=>{UI.dKapsam=el.dataset.v;route();},disGir:()=>disGirModal(),disDoldur:()=>disDoldur(),disAl:()=>disAlModal(),disDosya:()=>disDosyaSec(),
   hizli:()=>hizliModal(),hizliSec:el=>hizliSec(el.dataset.a),ctx:()=>ctxModal(),menuAc:()=>menuModal(),menuGit:el=>menuGit(el.dataset.k),firmaGec:el=>firmaGec(el.dataset.id),txDetay:el=>txDetay(el.dataset.id),filtreAc:()=>{UI.fAc=!UI.fAc;route();},ctxYil:el=>{closeModal();CHG.yil({value:el.dataset.y});},
   webDosya:()=>webDosyaIndir(),webCik:(el,e)=>{e.preventDefault();webCik();},webSifre:()=>webSifreModal(),webSifreKaydet:()=>webSifreKaydet(),webKisiler:()=>webKisiler(),webKisiEkle:()=>webKisiEkle(),webKopya:()=>webKopya(),webSifreYeni:()=>{$('#wyS').value=yeniSifre();},webSifreKopya:()=>webKopya($('#wyS').value),webKayitlar:()=>webKayitlar(),webKisi:el=>kisiGuncelle(el.dataset.id,{p_active:!!el.dataset.on}),webKisiAd:el=>webKisiAd(el.dataset.id),webKisiSifre:el=>webKisiSifre(el.dataset.id),
@@ -2747,7 +2756,7 @@ document.addEventListener('click',e=>{const s=$('.side');if(s.classList.contains
 
 /* ===================== Web sürümü: giriş, yetki, eşitleme =====================
    Yalnızca config.js bulunan web kopyasında çalışır. Veri Supabase'de durur; asıl yetki kontrolü veritabanındadır. */
-const IZLE=new Set(['go','dKapsam','menuAc','menuGit','firmaGec','txDetay','filtreAc','closeModal','toggleMenu','viewBelge','moreTx','fClear','exportTx','printTx','pvPrint','pvPdf','pvClose','exportAllCSV','accCSV','accPrint','tblCSV','tblPrint','repCSV','repPrint','txSort','kisiTx','ortakHepsi','pTab','oK','pK','lPre','showPays','openFirm','webCik','webSifre','webSifreKaydet','webYenile','hizliSec','ctx','ctxFirm','ctxYil']);
+const IZLE=new Set(['surumYeni','surumBak','surumGuncelle','go','dKapsam','menuAc','menuGit','firmaGec','txDetay','filtreAc','closeModal','toggleMenu','viewBelge','moreTx','fClear','exportTx','printTx','pvPrint','pvPdf','pvClose','exportAllCSV','accCSV','accPrint','tblCSV','tblPrint','repCSV','repPrint','txSort','kisiTx','ortakHepsi','pTab','oK','pK','lPre','showPays','openFirm','webCik','webSifre','webSifreKaydet','webYenile','hizliSec','ctx','ctxFirm','ctxYil']);
 const YONET=new Set(['resetTx','resetAll','delFirm','newFirm','newFirmSave','importJSON','webKisiler','webKisi','webKisiAd','webKisiEkle','webKopya','webSifreYeni','webSifreKopya','webKayitlar','webKisiSifre','webSifreVer','webGecmis','webGeriAl','webAktarSec','webBosBasla']);
 function izin(a){if(!WEB)return true;if(!ME)return false;if(ME.role==='admin')return true;if(YONET.has(a))return false;return ME.role==='editor'||IZLE.has(a);}
 const ROL={admin:'Yönetici',editor:'Yazabilir',viewer:'Yalnız görür'};
@@ -2828,7 +2837,7 @@ async function webAc(){if(!await profilOku())return false;const n=await webCek(n
   webBaslat();return true;}
 function webBaslat(){FIRMS.aktif=FIRMS.list.some(f=>f.id==='main')?'main':FIRMS.list[0].id;document.body.classList.remove('locked');$('#lock').innerHTML='';unlocked=true;load();
   if(location.hash&&location.hash!=='#/')history.replaceState(null,'','#/');$('#sideLogo').innerHTML=firmLogo();renderFoot();route();webDegisti();
-  clearInterval(pollT);pollT=setInterval(webYokla,20000);}
+  clearInterval(pollT);pollT=setInterval(webYokla,20000);surumAc();}
 /* 30 dakika kullanılmayan cihazda oturum kapanır; zaman bütün sekmelerde ortaktır */
 const BOSTA=30*60000;let sonYaz=0;
 const sonHareket=()=>{try{return +localStorage.getItem('sm-web-son')||0;}catch(_){return 0;}};
@@ -2898,6 +2907,31 @@ async function webYukle(){const C=window.MUHASEBE_CONFIG;if(!C.url||!C.key||!win
 if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(document.hidden)webGonder();else webYokla();});['pointerdown','keydown','scroll'].forEach(x=>document.addEventListener(x,hareket,{passive:true,capture:true}));window.addEventListener('online',()=>{webGonder();webYokla();});
   window.addEventListener('beforeunload',e=>{if(ME&&canEdit()&&S&&kirli().length){webGonder();e.preventDefault();}});}
 
+/* ===================== Sürüm ve yenilikler =====================
+   Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
+const SURUM='1.3';
+const YENILIK=[
+ {v:'1.3',t:'2026-12-23',y:['<b>Gelir gideri karşılıyor mu?</b> Raporlar bölümünde aylık ve yıllık gelir gider tablosu.','Bankaya yatan kiralar elle ya da Kira Takip yedeğinden eklenebiliyor.','Yeni sürüm çıkınca program haber veriyor ve nelerin değiştiğini gösteriyor.','30 dakika kullanılmayan cihazda oturum kapanıyor.'],a:['<b>Kullanıcılar</b> sekmesi: kullanıcı ekleme, erişim kayıtları ve kayıt geçmişi.']},
+ {v:'1.2',t:'2026-12-23',y:['Telefon için yeni ana sayfa, alt menü ve üstte firma düğmeleri.','Beyaz zeminli yeni simge.']},
+ {v:'1.1',t:'2026-12-22',y:['Program telefonda, tablette ve bilgisayarda internetten açılıyor.']}
+];
+const surumHtml=L=>L.map(s=>`<div class="surum"><h4>Sürüm ${s.v} <span class="muted small">${dfmt(s.t)}</span></h4><ul>${[...s.y,...(yonetici()||!WEB?s.a||[]:[])].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+function surumModal(L=YENILIK,b='Yenilikler'){openModal(b,surumHtml(L),`<button class="btn primary" data-act="closeModal">Tamam</button>`,{noFocus:true});}
+/* Güncellemeden sonraki ilk açılışta, görülmemiş yenilikleri bir kez gösterir */
+function surumAc(){let e=null;try{e=localStorage.getItem('sm-surum');}catch(_){return;}if(e===SURUM)return;
+  setTimeout(()=>{if(!unlocked||(WEB&&!ME)||$('#modalBg').classList.contains('on'))return;try{localStorage.setItem('sm-surum',SURUM);}catch(_){return;}
+    const i=YENILIK.findIndex(x=>x.v===e);surumModal(i>0?YENILIK.slice(0,i):YENILIK.slice(0,1),'Program güncellendi');},700);}
+/* Yayındaki sayfanın sürümüne bakar; değiştiyse "Güncelle" çubuğu çıkar */
+let sonBak=0,yeniSurum='';
+async function surumBak(elle){if(!WEB||(!elle&&(document.hidden||Date.now()-sonBak<60000)))return;sonBak=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)throw 0;const m=(await r.text()).match(/const SURUM='([\d.]+)'/);if(!m)throw 0;
+    if(m[1]!==SURUM){yeniSurum=m[1];$('#surumBar span').textContent='Yeni sürüm hazır ('+yeniSurum+')';$('#surumBar').hidden=false;if(elle)toast('Yeni sürüm hazır: '+yeniSurum);}
+    else{$('#surumBar').hidden=true;if(elle)toast('Program güncel. Sürüm '+SURUM);}}
+  catch(_){if(elle)toast('Kontrol edilemedi. İnternetinizi kontrol edin.');}}
+async function surumGuncelle(){const b=$('#surumBar button');b.disabled=true;try{if(ME&&canEdit()){await webGonder();if(kirli().length){toast('Son değişiklikler henüz gönderilemedi. Birazdan tekrar deneyin.');return;}}location.reload();}finally{b.disabled=false;}}
+const surumKart=()=>`<div class="card" data-web><div class="card-h"><h3>Program sürümü</h3><span class="tag info">${SURUM}</span></div><div class="card-b"><div class="row"><button class="btn" data-act="surumYeni">Yenilikler</button>${WEB?'<button class="btn" data-act="surumBak">Güncelleme var mı bak</button>':''}</div></div></div>`;
+if(WEB){setTimeout(()=>surumBak(),4000);setInterval(()=>surumBak(),300000);document.addEventListener('visibilitychange',()=>{surumBak();});}
+
 /* ===================== Başlat ===================== */
 /* Program yeni açıldığında ana firma (Şirketim) ile başlar; aynı sekmede sayfa yenilenirse açık olan firma kalır.
    Giriş şifresi son kullanılan firmadan ana firmaya taşınır. */
@@ -2912,7 +2946,7 @@ else{acilisFirma();
 load();
 $('#sideLogo').innerHTML=firmLogo();
 renderFoot();
-if(authOn())showLock();else{unlocked=true;route();}
+if(authOn())showLock();else{unlocked=true;route();surumAc();}
 initDir();}
 </script>
 </body>
