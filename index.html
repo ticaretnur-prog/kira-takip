@@ -706,7 +706,8 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .mc-s{color:var(--mut);font-size:12.5px;margin-top:3px}
 .mc-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .mc-t:empty{display:none}
-.mc-ctr{margin-left:auto;min-height:40px;padding:6px 12px!important;white-space:nowrap}
+.mc-ctr{margin-left:auto;position:relative;min-height:0!important;padding:3px 9px!important;font-size:12px!important;line-height:1.4;border-radius:8px;white-space:nowrap}
+.mc-ctr::after{content:"";position:absolute;inset:-9px -8px}/* görünüşü küçük, dokunma alanı geniş */
 .mc-foot{color:var(--mut);font-size:12.5px;padding:4px 2px 0}
 /* bilgisayarda kiracı ve mülk sütunları daha geniş: satırlar kısalır */
 #tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
@@ -1534,7 +1535,7 @@ function tenantsTable(){
   <tfoot><tr><td></td><td>${list.length} kiracı${(()=>{const a=list.filter(t=>t.status==='Aktif'),k=a.filter(t=>dvC(t)).length;return a.length?`<div class="sm-mut">${dvYear()} kapanışı: ${k} / ${a.length}</div>`:''})()}</td><td></td><td class="r">${tl(list.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0))}</td><td class="c sm-mut" style="white-space:nowrap">📄 ${list.filter(t=>t.contract).length} / ${list.length}</td><td colspan="3"></td><td class="r">${tl(list.reduce((s,t)=>s+(+t.deposit||0),0))}</td><td class="r">${tl(list.reduce((s,t)=>s+debtInfo(t).debt,0))}</td><td class="r" style="white-space:nowrap">${(()=>{const w=list.filter(t=>+t.m2>0),a=w.reduce((s,t)=>s+(+t.m2),0),r=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0),aa=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.m2),0);return a?`${m2f(a)} m²${aa?`<div class="sm-mut">ort. ${num(r/aa)} ₺/m²</div>`:''}`:''})()}</td><td></td></tr></tfoot></table>`+tenantCards(list);
 }
 /* telefon kartındaki kontrat düğmesi: kiracı kartını açmadan kontratı gösterir */
-const mcCtr=id=>`<button type="button" class="btn sm mc-ctr" onclick="event.stopPropagation();viewContract('${id}')">📄 Kontratı gör</button>`;
+const mcCtr=id=>`<button type="button" class="btn sm mc-ctr" onclick="event.stopPropagation();viewContract('${id}')" aria-label="Kontratı gör">📄 Kontrat</button>`;
 /* telefonda tablo yerine kiracı kartları */
 function tenantCards(list){
   if(!list.length)return '<div class="mcards"><div class="empty">Kayıt yok.</div></div>';
@@ -2851,8 +2852,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.22';
+const APP_VER='2.23';
 const APP_NOTES=[
+  ['2.23','24.12.2026',['Telefonda kiracı ve mülk kartlarındaki 📄 Kontrat düğmesi küçültüldü']],
   ['2.22','24.12.2026',['Excel kontratlar da (.xls ve .xlsx) yüklenebilir ve program içinde açılır; yazı ve tablolar görünür, aslı "İndir" ile alınır']],
   ['2.21','24.12.2026',['Telefonda Kiracılar ve Mülkler kartlarındaki 📄 kontrat etiketi artık düğme: dokununca kiracı kartına girmeden kontrat açılır']],
   ['2.20','24.12.2026',['Eski Word (.doc) kontratlar da artık "Gör" deyince program içinde açılır; yalnız yazısı görünür, aslı "İndir" ile alınır']],
