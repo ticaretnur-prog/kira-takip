@@ -514,6 +514,10 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 #docxView .empty{padding:30px 16px}
 #docxView .dx-wrapper{background:transparent!important;padding:12px 8px!important}
 #docxView section.dx{box-shadow:0 1px 4px rgba(0,0,0,.18)!important;margin:0 auto 12px!important;color:#000}
+#docxView .dcnot{margin:12px auto 0;max-width:800px;background:#fff6e0;color:#6b4a00;border:1px solid #f0d9a0;border-radius:10px;padding:10px 14px;font-size:13px}
+#docxView .dcpg{background:#fff;color:#000;max-width:800px;margin:12px auto;padding:clamp(18px,6vw,56px);box-shadow:0 1px 4px rgba(0,0,0,.18);font:15px/1.55 "Times New Roman",Georgia,serif;overflow-wrap:anywhere}
+#docxView .dcpg p{margin:0 0 6px;min-height:1em;white-space:pre-wrap}
+#docxView .dcrow{display:flex;border:1px solid #bbb;margin-top:-1px}#docxView .dcrow>div{flex:1;min-width:0;padding:4px 8px;white-space:pre-wrap}#docxView .dcrow>div+div{border-left:1px solid #bbb}
 #docxView.pv{padding:12px 8px}
 #docxView.pv .pg{display:block;width:100%;max-width:none;height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .mb footer .zm{display:inline-flex;gap:6px}
@@ -2183,7 +2187,7 @@ const KB='kontratlar';
 const fsz=n=>n>1048576?(n/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function contractBlock(t){const c=t.contract;
   if(!c&&!ADMIN)return '';
-  return `<div class="ctr">📄 <b>Kontrat</b> ${c?`<span class="sm-mut">${esc(c.name)} · ${fsz(c.size||0)} · ${fd(String(c.at).slice(0,10))}</span><span class="sp"></span><button class="btn sm pri" onclick="viewContract('${t.id}')">${/\.doc$/i.test(c.path||'')?'⬇ İndir':'Görüntüle'}</button>${ADMIN?`<button class="btn sm" onclick="uploadContract('${t.id}')">Değiştir</button><button class="btn sm red" onclick="delContract('${t.id}')">Sil</button>`:''}`
+  return `<div class="ctr">📄 <b>Kontrat</b> ${c?`<span class="sm-mut">${esc(c.name)} · ${fsz(c.size||0)} · ${fd(String(c.at).slice(0,10))}</span><span class="sp"></span><button class="btn sm pri" onclick="viewContract('${t.id}')">Görüntüle</button>${ADMIN?`<button class="btn sm" onclick="uploadContract('${t.id}')">Değiştir</button><button class="btn sm red" onclick="delContract('${t.id}')">Sil</button>`:''}`
     :`<span class="sm-mut">yüklenmemiş</span><span class="sp"></span><button class="btn sm pri" onclick="uploadContract('${t.id}')">📎 Kontrat yükle</button>`}</div>`}
 function contractCell(t){
   if(t.contract)return `<button class="btn sm ctrb" title="${esc(t.contract.name)}" aria-label="Kontratı gör" onclick="event.stopPropagation();viewContract('${t.id}')">📄<span class="cl"> Gör</span></button>`;
@@ -2215,10 +2219,11 @@ async function viewContract(tid){const t=T(tid);if(!t||!t.contract)return;
   // PDF ve fotoğraflar da program içindeki pencerede gösterilir
   if(/\.pdf$/i.test(t.contract.path))return viewPdf(t);
   if(/\.(jpe?g|png|webp|gif)$/i.test(t.contract.path))return viewImg(t);
+  // eski .doc dosyasının yazısı programda gösterilir
+  if(/\.doc$/i.test(t.contract.path))return viewDoc(t);
   const w=window.open('','_blank');
-  // eski .doc tarayıcıda gösterilemez: asıl adıyla indirilir
-  const isW=/\.doc$/i.test(t.contract.path);
-  try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,isW?{download:t.contract.name}:undefined));
+  // diğer türler asıl adıyla yeni sekmede açılır
+  try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600));
     if(w&&!w.closed)w.location.href=r.signedUrl;else location.href=r.signedUrl}
   catch(e){if(w)w.close();alert('Kontrat açılamadı: '+e.message)}
 }
@@ -2285,6 +2290,54 @@ async function viewImg(t){viewShell(t,'🖼');
     el.innerHTML=`<img class="pg" alt="${esc(t.contract.name)}" src="${u}">`;
     el.querySelector('img').onerror=()=>viewFail(t,new Error('Bu fotoğraf biçimi tarayıcıda gösterilemiyor'));
   }catch(e){viewFail(t,e)}
+}
+// --- eski Word (.doc) metin görüntüleyici: dosya bu cihazda çözülür, kimseye gönderilmez ---
+/* .doc bir "bileşik dosya"dır (MS-CFB): içindeki akışları adıyla döndürür */
+function cfbOku(u8){const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),SS=1<<v.getUint16(30,true),MS=1<<v.getUint16(32,true),SON=0xFFFFFFFA,adr=s=>(s+1)*SS;
+  const fatS=[];for(let i=0;i<109;i++){const s=v.getUint32(76+i*4,true);if(s<SON)fatS.push(s)}
+  for(let d=v.getUint32(68,true),g=0;d<SON&&g++<9999;d=v.getUint32(adr(d)+SS-4,true))for(let i=0;i<SS/4-1;i++){const s=v.getUint32(adr(d)+i*4,true);if(s<SON)fatS.push(s)}
+  const fat=s=>v.getUint32(adr(fatS[Math.floor(s/(SS/4))])+(s%(SS/4))*4,true);
+  const zincir=s=>{const p=[];let g=0;while(s<SON){if(g++>u8.length/SS)throw new Error('Dosya bozuk');p.push(u8.subarray(adr(s),adr(s)+SS));s=fat(s)}const o=new Uint8Array(p.reduce((a,x)=>a+x.length,0));let k=0;for(const x of p){o.set(x,k);k+=x.length}return o};
+  const dir=zincir(v.getUint32(48,true)),dv=new DataView(dir.buffer),E={};let kok=null;
+  for(let o=0;o+128<=dir.length;o+=128){const n=dv.getUint16(o+64,true),tip=dir[o+66];if(!tip||n<2)continue;const e={bas:dv.getUint32(o+116,true),boy:dv.getUint32(o+120,true)};if(tip===5)kok=e;else if(tip===2)E[new TextDecoder('utf-16le').decode(dir.subarray(o,o+n-2))]=e}
+  let mini=null,mf=null;const sinir=v.getUint32(56,true);
+  return ad=>{const e=E[ad];if(!e)return null;if(e.boy>=sinir)return zincir(e.bas).slice(0,e.boy);
+    if(!mini){mini=zincir(kok.bas);const m=zincir(v.getUint32(60,true));mf=new DataView(m.buffer)}
+    const o=new Uint8Array(e.boy);let k=0;for(let s=e.bas;s<SON&&k<e.boy;s=mf.getUint32(s*4,true)){o.set(mini.subarray(s*MS,s*MS+Math.min(MS,e.boy-k)),k);k+=MS}return o}}
+/* Belgenin ana metni (MS-DOC parça tablosu) */
+function docMetin(u8){const ak=cfbOku(u8),w=ak('WordDocument');if(!w)throw new Error('Bu dosya Word belgesi değil');
+  const v=new DataView(w.buffer);if(v.getUint16(0,true)!==0xA5EC||v.getUint16(2,true)<0xC1)throw new Error('Bu Word sürümü çok eski');
+  const f=v.getUint16(10,true);if(f&0x100)throw new Error('Dosya parolalı');
+  const tb=ak(f&0x200?'1Table':'0Table');if(!tb)throw new Error('Dosya bozuk');const d=new DataView(tb.buffer),top=v.getUint32(0x4C,true);
+  let p=v.getUint32(0x1A2,true);const son=p+v.getUint32(0x1A6,true);while(p<son&&tb[p]===1)p+=3+d.getUint16(p+1,true);if(tb[p]!==2)throw new Error('Dosya bozuk');
+  const n=(d.getUint32(p+1,true)-4)/12;p+=5;let s='';
+  for(let i=0;i<n;i++){const a=d.getUint32(p+i*4,true),b=Math.min(top,d.getUint32(p+i*4+4,true));if(b<=a)continue;const fc=d.getUint32(p+(n+1)*4+i*8+2,true),dar=fc&0x40000000,yer=fc&0x3FFFFFFF;
+    s+=dar?new TextDecoder('windows-1252').decode(w.subarray(yer/2,yer/2+b-a)):new TextDecoder('utf-16le').decode(w.subarray(yer,yer+(b-a)*2))}
+  return s}
+function docHtml(s){
+  // alan kodları (sayfa no, bağlantı): komutu at, görünen sonucu bırak
+  let o='',yg=[];for(const c of s){if(c==='\x13')yg.push(1);else if(c==='\x14')yg[yg.length-1]=0;else if(c==='\x15')yg.pop();else if(!yg.includes(1))o+=c}
+  o=o.replace(/\x0b/g,'\n').replace(/\x1e/g,'-').replace(/[\x00-\x06\x08\x0e-\x1f]/g,'');
+  let h='',par='',hc=[];const P=x=>{h+=`<p>${esc(x)}</p>`};
+  for(let i=0;i<o.length;i++){const c=o[i];
+    if(c==='\x07'){if(!par&&hc.length&&o[i-1]==='\x07'){h+=`<div class="dcrow">${hc.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;hc=[]}else{hc.push(par);par=''}}
+    else if(c==='\r'){if(hc.length)par+='\n';else{P(par);par=''}}
+    else if(c==='\x0c'){if(par)P(par);par='';h+='</div><div class="dcpg">'}
+    else par+=c}
+  for(const x of hc)P(x);if(par.trim())P(par);
+  return `<div class="dcpg">${h}</div>`.replace(/<div class="dcpg"><\/div>/g,'')}
+async function viewDoc(t){
+  showModal(`${hdr('📄 '+esc(t.contract.name))}<div class="body docxwrap"><div id="docxView"><div class="empty">Kontrat açılıyor…</div></div></div>
+    <footer><span class="sp"></span><button class="btn" onclick="dlContract('${t.id}')">⬇ İndir</button><button class="btn pri" onclick="closeModal()">Kapat</button></footer>`,true);
+  try{
+    const blob=await q(SB.storage.from(KB).download(t.contract.path)),u8=new Uint8Array(await blob.arrayBuffer());
+    // adı .doc olsa da içi yeni Word (.docx) olabilir
+    if(u8[0]===0x50&&u8[1]===0x4B){await docxLib();const el=document.getElementById('docxView');if(!el)return;el.innerHTML='';await window.docx.renderAsync(blob,el,null,{className:'dx',inWrapper:true,ignoreLastRenderedPageBreak:true,breakPages:true});fitDocx();return}
+    if(u8.length<512||u8[0]!==0xD0||u8[1]!==0xCF)throw new Error('Dosyanın içi eski Word biçiminde değil');
+    const h=docHtml(docMetin(u8)),el=document.getElementById('docxView');if(!el)return;
+    if(!h.replace(/<[^>]*>/g,'').trim())throw new Error('Dosyada yazı yok, taranmış resim olabilir');
+    el.innerHTML=`<div class="dcnot"><b>Yalnız yazısı gösteriliyor.</b> Eski Word dosyası olduğu için logo, imza, resim ve otomatik madde numaraları görünmez. Aslı için <b>İndir</b>'e basın.</div>${h}`;
+  }catch(e){viewFail(t,e instanceof RangeError?new Error('Dosya bozuk veya okunamıyor'):e)}
 }
 async function dlContract(tid){const t=T(tid);if(!t||!t.contract)return;
   try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,{download:t.contract.name}));location.href=r.signedUrl}
@@ -2755,8 +2808,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.19';
+const APP_VER='2.20';
 const APP_NOTES=[
+  ['2.20','24.12.2026',['Eski Word (.doc) kontratlar da artık "Gör" deyince program içinde açılır; yalnız yazısı görünür, aslı "İndir" ile alınır']],
   ['2.19','24.12.2026',['Kiracılar sayfasının üstündeki 🏭 Stopajlı işyeri, 🏠 Konut ve 🏞️ Arsa simgeleri artık düğme: basınca yalnızca o kiracılar listelenir, tekrar basınca hepsi gelir']],
   ['2.18','24.12.2026',['Kiracılar → 💵 Elden kiralar: seçilen ayda elden alınan, beklenen ve kalan kiralar tek listede; "Elden al" ile ödeme hemen girilir','Özet Panel\'deki "Elden" tutarına dokununca da aynı liste açılır']],
   ['2.17','22.12.2026',['Dizüstü bilgisayarda Kiracılar tablosu yana kaydırmadan sığar','Telefonda Gecikmeler kart olarak görünür: borç, kaç gün, hangi aylar ve WhatsApp / Ödeme al düğmeleri','Telefonda Gelir Analizi kısaldı: her kiracının özeti görünür, ayrıntılar "Ayrıntılar" ile açılır','Telefonda ilçe düğmeleri parmakla daha rahat basılır']],
