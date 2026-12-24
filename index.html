@@ -519,6 +519,8 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 #docxView .dcpg p{margin:0 0 6px;min-height:1em;white-space:pre-wrap}
 #docxView .dcrow{display:flex;border:1px solid #bbb;margin-top:-1px}#docxView .dcrow>div{flex:1;min-width:0;padding:4px 8px;white-space:pre-wrap}#docxView .dcrow>div+div{border-left:1px solid #bbb}
 #docxView.pv{padding:12px 8px}
+#docxView .xlpg{background:#fff;color:#000;width:max-content;margin:0 auto 14px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.18)}#docxView .xlpg h4{margin:0 0 8px;font:700 14px Calibri,Arial,sans-serif}
+#docxView .xlpg table{border-collapse:collapse;table-layout:fixed;font:14px/1.35 Calibri,Arial,sans-serif}#docxView .xlpg td{padding:2px 4px;border:1px solid #e3e3e3;vertical-align:top;white-space:pre-wrap;overflow-wrap:break-word;color:#000}#docxView .xlpg td.n{text-align:right}
 #docxView.pv .pg{display:block;width:100%;max-width:none;height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .mb footer .zm{display:inline-flex;gap:6px}
 .mb footer .zm .btn{min-width:38px;padding-left:0;padding-right:0;font-size:17px}
@@ -704,6 +706,7 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .mc-s{color:var(--mut);font-size:12.5px;margin-top:3px}
 .mc-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .mc-t:empty{display:none}
+.mc-ctr{margin-left:auto;min-height:40px;padding:6px 12px!important;white-space:nowrap}
 .mc-foot{color:var(--mut);font-size:12.5px;padding:4px 2px 0}
 /* bilgisayarda kiracı ve mülk sütunları daha geniş: satırlar kısalır */
 #tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
@@ -1404,7 +1407,7 @@ function propCards(list){
   return `<div class="mcards">${list.map(p=>`<div class="mc${p.st==='Boş'?' vac':''}" onclick="openProp(decodeURIComponent('${enc(p.key)}'))">
      <div class="mc-h"><span class="nm"><span class="tic">${pIcon(p.ty,p.stopaj)}</span>${esc(p.building)}${p.unit?' / '+esc(p.unit):''}</span><b class="mc-v${p.cur?'':' sm-mut'}">${tl(p.rent)}</b></div>
      <div class="mc-s">${esc(p.district)}${p.m2?' · '+m2f(p.m2)+' m²':''}${p.rooms?' · '+esc(p.rooms):''}${p.floor?' · Kat '+esc(p.floor):''} · ${p.cur?esc(p.act.map(t=>t.name).join(', ')):'son kiracı: '+esc(p.last.name)}</div>
-     <div class="mc-t">${p.st==='Dolu'?'<span class="tag t-grn">Dolu</span>':p.st==='Boş'?`<span class="tag t-amb">🔑 Boş${p.vdays!=null?' · '+p.vdays+' gündür':''}</span>`:'<span class="tag t-gry">Takip dışı</span>'}${pTag(p.ty)}${p.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${p.cur&&p.cur.contract?'<span class="tag t-gry">📄 kontrat</span>':''}</div></div>`).join('')}
+     <div class="mc-t">${p.st==='Dolu'?'<span class="tag t-grn">Dolu</span>':p.st==='Boş'?`<span class="tag t-amb">🔑 Boş${p.vdays!=null?' · '+p.vdays+' gündür':''}</span>`:'<span class="tag t-gry">Takip dışı</span>'}${pTag(p.ty)}${p.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${p.cur&&p.cur.contract?mcCtr(p.cur.id):''}</div></div>`).join('')}
    <div class="mc-foot">${list.length} mülk · ${list.filter(p=>p.st==='Dolu').length} dolu · ${list.filter(p=>p.st==='Boş').length} boş</div></div>`;
 }
 function openProp(key){
@@ -1530,6 +1533,8 @@ function tenantsTable(){
   return `<table class="tbl"><thead><tr><th class="c">#</th><th>Kiracı</th><th>Mülk</th><th class="r">Aylık Kira</th><th class="c">Kontrat</th><th class="c" title="Ödeme günü">Gün</th><th title="Artış ayı">Artış</th><th>Sözleşme</th><th class="r">Depozito</th><th class="r">Gecikmiş</th><th class="r" title="Alan (m²)"><span style="text-transform:none">m²</span></th><th>Durum</th></tr></thead><tbody>${rows||'<tr><td colspan="12" class="empty">Kayıt yok.</td></tr>'}</tbody>
   <tfoot><tr><td></td><td>${list.length} kiracı${(()=>{const a=list.filter(t=>t.status==='Aktif'),k=a.filter(t=>dvC(t)).length;return a.length?`<div class="sm-mut">${dvYear()} kapanışı: ${k} / ${a.length}</div>`:''})()}</td><td></td><td class="r">${tl(list.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0))}</td><td class="c sm-mut" style="white-space:nowrap">📄 ${list.filter(t=>t.contract).length} / ${list.length}</td><td colspan="3"></td><td class="r">${tl(list.reduce((s,t)=>s+(+t.deposit||0),0))}</td><td class="r">${tl(list.reduce((s,t)=>s+debtInfo(t).debt,0))}</td><td class="r" style="white-space:nowrap">${(()=>{const w=list.filter(t=>+t.m2>0),a=w.reduce((s,t)=>s+(+t.m2),0),r=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0),aa=w.filter(t=>t.status==='Aktif').reduce((s,t)=>s+(+t.m2),0);return a?`${m2f(a)} m²${aa?`<div class="sm-mut">ort. ${num(r/aa)} ₺/m²</div>`:''}`:''})()}</td><td></td></tr></tfoot></table>`+tenantCards(list);
 }
+/* telefon kartındaki kontrat düğmesi: kiracı kartını açmadan kontratı gösterir */
+const mcCtr=id=>`<button type="button" class="btn sm mc-ctr" onclick="event.stopPropagation();viewContract('${id}')">📄 Kontratı gör</button>`;
 /* telefonda tablo yerine kiracı kartları */
 function tenantCards(list){
   if(!list.length)return '<div class="mcards"><div class="empty">Kayıt yok.</div></div>';
@@ -1539,7 +1544,7 @@ function tenantCards(list){
     const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">artış bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">artış gelecek ay</span>':'';
     return `<div class="mc${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><div class="mc-h"><span class="nm">${tIcon(t)}${esc(t.name)}</span><b class="mc-v">${tl(t.rent)}</b></div>
       <div class="mc-s">${esc(mulk(t))} · ${esc(t.district)}${+t.m2?' · '+m2f(t.m2)+' m²':''} · ödeme günü ${t.payDay}</div>
-      <div class="mc-t">${st}${t.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${dvRem(t)>0?'':dvTag(t)}${it}${c?`<span class="tag ${c.st==='expired'?'t-red':'t-amb'}">sözleşme ${c.st==='expired'?'doldu':c.left+' gün'}</span>`:''}${t.contract?'<span class="tag t-gry">📄 kontrat</span>':''}</div></div>`}).join('')}
+      <div class="mc-t">${st}${t.stopaj?'<span class="tag t-stp">Stopaj</span>':''}${dvRem(t)>0?'':dvTag(t)}${it}${c?`<span class="tag ${c.st==='expired'?'t-red':'t-amb'}">sözleşme ${c.st==='expired'?'doldu':c.left+' gün'}</span>`:''}${t.contract?mcCtr(t.id):''}</div></div>`}).join('')}
     <div class="mc-foot">${list.length} kiracı · aylık toplam ${tl(a.reduce((s,t)=>s+(+t.rent||0),0))}</div></div>`;
 }
 
@@ -2191,16 +2196,16 @@ function contractBlock(t){const c=t.contract;
     :`<span class="sm-mut">yüklenmemiş</span><span class="sp"></span><button class="btn sm pri" onclick="uploadContract('${t.id}')">📎 Kontrat yükle</button>`}</div>`}
 function contractCell(t){
   if(t.contract)return `<button class="btn sm ctrb" title="${esc(t.contract.name)}" aria-label="Kontratı gör" onclick="event.stopPropagation();viewContract('${t.id}')">📄<span class="cl"> Gör</span></button>`;
-  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF, Word veya fotoğraf)" aria-label="Kontrat yükle" onclick="event.stopPropagation();uploadContract('${t.id}')">📎<span class="cl"> Yükle</span></button>`:'<span class="sm-mut">—</span>';
+  return ADMIN?`<button class="btn sm ctrb up" title="Kontrat yükle (PDF, Word, Excel veya fotoğraf)" aria-label="Kontrat yükle" onclick="event.stopPropagation();uploadContract('${t.id}')">📎<span class="cl"> Yükle</span></button>`:'<span class="sm-mut">—</span>';
 }
 function uploadContract(tid){if(!ADMIN)return;
-  const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,image/*,.doc,.docx,.xls,.xlsx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
     if(f.size>15*1048576){alert('Dosya 15 MB\'tan büyük olamaz. Küçültüp tekrar deneyin.');return}
     const t=TR(tid);if(!t)return;
     const ext=((f.name.split('.').pop()||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5))||(f.type==='application/pdf'?'pdf':'jpg');
     // bazı tarayıcılar Word dosyasının türünü boş verir; depo türe göre kabul ettiği için uzantıdan belirle
-    const WT={doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+    const WT={doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
     const ctype=WT[ext]||f.type||'application/octet-stream';
     const path=`${tid}/${Date.now()}.${ext}`;toast('Kontrat yükleniyor…');
     try{
@@ -2209,7 +2214,7 @@ function uploadContract(tid){if(!ADMIN)return;
       t.contract={path,name:f.name,type:ctype,size:f.size,at:new Date().toISOString(),by:ME?ME.name:''};
       await save();if(old)SB.storage.from(KB).remove([old]).catch(()=>{});
       render();if(document.querySelector('.modal .ctr'))openDetail(tid);toast('Kontrat yüklendi');
-    }catch(e){alert('Kontrat yüklenemedi: '+e.message+(/mime|type.*not.*supported|invalid.*type/i.test(e.message)?'\n\nWord dosyaları için Supabase\'de "supabase-kontrat-word.sql" komutunun çalıştırılması gerekiyor.':'')+(/bucket|not.?found|row-level|policy/i.test(e.message)?'\n\nSupabase\'de "kontratlar" deposu kurulmamış olabilir: SQL Editor\'de "supabase-kontrat-word.sql" dosyasını çalıştırın.':''))}
+    }catch(e){alert('Kontrat yüklenemedi: '+e.message+(/mime|type.*not.*supported|invalid.*type/i.test(e.message)?'\n\nWord ve Excel dosyaları için Supabase\'de "supabase-kontrat-excel.sql" komutunun çalıştırılması gerekiyor.':'')+(/bucket|not.?found|row-level|policy/i.test(e.message)?'\n\nSupabase\'de "kontratlar" deposu kurulmamış olabilir: SQL Editor\'de "supabase-kontrat-excel.sql" dosyasını çalıştırın.':''))}
   };
   inp.click();
 }
@@ -2221,6 +2226,7 @@ async function viewContract(tid){const t=T(tid);if(!t||!t.contract)return;
   if(/\.(jpe?g|png|webp|gif)$/i.test(t.contract.path))return viewImg(t);
   // eski .doc dosyasının yazısı programda gösterilir
   if(/\.doc$/i.test(t.contract.path))return viewDoc(t);
+  if(/\.xlsx?$/i.test(t.contract.path))return viewXls(t);
   const w=window.open('','_blank');
   // diğer türler asıl adıyla yeni sekmede açılır
   try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600));
@@ -2234,6 +2240,7 @@ const LIBS={
   docx:['https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js','sha384-s/vTi3qXvt33gUqVDnRUSa35s/ktzUQGMKTIiGHXHx55PJ8MHQ3561te3qd7tT6P'],
   pdf:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e'],
   pdfw:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js','sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'],
+  xls:['https://cdn.jsdelivr.net/npm/@e965/xlsx@0.20.3/dist/xlsx.full.min.js','sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'],
   excel:['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz']
 };
 /* PDF çizici (worker) parmak izi kontrol edilerek bu cihazda hazırlanır */
@@ -2268,7 +2275,7 @@ function viewShell(t,ico){
 function viewFail(t,e){const el=document.getElementById('docxView');if(el)el.innerHTML=`<div class="empty">Kontrat gösterilemedi: ${esc(e.message||String(e))}<br><br><button class="btn pri" onclick="dlContract('${t.id}')">⬇ İndirerek aç</button></div>`}
 let PVZ=1;const PVZS=[1,1.5,2,3];
 function pvZoom(d){const el=document.getElementById('docxView');if(!el)return;const i=Math.max(0,Math.min(PVZS.length-1,PVZS.indexOf(PVZ)+d));PVZ=PVZS[i];
-  el.querySelectorAll('.pg').forEach(p=>p.style.width=(PVZ*100)+'%')}
+  el.querySelectorAll('.pg').forEach(p=>p.style.width=(PVZ*100)+'%');fitXls()}
 async function viewPdf(t){viewShell(t,'📄');
   try{
     const [blob]=await Promise.all([q(SB.storage.from(KB).download(t.contract.path)),pdfLib()]);
@@ -2338,6 +2345,42 @@ async function viewDoc(t){
     if(!h.replace(/<[^>]*>/g,'').trim())throw new Error('Dosyada yazı yok, taranmış resim olabilir');
     el.innerHTML=`<div class="dcnot"><b>Yalnız yazısı gösteriliyor.</b> Eski Word dosyası olduğu için logo, imza, resim ve otomatik madde numaraları görünmez. Aslı için <b>İndir</b>'e basın.</div>${h}`;
   }catch(e){viewFail(t,e instanceof RangeError?new Error('Dosya bozuk veya okunamıyor'):e)}
+}
+// --- Excel (.xls / .xlsx) görüntüleyici: dosya bu cihazda çözülür, kimseye gönderilmez ---
+let XLSLIB=null;
+function xlsLib(){return XLSLIB||(XLSLIB=loadJs(LIBS.xls).catch(e=>{XLSLIB=null;throw e}))}
+/* hücrenin ekranda görünen yazısı; sayılarda binlik/ondalık işareti Türkçe'ye çevrilir */
+function xlsTxt(c){if(!c||c.v==null&&!c.w)return '';if(c.t==='b')return c.v?'DOĞRU':'YANLIŞ';const w=String(c.w!=null?c.w:c.v);
+  if(c.t!=='n'||(c.z&&window.XLSX.SSF.is_date(c.z)))return w;
+  return w.replace(/[.,]/g,x=>x===','?'.':',').trim()}
+function xlsHtml(wb){const X=window.XLSX,gz=((wb.Workbook||{}).Sheets||[]),out=[];
+  wb.SheetNames.forEach((ad,si)=>{const ws=wb.Sheets[ad];if(!ws||(gz[si]&&gz[si].Hidden))return;
+    // yazı olan son satır ve sütuna kadar göster
+    let R=-1,C=-1;const T={};for(const k in ws){if(k[0]==='!')continue;const s=xlsTxt(ws[k]);if(!s.trim())continue;const a=X.utils.decode_cell(k);T[a.r+','+a.c]=s;R=Math.max(R,a.r);C=Math.max(C,a.c)}
+    if(R<0)return;const kes=R>1999;R=Math.min(R,1999);C=Math.min(C,199);
+    const M={},K={};for(const m of ws['!merges']||[]){if(m.s.r>R||m.s.c>C)continue;const er=Math.min(m.e.r,R),ec=m.e.c;C=Math.max(C,Math.min(ec,199));
+      M[m.s.r+','+m.s.c]=[er-m.s.r+1,ec-m.s.c+1];for(let r=m.s.r;r<=er;r++)for(let c=m.s.c;c<=ec;c++)if(r!==m.s.r||c!==m.s.c)K[r+','+c]=1}
+    const co=ws['!cols']||[],ro=ws['!rows']||[],gw=c=>co[c]&&co[c].hidden?0:Math.max(8,Math.round((co[c]&&co[c].wpx)||64));
+    let top=0,cg='';for(let c=0;c<=C;c++){const w=gw(c);top+=w;cg+=`<col style="width:${w}px">`}
+    let b='';for(let r=0;r<=R;r++){if(ro[r]&&ro[r].hidden)continue;let h='';
+      for(let c=0;c<=C;c++){const k=r+','+c;if(K[k])continue;const s=T[k]||'',m=M[k];let cs=m?m[1]:1;const num=ws[X.utils.encode_cell({r,c})],n=num&&num.t==='n';
+        // Excel'deki gibi: uzun yazı sağındaki boş hücrelerin üstüne taşar
+        if(s&&!m&&!n)while(c+cs<=C&&!T[r+','+(c+cs)]&&!M[r+','+(c+cs)]&&!K[r+','+(c+cs)])cs++;
+        h+=`<td${cs>1?` colspan="${cs}"`:''}${m&&m[0]>1?` rowspan="${m[0]}"`:''}${n?' class="n"':''}>${esc(s)}</td>`;c+=cs-1}
+      b+=`<tr style="height:${Math.max(18,Math.round((ro[r]&&ro[r].hpx)||20))}px">${h}</tr>`}
+    out.push({ad,h:`<table style="width:${top}px"><colgroup>${cg}</colgroup><tbody>${b}</tbody></table>${kes?'<p>Sayfanın devamı için dosyayı indirin.</p>':''}`})});
+  return out.map(x=>`<div class="xlpg">${out.length>1?`<h4>${esc(x.ad)}</h4>`:''}${x.h}</div>`).join('')}
+/* sayfayı ekran genişliğine sığdır; + / − bunun üstüne uygulanır */
+function fitXls(){const el=document.getElementById('docxView');if(!el)return;el.querySelectorAll('.xlpg').forEach(p=>{p.style.zoom='';p.style.zoom=(Math.min(1,(el.clientWidth-18)/p.offsetWidth)*PVZ).toFixed(3)})}
+addEventListener('resize',fitXls);
+async function viewXls(t){viewShell(t,'📊');
+  try{
+    const [blob]=await Promise.all([q(SB.storage.from(KB).download(t.contract.path)),xlsLib()]);
+    let wb;try{wb=window.XLSX.read(new Uint8Array(await blob.arrayBuffer()),{type:'array',cellStyles:true,cellNF:true,cellHTML:false,dateNF:'dd.mm.yyyy'})}
+    catch(e){throw new Error(/password|encrypt/i.test(e.message)?'Dosya parolalı':'Excel dosyası okunamadı')}
+    const h=xlsHtml(wb),el=document.getElementById('docxView');if(!el)return;if(!h)throw new Error('Dosyada yazı yok');
+    el.innerHTML=`<div class="dcnot" style="margin:0 auto 12px"><b>Yazı ve tablolar gösteriliyor.</b> Renk, çerçeve, logo ve imza görünmez. Aslı için <b>İndir</b>'e basın.</div>${h}`;fitXls();
+  }catch(e){viewFail(t,e)}
 }
 async function dlContract(tid){const t=T(tid);if(!t||!t.contract)return;
   try{const r=await q(SB.storage.from(KB).createSignedUrl(t.contract.path,600,{download:t.contract.name}));location.href=r.signedUrl}
@@ -2808,8 +2851,10 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.20';
+const APP_VER='2.22';
 const APP_NOTES=[
+  ['2.22','24.12.2026',['Excel kontratlar da (.xls ve .xlsx) yüklenebilir ve program içinde açılır; yazı ve tablolar görünür, aslı "İndir" ile alınır']],
+  ['2.21','24.12.2026',['Telefonda Kiracılar ve Mülkler kartlarındaki 📄 kontrat etiketi artık düğme: dokununca kiracı kartına girmeden kontrat açılır']],
   ['2.20','24.12.2026',['Eski Word (.doc) kontratlar da artık "Gör" deyince program içinde açılır; yalnız yazısı görünür, aslı "İndir" ile alınır']],
   ['2.19','24.12.2026',['Kiracılar sayfasının üstündeki 🏭 Stopajlı işyeri, 🏠 Konut ve 🏞️ Arsa simgeleri artık düğme: basınca yalnızca o kiracılar listelenir, tekrar basınca hepsi gelir']],
   ['2.18','24.12.2026',['Kiracılar → 💵 Elden kiralar: seçilen ayda elden alınan, beklenen ve kalan kiralar tek listede; "Elden al" ile ödeme hemen girilir','Özet Panel\'deki "Elden" tutarına dokununca da aynı liste açılır']],
