@@ -703,6 +703,8 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 .mc-foot{color:var(--mut);font-size:12.5px;padding:4px 2px 0}
 /* bilgisayarda kiracı ve mülk sütunları daha geniş: satırlar kısalır */
 #tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
+.cashnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:16px}.cashnav .btn{min-width:44px;min-height:40px;justify-content:center;font-size:18px}.cashnav .btn:disabled{opacity:.35}
+.sumbox.cashsum{grid-template-columns:repeat(3,minmax(0,1fr))}.cashli .ca{text-align:right;white-space:nowrap;margin-left:auto}.cashli .ca>b{display:block}.cashli .m{flex:1 1 0!important;min-width:0}.cashli .btn{margin-left:auto}@media(max-width:600px){.cashli{flex-wrap:wrap}.cashli .m{flex-basis:50%!important}}.cashli .ca .tag{margin-top:3px}
 /* telefonda ilçe/filtre düğmeleri parmakla rahat basılsın */
 @media(max-width:600px){.chip{min-height:40px;padding:8px 14px;display:inline-flex;align-items:center}}
 /* dizüstü ekranlarda Kiracılar tablosu yana kaydırmadan sığsın */
@@ -1167,8 +1169,8 @@ function renderPanel(){
     <div class="kpi good"><div class="l">${Y} tahsil edilen</div><div class="v">${tl(yPaid)}</div>${pbar(yPaid,yExp,'var(--grn)')}<div class="s">${pct(yPaid,yExp)} · kalan ${tl(Math.max(0,yExp-yPaid))}</div></div>
     <div class="kpi ${totDebt?'bad':'good'}"><div class="l">Gecikmiş alacak</div><div class="v">${tl(totDebt)}</div><div class="s">${debts.length} kiracı${debts.length?' · ort. '+Math.round(debts.reduce((s,x)=>s+x.d.days,0)/debts.length)+' gün':''}</div></div>
     <div class="kpi kx"><div class="l">Tahsilat oranı</div><div class="v" style="color:${rate===null?'inherit':rate>=.95?'var(--grn)':rate>=.8?'var(--amb)':'var(--red)'}">${rate===null?'—':'%'+(rate*100).toFixed(1)}</div><div class="s">Vadesi gelen ${tl(dueExp)} içinden</div></div>
-    <div class="kpi kx cashx"><div class="l">Aylık banka / elden (plan)</div><div class="v">${tl(planB)}</div><div class="s">Elden: <b>${tl(planC)}</b> · ${pct(planC,planB+planC)} elden</div></div>
-    <div class="kpi kx cashx"><div class="l">${Y} banka / elden (gerçek)</div><div class="v">${tl(yBank)}</div><div class="s">Elden: <b>${tl(yCash)}</b></div></div>
+    <div class="kpi kx cashx"><div class="l">Aylık banka / elden (plan)</div><div class="v">${tl(planB)}</div><div class="s"><span class="lnk" role="button" tabindex="0" onclick="openCash()" onkeydown="if(event.key==='Enter')openCash()">Elden: <b>${tl(planC)}</b></span> · ${pct(planC,planB+planC)} elden</div></div>
+    <div class="kpi kx cashx"><div class="l">${Y} banka / elden (gerçek)</div><div class="v">${tl(yBank)}</div><div class="s"><span class="lnk" role="button" tabindex="0" onclick="openCash()" onkeydown="if(event.key==='Enter')openCash()">Elden: <b>${tl(yCash)}</b> →</span></div></div>
   </div><button class="btn sm kmore" onclick="KALL=!KALL;render()" aria-expanded="${KALL}">${KALL?'▴ Daha az göster':'▾ Diğer rakamlar ('+(NOCASH()?1:3)+')'}</button>`;
   // --- portföy seçiliyse: o ilçenin kiracı listesi
   if(PF){
@@ -1466,9 +1468,37 @@ function gridTable(){
   <tfoot><tr><td class="stk">TOPLAM (${list.length})</td><td></td><td></td>${ys.map((p,i)=>`<td class="r" title="Beklenen ${tl(colE[i])}">${num(colP[i])}<div class="sm-mut" style="font-weight:400">/ ${num(colE[i])}</div></td>`).join('')}<td class="r">${num(totP)}</td><td class="r" style="color:var(--red)">${totD?num(totD):'—'}</td></tr></tfoot></table>`;
 }
 
+/* ---------- ELDEN KİRALAR: seçilen ayda elden alınan ve alınacak kiralar (tek pencerede) ---------- */
+function cashRows(p){
+  const td=today(),R=[];
+  for(const t of coT()){
+    const e=expected(t,p),o=paidO(t,p),sx=splitExp(t,p);
+    const ex=sx?sx.c:(+t.cashShare>0&&!(+t.bankShare>0)?e:0);   // bu ayın elden payı
+    if(!ex&&!o.cash)continue;
+    const rem=o.total>=e?0:sx?Math.max(0,sx.c-o.cash):ex?Math.max(0,e-o.total):0;
+    const late=rem>0&&p>=S.settings.trackStart&&td>due(t,p);
+    R.push({t,ex,got:o.cash,rem,late,dates:[...new Set(o.list.filter(x=>x.method==='Elden').map(x=>x.date))].sort()});
+  }
+  return R.sort((a,b)=>(b.rem>0)-(a.rem>0)||(a.t.payDay||1)-(b.t.payDay||1)||a.t.name.localeCompare(b.t.name,'tr'));
+}
+function openCash(p){
+  const now=perOf(today()),lo=S.settings.trackStart,ye=per(S.settings.year,12),hi=[now,ye,lo].sort().pop();
+  p=p||(now<lo?lo:now);
+  const L=cashRows(p),sum=k=>L.reduce((s,x)=>s+x[k],0),rem=sum('rem'),y=p.slice(0,4);
+  const yT=S.payments.filter(x=>x.method==='Elden'&&String(x.period).slice(0,4)===y&&payIn(x)).reduce((s,x)=>s+(+x.amount||0),0);
+  const tag=x=>x.rem?(x.got?['Kısmi','t-amb']:x.late?['Gecikti','t-red']:['Bekleniyor','t-blu']):x.got?['✓ Alındı','t-grn']:['Bankadan geldi','t-gry'];
+  showModal(`${hdr('💵 Elden Kiralar')}<div class="body">
+    <div class="cashnav"><button class="btn" ${p<=lo?'disabled':''} onclick="openCash('${addM(p,-1)}')" aria-label="Önceki ay">‹</button><b>${pName(p)} kirası</b><button class="btn" ${p>=hi?'disabled':''} onclick="openCash('${addM(p,1)}')" aria-label="Sonraki ay">›</button></div>
+    <div class="sumbox cashsum"><div>Elden beklenen<b>${tl(sum('ex'))}</b></div><div>Elden alınan<b style="color:var(--grn)">${tl(sum('got'))}</b></div><div>Kalan<b style="color:${rem?'var(--red)':'var(--grn)'}">${tl(rem)}</b></div></div>
+    <div style="margin-top:10px">${L.length?L.map(x=>{const g=tag(x);
+      return `<div class="li cashli"><div class="m"><div class="n" onclick="openDetail('${x.t.id}')">${esc(x.t.name)}</div><div class="d">${esc(mulk(x.t))} · ${x.got?`${x.dates.map(fd).join(', ')} alındı`:`ödeme günü ${x.t.payDay||1}`}${!x.ex?' · normalde banka':x.t.bankShare?' · kalanı bankadan':''}</div></div>
+        <div class="ca"><b>${tl(x.rem&&!x.got?x.ex:x.got||x.ex)}</b>${x.rem&&x.got?`<div class="sm-mut">kalan ${tl(x.rem)}</div>`:''}<span class="tag ${g[1]}">${g[0]}</span></div>
+        ${ADMIN&&x.rem?`<button class="btn sm pri" onclick="openPayment('${x.t.id}','${p}');pFill(0,${x.rem})">Elden al</button>`:''}</div>`}).join(''):'<div class="empty">Bu ay elden ödeyen kiracı yok.</div>'}</div>
+    </div><footer><span class="sm-mut left">${y} yılında elden alınan: <b>${tl(yT)}</b></span><button class="btn" onclick="closeModal()">Kapat</button></footer>`);
+}
 /* ---------- KİRACILAR ---------- */
 function renderTenants(){
-  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp">🏭 Stopajlı işyeri · 🏠 Konut · 🏞️ Arsa</span><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
+  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp">🏭 Stopajlı işyeri · 🏠 Konut · 🏞️ Arsa</span><button class="btn cashx" onclick="openCash()">💵 Elden kiralar</button><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
 }
 /* Kiracı türü simgesi: arsa → arazi, stopajlı işyeri → fabrika, diğerleri → ev */
 function tIcon(t){const a=unitType(t)==='Arsa';const [i,l]=a?['🏞️','Arsa / arazi']:t.stopaj?['🏭','Stopajlı işyeri']:['🏠','Konut / stopajsız'];return `<span class="tic" title="${l}">${i}</span>`}
@@ -2716,8 +2746,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.17';
+const APP_VER='2.18';
 const APP_NOTES=[
+  ['2.18','24.12.2026',['Kiracılar → 💵 Elden kiralar: seçilen ayda elden alınan, beklenen ve kalan kiralar tek listede; "Elden al" ile ödeme hemen girilir','Özet Panel\'deki "Elden" tutarına dokununca da aynı liste açılır']],
   ['2.17','22.12.2026',['Dizüstü bilgisayarda Kiracılar tablosu yana kaydırmadan sığar','Telefonda Gecikmeler kart olarak görünür: borç, kaç gün, hangi aylar ve WhatsApp / Ödeme al düğmeleri','Telefonda Gelir Analizi kısaldı: her kiracının özeti görünür, ayrıntılar "Ayrıntılar" ile açılır','Telefonda ilçe düğmeleri parmakla daha rahat basılır']],
   ['2.16','22.12.2026',['Güvenlik güncellemesi: kontrat PDF görüntüleyicisindeki bilinen açık kapatıldı','Program kullandığı dış kütüphaneleri sabit sürümle ve doğrulayarak yükler; değiştirilmiş bir dosya çalıştırılmaz','Ayarlar → 🕘 Kayıt geçmişi: sunucu her kayıttan önce verilerin kopyasını saklar (son 30); yanlış bir değişiklik geri alınabilir']],
   ['2.15','22.12.2026',['Sol üstteki program simgesine (Kira Takip) dokununca her sayfadan Özet Panel\'e dönülür']],
