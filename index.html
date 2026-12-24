@@ -705,6 +705,7 @@ img.lockic{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto
 #tWrap .tbl td.mk{min-width:170px}#tWrap .tbl td .nm{min-width:130px}#pWrap .tbl td:first-child{min-width:220px}
 .cashnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:16px}.cashnav .btn{min-width:44px;min-height:40px;justify-content:center;font-size:18px}.cashnav .btn:disabled{opacity:.35}
 .sumbox.cashsum{grid-template-columns:repeat(3,minmax(0,1fr))}.cashli .ca{text-align:right;white-space:nowrap;margin-left:auto}.cashli .ca>b{display:block}.cashli .m{flex:1 1 0!important;min-width:0}.cashli .btn{margin-left:auto}@media(max-width:600px){.cashli{flex-wrap:wrap}.cashli .m{flex-basis:50%!important}}.cashli .ca .tag{margin-top:3px}
+.tkinds{display:inline-flex;flex-wrap:wrap;gap:6px}.tkinds .chip small{opacity:.75;font-weight:600;margin:0 3px 0 5px}@media(max-width:600px){.tkinds{flex:1 1 100%}}
 /* telefonda ilçe/filtre düğmeleri parmakla rahat basılsın */
 @media(max-width:600px){.chip{min-height:40px;padding:8px 14px;display:inline-flex;align-items:center}}
 /* dizüstü ekranlarda Kiracılar tablosu yana kaydırmadan sığsın */
@@ -937,7 +938,7 @@ const payIn=p=>{const t=TR(p.tenantId);if(!t)return false;const c=coOf(t);if(c==
 const coT=()=>S.tenants.filter(inCo).map(vt);
 const coName=(c=CO)=>{const x=COS.find(x=>x[0]===c)||COS[0];return x[1]+(x[3]?` (${x[3]})`:'')};
 const NOCASH=()=>CO==='bahcecik';   // Bahçecik'te elden tahsilat yok, hepsi banka
-function setCo(c){if(c===CO)return;CO=c;localStorage.setItem('kiraTakip.co',c);PF='';SIM=null;if(typeof F==='object'&&F)F.ilce='';render();window.scrollTo(0,0)}
+function setCo(c){if(c===CO)return;CO=c;localStorage.setItem('kiraTakip.co',c);PF='';SIM=null;if(typeof F==='object'&&F)F.ilce=F.tip='';render();window.scrollTo(0,0)}
 const active=()=>coT().filter(t=>t.status==='Aktif').sort((a,b)=>a.no-b.no);
 const allT=()=>coT().sort((a,b)=>(a.status==='Aktif'?0:1)-(b.status==='Aktif'?0:1)||a.no-b.no);
 function today(){const o=S.settings.todayOverride;if(o)return parseD(o);const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
@@ -1031,7 +1032,7 @@ function yearRange(){const Y=S.settings.year;return AYLAR.map((_,i)=>per(Y,i+1))
 
 /* ================== GÖRÜNÜMLER ================== */
 let VIEW='panel';
-const F={q:'',ilce:'',st:'Aktif',pm:'',pmeth:''};
+const F={q:'',ilce:'',st:'Aktif',pm:'',pmeth:'',tip:''};
 const VIEWS={
   panel:['📊','Özet Panel',renderPanel],
   tahsilat:['🗓️','Tahsilat Tablosu',renderGrid],
@@ -1498,13 +1499,21 @@ function openCash(p){
 }
 /* ---------- KİRACILAR ---------- */
 function renderTenants(){
-  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="legend-stp">🏭 Stopajlı işyeri · 🏠 Konut · 🏞️ Arsa</span><button class="btn cashx" onclick="openCash()">💵 Elden kiralar</button><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
+  return `<div class="toolbar">${filterBar('drawTenants')}<span class="sp"></span><span class="tkinds" id="tKinds" role="group" aria-label="Kiracı türü">${tKinds()}</span><button class="btn cashx" onclick="openCash()">💵 Elden kiralar</button><button class="btn xl" onclick="exportTenantsXlsx()">📊 Excel</button><button class="btn pri" onclick="openTenantForm()">＋ Yeni Kiracı</button></div><div class="scroll" id="tWrap">${tenantsTable()}</div>`;
 }
 /* Kiracı türü simgesi: arsa → arazi, stopajlı işyeri → fabrika, diğerleri → ev */
-function tIcon(t){const a=unitType(t)==='Arsa';const [i,l]=a?['🏞️','Arsa / arazi']:t.stopaj?['🏭','Stopajlı işyeri']:['🏠','Konut / stopajsız'];return `<span class="tic" title="${l}">${i}</span>`}
-function drawTenants(){vacIds();document.getElementById('tWrap').innerHTML=tenantsTable()}
+const TK={stp:['🏭','Stopajlı işyeri'],ev:['🏠','Konut'],arsa:['🏞️','Arsa']};
+const tKind=t=>unitType(t)==='Arsa'?'arsa':t.stopaj?'stp':'ev';
+function tIcon(t){const k=tKind(t);return `<span class="tic" title="${{arsa:'Arsa / arazi',stp:'Stopajlı işyeri',ev:'Konut / stopajsız'}[k]}">${TK[k][0]}</span>`}
+/* üstteki simgeler: basınca sadece o tür kiracılar listelenir, tekrar basınca hepsi gelir */
+const matchKind=t=>matchT(t)&&(!F.tip||tKind(t)===F.tip);
+function tKinds(){const l=allT().filter(matchT);
+  return Object.entries(TK).map(([k,[i,n]])=>{const g=l.filter(t=>tKind(t)===k),on=F.tip===k;if(!g.length&&!on)return '';
+    return `<button type="button" class="chip${on?' on':''}" aria-pressed="${on}" title="${on?'Tüm kiracıları göster':'Yalnızca bunları göster'}" onclick="setKind('${k}')">${i} ${k==='ev'&&g.some(t=>unitType(t)!=='Konut')?'Konut / diğer':n} <small>${g.length}</small>${on?' ✕':''}</button>`}).join('')}
+function setKind(k){F.tip=F.tip===k?'':k;drawTenants()}
+function drawTenants(){vacIds();const k=document.getElementById('tKinds');if(k)k.innerHTML=tKinds();document.getElementById('tWrap').innerHTML=tenantsTable()}
 function tenantsTable(){
-  const list=allT().filter(matchT);
+  const list=allT().filter(matchKind);
   const rows=list.map(t=>{const d=debtInfo(t),i=incInfo(t),c=contractInfo(t);
     const it=!i?'':i.st==='overdue'?'<span class="tag t-red">artış gecikti</span>':i.st==='thisMonth'?'<span class="tag t-amb">bu ay</span>':i.st==='nextMonth'?'<span class="tag t-blu">gelecek ay</span>':'';
     return `<tr class="click${t.stopaj?' stp':''}" onclick="openDetail('${t.id}')"><td class="c sm-mut">${t.no}</td><td><div class="nm">${tIcon(t)}${esc(t.name)}${t.stopaj?' <span class="tag t-stp">Stopaj</span>':''}${dvTag(t)}</div><div class="sm-mut">${esc(t.phone||'📵 telefon yok')}</div></td>
@@ -2452,10 +2461,10 @@ function exportGridXlsx(){
 }
 /* ---- Kiracılar ---- */
 function exportTenantsXlsx(){
-  const list=allT().filter(matchT);
+  const list=allT().filter(matchKind);
   const rows=list.map(t=>[t.no,t.name,t.phone,t.district,t.building,t.unit,unitType(t),+t.m2||null,perM2(t)||null,xDt(t.start),xDt(t.endDate),t.payDay,AYLAR[t.incMonth-1]||'',t.rent,t.bankShare,t.cashShare,t.deposit,t.stopaj?'Var':'—',debtInfo(t).debt,t.status,t.note]);
   const c=i=>rows.reduce((s,r)=>s+(+r[i]||0),0),m2T=c(7),rentM2=list.filter(t=>+t.m2&&t.status==='Aktif').reduce((s,t)=>s+(+t.rent||0),0),m2A=list.filter(t=>+t.m2&&t.status==='Aktif').reduce((s,t)=>s+(+t.m2||0),0);
-  const sub=`${list.length} kiracı${F.ilce?' · '+F.ilce:''}${F.st?' · '+(F.st==='__bos'?'Boş mülkler':F.st):''}`;
+  const sub=`${list.length} kiracı${F.ilce?' · '+F.ilce:''}${F.tip?' · '+TK[F.tip][1]:''}${F.st?' · '+(F.st==='__bos'?'Boş mülkler':F.st):''}`;
   const rows2=list.map(t=>[t.no,t.name,mulk(t),unitType(t),t.rooms||'',t.floor||'',+t.m2||null,perM2(t)||null,+t.dues||null,+t.dues?(t.duesBy||'Kiracı'):'',xDt(t.dask),t.phone||'',t.email||'',t.elec||'',t.water||'',t.gas||'',t.net||'',t.guarantor||'',t.guarantorPhone||'']);
   const dk=list.map(daskInfo);
   xlsx('Kiracilar',[{name:'Kiracılar',title:'Kiracı Listesi',sub,freeze:2,
@@ -2746,8 +2755,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.18';
+const APP_VER='2.19';
 const APP_NOTES=[
+  ['2.19','24.12.2026',['Kiracılar sayfasının üstündeki 🏭 Stopajlı işyeri, 🏠 Konut ve 🏞️ Arsa simgeleri artık düğme: basınca yalnızca o kiracılar listelenir, tekrar basınca hepsi gelir']],
   ['2.18','24.12.2026',['Kiracılar → 💵 Elden kiralar: seçilen ayda elden alınan, beklenen ve kalan kiralar tek listede; "Elden al" ile ödeme hemen girilir','Özet Panel\'deki "Elden" tutarına dokununca da aynı liste açılır']],
   ['2.17','22.12.2026',['Dizüstü bilgisayarda Kiracılar tablosu yana kaydırmadan sığar','Telefonda Gecikmeler kart olarak görünür: borç, kaç gün, hangi aylar ve WhatsApp / Ödeme al düğmeleri','Telefonda Gelir Analizi kısaldı: her kiracının özeti görünür, ayrıntılar "Ayrıntılar" ile açılır','Telefonda ilçe düğmeleri parmakla daha rahat basılır']],
   ['2.16','22.12.2026',['Güvenlik güncellemesi: kontrat PDF görüntüleyicisindeki bilinen açık kapatıldı','Program kullandığı dış kütüphaneleri sabit sürümle ve doğrulayarak yükler; değiştirilmiş bir dosya çalıştırılmaz','Ayarlar → 🕘 Kayıt geçmişi: sunucu her kayıttan önce verilerin kopyasını saklar (son 30); yanlış bir değişiklik geri alınabilir']],
