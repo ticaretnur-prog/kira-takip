@@ -748,20 +748,6 @@ html:not(.th-prem) .t-red{color:#b91c1c}
   body.navmore nav .more .md{display:none}
   body.navmore nav .more .mx{display:block}
 }
-/* Klasik görünümde Özet Panel ay kutusu: açık lavanta */
-html:not(.th-prem) .hero{background:#e2e0f6;color:var(--ink);box-shadow:inset 0 0 0 1px #cac6ea}
-html:not(.th-prem) :is(.hero-l,.hero-s,.hero-kh span){color:#40525f}
-html:not(.th-prem) .hero-leg{color:var(--ink)}
-html:not(.th-prem) .hero-leg .k-wait{background:#a9b8c6}
-html:not(.th-prem) .hero-track{background:#fff}
-html:not(.th-prem) .hero-track span{color:var(--ink)}
-html:not(.th-prem) .pmb{border-color:#cac6ea;background:#fff;color:var(--ink)}
-html:not(.th-prem) .pmb:hover:not(:disabled){background:#f3f2fb}
-html:not(.th-prem) .key{color:var(--ink);box-shadow:none}
-html:not(.th-prem) .key.k-paid{background:#bfe9d2}html:not(.th-prem) .key.k-paid b{color:#0a5a38}
-html:not(.th-prem) .key.k-late{background:#fbc9c2}html:not(.th-prem) .key.k-late b{color:#9c261c}
-html:not(.th-prem) .key.k-part{background:#fbdc9a}html:not(.th-prem) .key.k-part b{color:#7a4706}
-html:not(.th-prem) .key.k-wait{background:#fff}html:not(.th-prem) .key.k-wait b{color:#48596a}
 /* kart listesi: telefon ve tablette (tablette iki sütun) */
 @media(max-width:900px){
   #tWrap,#pWrap{border:0;background:none;max-height:none;overflow:visible;box-shadow:none}
@@ -2866,9 +2852,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.26';
+const APP_VER='2.27';
 const APP_NOTES=[
-  ['2.26','25.12.2026',['Özet Panel\'de aylık tahsilat kutusu artık açık lavanta renginde; kiracı kutucukları yumuşak yeşil ve kırmızı','"Bugün yapılacaklar" kutusu kaldırıldı, panel önceki düzenine döndü']],
+  ['2.27','25.12.2026',['Özet Panel önceki görünümüne ve rengine döndü']],
   ['2.23','24.12.2026',['Telefonda kiracı ve mülk kartlarındaki 📄 Kontrat düğmesi küçültüldü']],
   ['2.22','24.12.2026',['Excel kontratlar da (.xls ve .xlsx) yüklenebilir ve program içinde açılır; yazı ve tablolar görünür, aslı "İndir" ile alınır']],
   ['2.21','24.12.2026',['Telefonda Kiracılar ve Mülkler kartlarındaki 📄 kontrat etiketi artık düğme: dokununca kiracı kartına girmeden kontrat açılır']],
