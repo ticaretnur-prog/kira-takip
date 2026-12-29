@@ -751,10 +751,10 @@ html:not(.th-prem) .t-red{color:#b91c1c}
 }
 /* kart listesi: telefon ve tablette (tablette iki sütun) */
 @media(max-width:900px){
-  #tWrap,#pWrap{border:0;background:none;max-height:none;overflow:visible;box-shadow:none}
-  #tWrap>table,#pWrap>table,#pWrap>.pnote,.lateTbl{display:none}
+  #tWrap,#pWrap,#payWrap{border:0;background:none;max-height:none;overflow:visible;box-shadow:none}
+  #tWrap>table,#pWrap>table,#payWrap>table,#pWrap>.pnote,.lateTbl{display:none}
   .mcards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-  .mc-foot,.mcards>.empty{grid-column:1/-1}
+  .mc-foot,.mcards>.empty,.mc-more{grid-column:1/-1}.mc-more{justify-content:center;min-height:44px}
 }
 @media(max-width:600px){
   .mcards{grid-template-columns:1fr}
@@ -772,6 +772,11 @@ html:not(.th-prem) .t-red{color:#b91c1c}
   .top .actions .btn,.toolbar .btn,.toolbar select,.toolbar input{min-height:44px}
   .btn.sm{min-height:40px;padding:6px 12px}
   .mb footer .btn{min-height:44px}
+  .mb footer{position:sticky;bottom:0;z-index:3;background:inherit;border-radius:0 0 14px 14px;box-shadow:0 -4px 12px rgba(0,0,0,.07);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  html:not(.th-prem) .mb footer{bottom:-8px}.modal,.mb{scroll-padding-bottom:120px}
+  .mb footer.dtf .btn{flex:1 1 28%;justify-content:center;margin:0;padding-left:8px;padding-right:8px}
+  .mb footer.dtf :is(.wa,.pri){order:2;flex-basis:40%}
+  .mb footer.dtf .tag{display:none}
   body.v-kiracilar .top .actions .btn:not(.pri){display:none}
   .top .sub .yrx,.top .sub .sync:is([class="sync"],[class="sync "]){display:none}
 }
@@ -1083,7 +1088,7 @@ function dayList(d,p){
   showModal(`${hdr(`🗓️ ${d} ${AYLAR[+tp.slice(5,7)-1]}`)}<div class="body">${ts.length?ts.map(t=>{const s=cellSt(t,tp),o=paidO(t,tp),e=expected(t,tp),x=stT[s]||['—','t-gry'];
     return `<div class="li"><div class="m"><div class="n" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="d">${esc(mulk(t))} · ${tl(e)}${o.total&&o.total<e?` · ödenen ${tl(o.total)}`:''}</div></div><span class="tag ${x[1]}">${x[0]}</span>${ADMIN&&s!=='paid'?`<button class="btn sm pri" onclick="closeModal();openPayment('${t.id}','${tp}')">Ödeme al</button>`:''}</div>`}).join(''):'<div class="empty">Bu gün ödemesi olan kiracı yok.</div>'}</div>`)}
 function render(){
-  vacIds();
+  vacIds();const gw=document.getElementById('gridWrap'),keep=gw&&[gw.scrollLeft,gw.scrollTop];
   document.body.classList.toggle('nocash',NOCASH());
   document.body.className=document.body.className.replace(/\bv-\S+/g,'').trim()+' v-'+VIEW;
   document.getElementById('coTabs').innerHTML=COS.map(([k,n,ic])=>`<button class="${k===CO?'on':''}" onclick="setCo('${k}')"><span class="ci">${ic}</span><span class="cn">${n}${COS.find(c=>c[0]===k)[3]?`<i>(${COS.find(c=>c[0]===k)[3]})</i>`:''}</span><small>${S.tenants.filter(t=>(coOf(t)===k||coOf(t)==='ortak')&&t.status==='Aktif').length}</small></button>`).join('');
@@ -1102,6 +1107,7 @@ function render(){
   document.getElementById('title').textContent=VIEWS[VIEW][1];
   document.getElementById('subtitle').innerHTML=`<span class="cotag${CO?' b':''}">${COS.find(c=>c[0]===CO)[2]} ${coName()}</span> ${active().length} aktif kiracı<span class="yrx"> · Takip yılı ${Y}</span>${ADMIN?'':' · <span class="tag t-gry">salt okunur</span>'} · <span id="sync" class="sync">${UPD?'Son güncelleme: '+fdt(UPD.at)+(UPD.by?' · '+esc(UPD.by):''):''}</span>`;
   document.getElementById('view').innerHTML=(ADMIN&&!S.tenants.length?'<div class="banner amb">Sunucuda henüz veri yok. <a href="#" onclick="go(\'ayarlar\');return false">Ayarlar → Yedekten geri yükle</a> ile bilgisayarınızdaki programdan aldığınız yedeği yükleyin.</div>':'')+(S.tenants.length&&!coT().length?`<div class="banner">${esc(coName())} için henüz kiracı yok.${ADMIN?' <a href="#" onclick="openTenantForm();return false">＋ İlk kiracıyı ekleyin</a>':''}</div>`:'')+VIEWS[VIEW][2]();
+  if(VIEW==='tahsilat')gridSeat(keep);
   if(VIEW==='ayarlar'&&ADMIN)setTimeout(loadUsers);
 }
 
@@ -1457,6 +1463,10 @@ function renderGrid(){
   <div class="scroll" id="gridWrap">${gridTable()}</div>
   <div class="legend"><span><i class="c-paid"></i>Ödendi</span><span><i class="c-partial"></i>Kısmi ödeme</span><span><i class="c-wait"></i>Bu ay – vadesi gelmedi</span><span><i class="c-late"></i>Gecikti (ödenmedi)</span><span><i class="c-plate"></i>Gecikti (kısmi)</span><span><i class="c-na"></i>Sözleşme dışı</span><span>"banka eksik / elden eksik": banka + elden ödeyen kiracının gelmeyen kısmı</span><span>Hücreye tıklayarak ödeme girin / düzeltin.</span></div>`;
 }
+/* tablo bu ayı gösterecek kadar yana kayar; sayfa yeniden çizilince aynı yerde kalır */
+function gridSeat(keep){const w=document.getElementById('gridWrap');if(!w)return;
+  if(keep){w.scrollLeft=keep[0];w.scrollTop=keep[1];return}
+  const c=w.querySelector('td.c-cur');if(c)w.scrollLeft=Math.max(0,c.getBoundingClientRect().right-w.getBoundingClientRect().left-w.clientLeft-w.clientWidth+2+w.scrollLeft)}
 function drawGrid(){document.getElementById('gridWrap').innerHTML=gridTable()}
 function gridTable(){
   const ys=yearRange(),tp=perOf(today());
@@ -1778,7 +1788,10 @@ function renderInc(){
   const al=act.map(t=>({t,i:incInfo(t)})).filter(x=>x.i&&x.i.st!=='later').sort((a,b)=>a.i.P.localeCompare(b.i.P));
   let h='';
   h+=`<div class="banner ${isNaN(cap)?'amb':''}">${isNaN(cap)?'⚠ Yasal azami artış oranı girilmemiş. <a href="#" onclick="go(\'ayarlar\');return false">Ayarlar</a>\'dan güncel TÜFE (12 aylık ortalama) oranını girin; böylece sınırı aşan artışlar uyarı verir.':`Yasal azami artış oranı: <b>%${cap}</b> (TÜFE 12 aylık ortalama). Bu oranı aşan artışlar işaretlenir.`}</div>`;
-  h+=`<div class="card"><h3>⏳ Artış Zamanı Gelenler <span class="cnt">${al.length}</span></h3>${al.length?`<table class="tbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Artış Dönemi</th><th>Durum</th><th class="r">Güncel Kira</th><th class="r">${isNaN(cap)?'':'Azami yeni kira'}</th><th></th></tr></thead><tbody>
+  h+=`<div class="card"><h3>⏳ Artış Zamanı Gelenler <span class="cnt">${al.length}</span></h3>${al.length?`<div class="mcards">${al.map(({t,i})=>`<div class="mc" onclick="openDetail('${t.id}')"><div class="mc-h"><span class="nm">${esc(t.name)}</span><b class="mc-v">${tl(t.rent)}</b></div>
+     <div class="mc-s">${esc(mulk(t))}</div>
+     <div class="mc-t"><span class="tag ${i.st==='overdue'?'t-red':i.st==='thisMonth'?'t-amb':'t-blu'}">${pName(i.P)} · ${i.st==='overdue'?'artış girilmedi':i.st==='thisMonth'?'bu ay':i.left+' gün'}</span>${isNaN(cap)?'':`<span class="tag t-gry">en çok ${tl(t.rent*(1+cap/100))}</span>`}</div>
+     <div class="mc-t">${waBtn(t,msgInc(t,i.P),'Bildir')}${ADMIN?`<button type="button" class="btn sm pri" onclick="event.stopPropagation();openIncrease('${t.id}','${i.P}')">Artış yap</button>`:''}</div></div>`).join('')}</div><table class="tbl lateTbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Artış Dönemi</th><th>Durum</th><th class="r">Güncel Kira</th><th class="r">${isNaN(cap)?'':'Azami yeni kira'}</th><th></th></tr></thead><tbody>
     ${al.map(({t,i})=>`<tr><td class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${pName(i.P)}</td>
      <td>${i.st==='overdue'?'<span class="tag t-red">Gecikti – artış girilmedi</span>':i.st==='thisMonth'?'<span class="tag t-amb">Bu ay</span>':`<span class="tag t-blu">Gelecek ay · ${i.left} gün</span>`}</td>
      <td class="r">${tl(t.rent)}</td><td class="r">${isNaN(cap)?'':tl(t.rent*(1+cap/100))}</td>
@@ -1791,7 +1804,10 @@ function renderInc(){
       return `<div class="row" onclick="${dn||sp?`openDetail('${t.id}')`:`openIncrease('${t.id}','${P}')`}"><span>${esc(t.name)}</span>${st}</div>`}).join('')||'<div class="sm-mut">—</div>'}</div>`}).join('')}</div></div>`;
   // geçmiş
   const ch=S.changes.filter(c=>inCo(T(c.tenantId))).sort((a,b)=>b.date.localeCompare(a.date));
-  h+=`<div class="card"><h3>📜 Artış Geçmişi <span class="cnt">${ch.length}</span></h3><table class="tbl"><thead><tr><th>Tarih</th><th>Geçerli Dönem</th><th>Kiracı</th><th class="r">Eski Kira</th><th class="r">Yeni Kira</th><th class="r">Oran</th><th>Yasal Sınır</th><th>Not</th><th></th></tr></thead><tbody>
+  h+=`<div class="card"><h3>📜 Artış Geçmişi <span class="cnt">${ch.length}</span></h3><div class="mcards">${ch.map(c=>{const t=T(c.tenantId),r=c.old?(c.new/c.old-1)*100:0,over=!isNaN(cap)&&r>cap+0.0001;
+     return `<div class="mc"${t?` onclick="openDetail('${t.id}')"`:''}><div class="mc-h"><span class="nm">${esc(t?t.name:'(silinmiş)')}</span><b class="mc-v">${tl(c.new)}</b></div>
+     <div class="mc-s">${pName(c.from)} · eski kira ${tl(c.old)}${c.note?' · '+esc(c.note):''}</div>
+     <div class="mc-t"><span class="tag ${over?'t-red':'t-grn'}">%${r.toFixed(2)}${over?' · sınırı aşıyor':''}</span><span class="mc-s" style="margin:0">${fd(c.date)}</span>${ADMIN?`<button type="button" class="btn sm red mc-ctr" onclick="event.stopPropagation();delChange('${c.id}')">Sil</button>`:''}</div></div>`}).join('')||'<div class="empty">Kayıt yok.</div>'}</div><table class="tbl lateTbl"><thead><tr><th>Tarih</th><th>Geçerli Dönem</th><th>Kiracı</th><th class="r">Eski Kira</th><th class="r">Yeni Kira</th><th class="r">Oran</th><th>Yasal Sınır</th><th>Not</th><th></th></tr></thead><tbody>
    ${ch.map(c=>{const t=T(c.tenantId);const r=c.old?(c.new/c.old-1)*100:0;const over=!isNaN(cap)&&r>cap+0.0001;
      return `<tr><td>${fd(c.date)}</td><td>${pName(c.from)}</td><td class="nm">${esc(t?t.name:'(silinmiş)')}</td><td class="r">${tl(c.old)}</td><td class="r"><b>${tl(c.new)}</b></td><td class="r">%${r.toFixed(2)}</td>
      <td>${isNaN(cap)?'<span class="sm-mut">—</span>':over?'<span class="tag t-red">Sınırı aşıyor</span>':'<span class="tag t-grn">✓ Uygun</span>'}</td><td class="sm-mut">${esc(c.note||'')}</td><td><button class="btn sm red" onclick="delChange('${c.id}')">Sil</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Kayıt yok.</td></tr>'}</tbody></table></div>`;
@@ -1979,9 +1995,17 @@ function renderPays(){
   return `<div class="toolbar"><input type="search" placeholder="🔍 Kiracı ara…" value="${esc(F.q)}" oninput="F.q=this.value;drawPays()">
    <select onchange="F.pm=this.value;drawPays()"><option value="">${Y} – tüm aylar</option>${AYLAR.map((a,i)=>`<option value="${per(Y,i+1)}" ${F.pm===per(Y,i+1)?'selected':''}>${a}</option>`).join('')}</select>
    <select class="cashx" onchange="F.pmeth=this.value;drawPays()"><option value="">Banka + Elden</option><option ${F.pmeth==='Banka'?'selected':''}>Banka</option><option ${F.pmeth==='Elden'?'selected':''}>Elden</option></select>
-   <span class="sp"></span><button class="btn xl" onclick="exportPaysXlsx()">📊 Excel</button><button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="pWrap">${paysTable()}</div>`;
+   <span class="sp"></span><button class="btn xl" onclick="exportPaysXlsx()">📊 Excel</button><button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="payWrap">${paysTable()}</div>`;
 }
-function drawPays(){document.getElementById('pWrap').innerHTML=paysTable()}
+let PAYN=50;   // telefonda bir seferde gösterilen ödeme kartı sayısı
+function drawPays(){const w=document.getElementById('payWrap');if(w)w.innerHTML=paysTable()}
+function payCards(l,b,c){
+  if(!l.length)return '<div class="mcards"><div class="empty">Bu filtrede ödeme kaydı yok.</div></div>';
+  return `<div class="mcards"><div class="mc-foot">${l.length} kayıt · toplam <b>${tl(b+c)}</b> · Banka ${tl(b)}${c?` · Elden ${tl(c)}`:''}</div>${l.slice(0,PAYN).map(p=>{const t=T(p.tenantId);
+    return `<div class="mc"${t?` onclick="openDetail('${t.id}')"`:''}><div class="mc-h"><span class="nm">${esc(t?t.name:'(silinmiş)')}</span><b class="mc-v">${tl(p.amount)}</b></div>
+     <div class="mc-s">${t?esc(mulk(t))+' · ':''}${pName(p.period)}</div>
+     <div class="mc-t"><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${esc(p.method)}</span><span class="mc-s" style="margin:0">${fd(p.date)}${p.note?' · '+esc(p.note):''}</span>${ADMIN?`<button type="button" class="btn sm red mc-ctr" onclick="event.stopPropagation();delPay('${p.id}',true)">Sil</button>`:''}</div></div>`}).join('')}
+    ${l.length>PAYN?`<button type="button" class="btn mc-more" onclick="PAYN+=100;drawPays()">Daha fazla göster (${l.length-PAYN})</button>`:''}</div>`}
 function paysList(){
   const Y=String(S.settings.year);
   return S.payments.filter(p=>payIn(p)&&(F.pm?p.period===F.pm:p.period===DV?p.date.startsWith(Y):p.period.startsWith(Y))&&(!F.pmeth||p.method===F.pmeth)&&(!F.q||trLow((T(p.tenantId)||{}).name).includes(trLow(F.q))))
@@ -1989,7 +2013,7 @@ function paysList(){
 }
 function paysTable(){
   const l=paysList();const b=l.filter(p=>p.method!=='Elden').reduce((s,p)=>s+p.amount,0),c=l.filter(p=>p.method==='Elden').reduce((s,p)=>s+p.amount,0);
-  return `<table class="tbl"><thead><tr><th>Ödeme Tarihi</th><th>Kiracı</th><th>Mülk</th><th>Kira Dönemi</th><th>Şekil</th><th class="r">Tutar</th><th>Not</th><th></th></tr></thead><tbody>
+  return payCards(l,b,c)+`<table class="tbl"><thead><tr><th>Ödeme Tarihi</th><th>Kiracı</th><th>Mülk</th><th>Kira Dönemi</th><th>Şekil</th><th class="r">Tutar</th><th>Not</th><th></th></tr></thead><tbody>
   ${l.map(p=>{const t=T(p.tenantId)||{name:'(silinmiş)'};return `<tr><td>${fd(p.date)}</td><td class="nm">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${pName(p.period)}</td><td><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${p.method}</span></td><td class="r"><b>${tl(p.amount)}</b></td><td class="sm-mut">${esc(p.note||'')}</td><td><button class="btn sm red" onclick="delPay('${p.id}',true)">Sil</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Bu filtrede ödeme kaydı yok. Ödeme girmek için "₺ Ödeme Al" butonunu veya Tahsilat Tablosu\'ndaki hücreleri kullanın.</td></tr>'}
   </tbody><tfoot><tr><td colspan="5">${l.length} kayıt · Banka ${tl(b)} · Elden ${tl(c)}</td><td class="r">${tl(b+c)}</td><td colspan="2"></td></tr></tfoot></table>`;
 }
@@ -2019,6 +2043,16 @@ function renderSettings(){
 function showModal(html,wide){const m=document.getElementById('modal');document.getElementById('mbox').className='mb'+(wide?' wide':'');document.getElementById('mbox').innerHTML=html;m.classList.remove('hidden');const f=m.querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),30)}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+/* Telefonun geri tuşu: önce açık pencere ya da "Daha" menüsü kapanır, sonra Özet Panel'e dönülür, en son siteden çıkılır.
+   Her katman için tarayıcı geçmişine bir adım eklenir; ekrandan kapatılan katmanın artan adımı geri tuşunda kendiliğinden atlanır. */
+(()=>{const m=document.getElementById('modal');let n=(history.state&&history.state.kt)||0;
+  const mo=()=>!m.classList.contains('hidden'),nv=()=>document.body.classList.contains('navmore'),need=()=>(VIEW!=='panel'?1:0)+(mo()||nv()?1:0);
+  const sync=()=>{try{while(n<need())history.pushState({kt:n+1},''),n++}catch(e){}};
+  const ob=new MutationObserver(sync);ob.observe(m,{attributes:true,attributeFilter:['class']});ob.observe(document.body,{attributes:true,attributeFilter:['class']});
+  addEventListener('popstate',e=>{const k=(e.state&&e.state.kt)||0,back=k<n;n=k;if(!back)return;
+    if(k>=need()){history.back();return}
+    if(mo())closeModal();else if(nv())toggleMore(false);else go('panel')});
+})();
 const hdr=t=>`<header><h2>${t}</h2><button class="x no-print" onclick="closeModal()" aria-label="Kapat" title="Kapat">×</button></header>`;
 
 /* ---------- ÖDEME ---------- */
@@ -2441,7 +2475,7 @@ function openDetail(tid){
    <details class="dsec" ${PH()?'':'open'}><summary>📈 Kira Artış Geçmişi <span class="sm-mut" style="font-weight:400">· ${ch.length} kayıt</span></summary><div>${ch.length?`<table class="tbl" style="margin-top:6px"><thead><tr><th>Geçerli Dönem</th><th class="r">Eski</th><th class="r">Yeni</th><th class="r">Oran</th><th>Not</th></tr></thead><tbody>${ch.map(x=>`<tr><td>${pName(x.from)}</td><td class="r">${tl(x.old)}</td><td class="r"><b>${tl(x.new)}</b></td><td class="r">%${x.old?((x.new/x.old-1)*100).toFixed(2):'—'}</td><td class="sm-mut">${esc(x.note||'')}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Kayıtlı artış yok.</div>'}</div></details>
    <div class="sm-mut" style="margin-top:12px">Düzenleme tarihi: ${fd(today())}</div>
   </div>
-  <footer class="no-print"><button class="btn left" onclick="openTenantForm('${tid}')">✏ Düzenle</button>${d.debt?waBtn(t,msgLate(t,d),'WhatsApp hatırlat'):''}<button class="btn" onclick="window.print()">🖨 Yazdır</button><button class="btn" onclick="openIncrease('${tid}')">📈 Artış yap</button><button class="btn pri" onclick="openPayment('${tid}')">₺ Ödeme al</button></footer>`,true);
+  <footer class="no-print dtf"><button class="btn left" onclick="openTenantForm('${tid}')">✏ Düzenle</button>${d.debt?waBtn(t,msgLate(t,d),'WhatsApp hatırlat'):''}<button class="btn" onclick="window.print()">🖨 Yazdır</button><button class="btn" onclick="openIncrease('${tid}')">📈 Artış yap</button><button class="btn pri" onclick="openPayment('${tid}')">₺ Ödeme al</button></footer>`,true);
 }
 
 /* ================== DIŞA AKTARIM & YEDEK ================== */
@@ -2861,8 +2895,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.28';
+const APP_VER='2.29';
 const APP_NOTES=[
+  ['2.29','29.12.2026',['Telefonda boş görünen Ödeme Kayıtları düzeldi; ödemeler artık kart olarak listelenir','Tahsilat Tablosu bu ayı göstererek açılır, ödeme kaydedince aynı yerde kalır','Telefonda Kaydet ve Ödeme al düğmeleri pencerenin altında hep görünür','Telefonun geri tuşu önce açık pencereyi kapatır, sonra Özet Panel\'e döner','Telefonda Kira Artışları kart olarak görünür, "Artış yap" düğmesi ekranda']],
   ['2.28','28.12.2026',['Kiracılar sayfasının üstünde yeni düğme: 📅 2026 ödenmeyen. Basınca 2026 kirasının tamamını ödemeyen kiracılar ve toplam kalan borç görünür, tekrar basınca hepsi gelir']],
   ['2.27','25.12.2026',['Özet Panel önceki görünümüne ve rengine döndü']],
   ['2.23','24.12.2026',['Telefonda kiracı ve mülk kartlarındaki 📄 Kontrat düğmesi küçültüldü']],
