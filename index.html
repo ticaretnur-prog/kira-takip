@@ -780,6 +780,20 @@ html:not(.th-prem) .t-red{color:#b91c1c}
   body.v-kiracilar .top .actions .btn:not(.pri){display:none}
   .top .sub .yrx,.top .sub .sync:is([class="sync"],[class="sync "]){display:none}
 }
+/* --- ek kayıtlar: söz/not, gider, arıza, makbuz, tutanak, ekstre --- */
+.nmh{display:flex;flex-direction:column;margin-bottom:14px}.nmh b{font-size:17px}
+.eksec{padding-top:8px}.ekbtn{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ntx{white-space:pre-wrap;overflow-wrap:anywhere}
+.ektot{border-top:1px solid var(--line);margin-top:8px;padding-top:10px;color:var(--mut)}.ektot b{color:var(--ink)}
+.form [hidden]{display:none!important}.form label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13.5px;font-weight:500}.form label.chk input{width:18px;height:18px;flex:none}
+.mkimg{display:block;width:100%;aspect-ratio:1748/1240;border:1px solid var(--line);border-radius:8px;background:#fff}
+.hph{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.hph img{display:block;width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.hph.big{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.hph.big img{height:auto}
+.hsign{display:none;justify-content:space-around;text-align:center;margin-top:50px}@media print{.hsign{display:flex}.hph img{break-inside:avoid}}
+.bkc{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0}
+.bki{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding:12px 2px}.bki>input{width:20px;height:20px;margin:2px 0 0;flex:none}.bki .m{flex:1;min-width:0}.bki .d{font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+.bkh{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}.bkh b{font-size:15.5px}
+.bki select{width:100%;max-width:440px;margin:6px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+@media(max-width:600px){.mc .btn.sm.mc-ctr,.mc .mc-ctr~.btn.sm{min-height:40px}.bkc{grid-template-columns:minmax(0,1fr)}.bki select{font-size:16px;min-height:44px}.hph.big{grid-template-columns:1fr 1fr}}
 </style>
 <style id="proCss" media="not all">
 /* ================= PRO GÖRÜNÜM (Görünüm > Pro seçilince açılır) ================= */
@@ -1159,6 +1173,7 @@ const VIEWS={
   mulkler:['🏘️','Mülkler',renderProps],
   gecikme:['⏰','Gecikmeler',renderLate],
   odemeler:['🧾','Ödeme Kayıtları',renderPays],
+  gider:['💸','Giderler ve Arızalar',renderExp],
   artis:['📈','Kira Artışları',renderInc],
   stopaj:['🏛️','Stopaj / Beyanname',renderStopaj],
   analiz:['🎯','Gelir Analizi',renderAnalysis],
@@ -1172,10 +1187,11 @@ function goHome(){try{closeModal()}catch(e){}PF='';PM='';go('panel')}
 function toggleMore(on){document.body.classList.toggle('navmore',on===undefined?!document.body.classList.contains('navmore'):on)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMore(false)});
 const NAV_MAIN=['panel','tahsilat','kiracilar','gecikme'];
-const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',mulkler:'Mülkler',gecikme:'Gecikme',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
+const NAV_SHORT={panel:'Özet',tahsilat:'Tahsilat',kiracilar:'Kiracılar',mulkler:'Mülkler',gecikme:'Gecikme',artis:'Artışlar',analiz:'Analiz',odemeler:'Ödemeler',gider:'Giderler',stopaj:'Stopaj',projeksiyon:'Projeksiyon',ayarlar:'Ayarlar'};
 function keyTap(id,p){if(ADMIN)openPayment(id,p);else openDetail(id)}
 /* ================= PRO GÖRÜNÜM: çizgi simgeler + yeni Özet Panel ================= */
 const PI={
+  tool:'<path d="M20 7.200a4.800 4.800 0 0 1-6.600 5.300L7 19a2 2 0 0 1-2.900-2.900l6.500-6.400A4.800 4.800 0 0 1 16.200 3.400L13.500 6.200l1 2.700 2.700 1z"/>',bell:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',
   bar:'<path d="M4 20V11M10 20V4M16 20v-7M21 20H3"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-3.6 2.9-5.6 6.500-5.6s6.100 2 6.500 5.600M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c2 .7 3.200 2.500 3.500 5.200"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4 3.300-6 7.500-6s7 2 7.500 6"/>',home:'<path d="M3.500 11 12 4l8.500 7M5.500 9.500V20h13V9.500M10 20v-5.500h4V20"/>',
@@ -1197,7 +1213,7 @@ const PI={
   card:'<rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',map:'<path d="M3.500 6.500 9 4l6 2.500L20.500 4v13.500L15 20l-6-2.500L3.500 20zM9 4v13.500M15 6.500V20"/>',paint:'<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800h2c2 0 3-1.500 3-3.500 0-4.700-3.800-8.500-8.500-8.500z"/><path d="M8 11v.1M11 7.500v.1M15.500 8.500v.1"/>'
 };
 const pi=(n,c='')=>`<span class="pi i-${n} ${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${PI[n]||PI.file}</svg></span>`;
-const PMAP={'📊':'bar','🔑':'key','📄':'file','📈':'up','⬇':'dl','📅':'cal','🔍':'find','🏠':'home','⚠':'warn','👥':'users','⚖':'scale','📜':'file','📵':'nophone','🔮':'line','🏢':'bld','🔗':'link','🗓':'cal','✏':'pen','🏛':'bank','🎯':'target','🤝':'ok','🕘':'clock','💾':'save','🏭':'shop','💵':'cash','🏞':'land','👁':'eye','📐':'ruler','🎨':'paint','🎉':'star','📎':'clip','⏳':'clock','👤':'user','📋':'board','⬆':'ul','📥':'dl','📤':'ul','🔌':'warn','🖨':'print','🖼':'img','⚙':'gear','☰':'menu','🔴':'alert','🏘':'homes','⏰':'clock','🧾':'rcpt','🐢':'clock','📦':'box','🏪':'shop','📉':'down','🏆':'award','💳':'card','🗺':'map'};
+const PMAP={'💸':'cash','🔧':'tool','🔔':'bell','📝':'pen','🏦':'bank','📊':'bar','🔑':'key','📄':'file','📈':'up','⬇':'dl','📅':'cal','🔍':'find','🏠':'home','⚠':'warn','👥':'users','⚖':'scale','📜':'file','📵':'nophone','🔮':'line','🏢':'bld','🔗':'link','🗓':'cal','✏':'pen','🏛':'bank','🎯':'target','🤝':'ok','🕘':'clock','💾':'save','🏭':'shop','💵':'cash','🏞':'land','👁':'eye','📐':'ruler','🎨':'paint','🎉':'star','📎':'clip','⏳':'clock','👤':'user','📋':'board','⬆':'ul','📥':'dl','📤':'ul','🔌':'warn','🖨':'print','🖼':'img','⚙':'gear','☰':'menu','🔴':'alert','🏘':'homes','⏰':'clock','🧾':'rcpt','🐢':'clock','📦':'box','🏪':'shop','📉':'down','🏆':'award','💳':'card','🗺':'map'};
 const PRE=new RegExp('('+Object.keys(PMAP).join('|')+')\uFE0F?','gu');
 /* ekrana yazılan emojileri aynı aileden çizgi simgeye çevirir (seçim kutuları, notlar ve kontratlar hariç) */
 function proIcons(root){
@@ -1336,6 +1352,7 @@ function renderPanel(){
     if(s==='paid')cnt.paid++;else if(s==='late'||s==='plate')cnt.late++;else if(s==='partial')cnt.partial++;else cnt.wait++}
 
   let html=`<div class="chips"><span class="sm-mut">Portföy:</span><button class="chip ${PF?'':'on'}" onclick="PF='';render()">Tümü</button>${dists.map(d=>`<button class="chip ${PF===d?'on':''}" onclick="PF='${esc(d)}';render()">${esc(d)} <small>${coT().filter(t=>t.district===d&&t.status==='Aktif').length}</small></button>`).join('')}<button class="btn sm xl" style="margin-left:auto" onclick="exportPanelXlsx()">📊 Excel'e aktar</button></div>`;
+  html+=sozCard();
   // --- bu ay: kiracılar ödeme gününe göre, her biri durumuna göre renkli bir kutu
   const kcl={paid:'k-paid',partial:'k-part',late:'k-late',plate:'k-late',wait:'k-wait'};
   const kst={paid:'ödedi',partial:'kısmi ödedi',late:'gecikti',plate:'kısmi, gecikti',wait:'bekleniyor'};
@@ -1621,6 +1638,7 @@ function openProp(key){
    </div>
    ${c?`<b>Şu anki kiracı</b><div class="info" style="margin-top:6px">${it('Kiracı',p.act.map(t=>`<a href="#" onclick="openDetail('${t.id}');return false">${esc(t.name)}</a>`).join(', '))}${it('Telefon',esc(c.phone))}${it('Aylık kira',tl(p.rent))}${it('Kira / m²',p.pm2?tl(p.pm2):'')}${it('Sözleşme',fd(c.start)+(c.endDate?' – '+fd(c.endDate):''))}${it('Artış ayı',AYLAR[c.incMonth-1]||'')}${it('Depozito',tl(c.deposit))}${it('Kontrat',c.contract?`<a href="#" onclick="viewContract('${c.id}');return false">📄 Görüntüle</a>`:'yüklenmemiş')}</div>`
      :`<div class="banner amb" style="margin:6px 0 12px">🔑 Bu mülk ${p.since?fd(p.last.leftDate)+' tarihinden beri':''} boş. Son kiracı: <b>${esc(p.last.name)}</b>, son kira ${tl(p.last.rent)}.</div>`}
+   ${propEk(p)}
    <b>Kiracı geçmişi</b>
    <table class="tbl" style="margin-top:6px"><thead><tr><th>Kiracı</th><th>Başlangıç</th><th>Ayrılış</th><th class="r">Son kira</th></tr></thead><tbody>${hist}</tbody></table></div>
    <footer>${ADMIN?(c?`<button class="btn" onclick="openTenantForm('${c.id}')">✏️ Mülk bilgilerini düzenle</button><button class="btn pri" onclick="openDetail('${c.id}')">Kiracı kartı</button>`
@@ -1949,16 +1967,16 @@ function renderLate(){
    <div class="kpi"><div class="l">Borçlu kiracı</div><div class="v">${list.length}</div></div>
    <div class="kpi"><div class="l">1 aydan fazla geciken</div><div class="v">${list.filter(x=>x.d.months.length>1).length}</div></div>
    <div class="kpi"><div class="l">En uzun gecikme</div><div class="v">${list.length?Math.max(...list.map(x=>x.d.days))+' gün':'—'}</div></div></div>`;
-  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe) <button class="btn sm xl r" onclick="exportLateXlsx()">📊 Excel'e aktar</button></h3>${list.length?`<div class="mcards">${list.map(({t,d})=>{const ms=d.months,mt=ms.length<=3?ms.map(pShort).join(', '):`${pShort(ms[0])} – ${pShort(ms[ms.length-1])}`;
+  h+=`<div class="card"><h3>Gecikmiş Kiralar (büyükten küçüğe) ${ADMIN&&list.length?`<button class="btn sm pri r" onclick="openRemind()">🔔 Sırayla hatırlat</button>`:""}<button class="btn sm xl${ADMIN&&list.length?"":" r"}" onclick="exportLateXlsx()">📊 Excel'e aktar</button></h3>${list.length?`<div class="mcards">${list.map(({t,d})=>{const ms=d.months,mt=ms.length<=3?ms.map(pShort).join(', '):`${pShort(ms[0])} – ${pShort(ms[ms.length-1])}`;
      return `<div class="mc" onclick="openDetail('${t.id}')"><div class="mc-h"><span class="nm">${esc(t.name)}</span><b class="mc-v" style="color:var(--red)">${tl(d.debt)}</b></div>
       <div class="mc-s">${esc(mulk(t))}</div>
-      <div class="mc-t"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span><span class="tag t-gry">${ms.length} ay · ${mt}</span></div>
-      <div class="mc-t" style="margin-top:8px">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')}${ADMIN?` <button class="btn sm" onclick="event.stopPropagation();openPayment('${t.id}','${ms[0]}')">Ödeme al</button>`:''}</div></div>`}).join('')}
+      <div class="mc-t"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span><span class="tag t-gry">${ms.length} ay · ${mt}</span>${sozTag(t)}</div>
+      <div class="mc-t" style="margin-top:8px">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')}${ADMIN?` <button class="btn sm" onclick="event.stopPropagation();openPayment('${t.id}','${ms[0]}')">Ödeme al</button> <button class="btn sm" onclick="event.stopPropagation();openNote('${t.id}')">Söz gir</button>`:''}</div></div>`}).join('')}
      <div class="mc-foot">Toplam <b style="color:var(--red)">${tl(tot)}</b> · ${list.length} kiracı</div></div>
    <table class="tbl lateTbl"><thead><tr><th>Kiracı</th><th>Mülk</th><th>Telefon</th><th>Geciken Aylar</th><th class="c">Gecikme</th><th class="r">Borç</th><th></th></tr></thead><tbody>
-   ${list.map(({t,d})=>`<tr><td class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${esc(t.phone||'—')}</td>
+   ${list.map(({t,d})=>`<tr><td class="nm" style="cursor:pointer" onclick="openDetail('${t.id}')">${esc(t.name)} ${sozTag(t)}</td><td>${esc(mulk(t))}</td><td>${esc(t.phone||'—')}</td>
     <td>${d.months.map(p=>`<span class="tag t-red" style="margin:1px">${pShort(p)}</span>`).join('')}</td><td class="c"><span class="tag ${d.days>30?'t-red':'t-amb'}">${d.days} gün</span></td>
-    <td class="r" style="color:var(--red);font-weight:700">${tl(d.debt)}</td><td style="white-space:nowrap">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')} <button class="btn sm" onclick="openPayment('${t.id}','${d.months[0]}')">Ödeme al</button></td></tr>`).join('')}
+    <td class="r" style="color:var(--red);font-weight:700">${tl(d.debt)}</td><td style="white-space:nowrap">${waBtn(t,msgLate(t,d),'WhatsApp hatırlat')} <button class="btn sm" onclick="openPayment('${t.id}','${d.months[0]}')">Ödeme al</button>${ADMIN?` <button class="btn sm" onclick="openNote('${t.id}')">Söz gir</button>`:''}</td></tr>`).join('')}
    </tbody><tfoot><tr><td colspan="5">TOPLAM</td><td class="r" style="color:var(--red)">${tl(tot)}</td><td></td></tr></tfoot></table>`:'<div class="empty">✓ Şu an gecikmiş kira bulunmuyor.</div>'}</div>`;
   // yaklaşan vadeler (7 gün)
   const up=[];for(const t of active())for(const p of [perOf(td),addM(perOf(td),1)]){if(p<S.settings.trackStart)continue;const d=due(t,p),l=days(td,d);const e=expected(t,p);if(l>=0&&l<=7&&e>paidO(t,p).total)up.push({t,p,d,l,rem:e-paidO(t,p).total})}
@@ -2181,7 +2199,7 @@ function renderPays(){
   return `<div class="toolbar"><input type="search" placeholder="🔍 Kiracı ara…" value="${esc(F.q)}" oninput="F.q=this.value;drawPays()">
    <select onchange="F.pm=this.value;drawPays()"><option value="">${Y} – tüm aylar</option>${AYLAR.map((a,i)=>`<option value="${per(Y,i+1)}" ${F.pm===per(Y,i+1)?'selected':''}>${a}</option>`).join('')}</select>
    <select class="cashx" onchange="F.pmeth=this.value;drawPays()"><option value="">Banka + Elden</option><option ${F.pmeth==='Banka'?'selected':''}>Banka</option><option ${F.pmeth==='Elden'?'selected':''}>Elden</option></select>
-   <span class="sp"></span><button class="btn xl" onclick="exportPaysXlsx()">📊 Excel</button><button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="payWrap">${paysTable()}</div>`;
+   <span class="sp"></span><button class="btn xl" onclick="exportPaysXlsx()">📊 Excel</button>${ADMIN?`<button class="btn" onclick="openBank()">🏦 Ekstreden gir</button>`:""}<button class="btn pri" onclick="openPayment()">₺ Ödeme Al</button></div><div class="scroll" id="payWrap">${paysTable()}</div>`;
 }
 let PAYN=50;   // telefonda bir seferde gösterilen ödeme kartı sayısı
 function drawPays(){const w=document.getElementById('payWrap');if(w)w.innerHTML=paysTable()}
@@ -2190,7 +2208,7 @@ function payCards(l,b,c){
   return `<div class="mcards"><div class="mc-foot">${l.length} kayıt · toplam <b>${tl(b+c)}</b> · Banka ${tl(b)}${c?` · Elden ${tl(c)}`:''}</div>${l.slice(0,PAYN).map(p=>{const t=T(p.tenantId);
     return `<div class="mc"${t?` onclick="openDetail('${t.id}')"`:''}><div class="mc-h"><span class="nm">${esc(t?t.name:'(silinmiş)')}</span><b class="mc-v">${tl(p.amount)}</b></div>
      <div class="mc-s">${t?esc(mulk(t))+' · ':''}${pName(p.period)}</div>
-     <div class="mc-t"><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${esc(p.method)}</span><span class="mc-s" style="margin:0">${fd(p.date)}${p.note?' · '+esc(p.note):''}</span>${ADMIN?`<button type="button" class="btn sm red mc-ctr" onclick="event.stopPropagation();delPay('${p.id}',true)">Sil</button>`:''}</div></div>`}).join('')}
+     <div class="mc-t"><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${esc(p.method)}</span><span class="mc-s" style="margin:0">${fd(p.date)}${p.note?' · '+esc(p.note):''}</span>${ADMIN&&t?`<button type="button" class="btn sm mc-ctr" onclick="event.stopPropagation();openReceipt('${p.id}')">Makbuz</button>`:""}${ADMIN?`<button type="button" class="btn sm red${t?"":" mc-ctr"}" onclick="event.stopPropagation();delPay('${p.id}',true)">Sil</button>`:''}</div></div>`}).join('')}
     ${l.length>PAYN?`<button type="button" class="btn mc-more" onclick="PAYN+=100;drawPays()">Daha fazla göster (${l.length-PAYN})</button>`:''}</div>`}
 function paysList(){
   const Y=String(S.settings.year);
@@ -2200,7 +2218,7 @@ function paysList(){
 function paysTable(){
   const l=paysList();const b=l.filter(p=>p.method!=='Elden').reduce((s,p)=>s+p.amount,0),c=l.filter(p=>p.method==='Elden').reduce((s,p)=>s+p.amount,0);
   return payCards(l,b,c)+`<table class="tbl"><thead><tr><th>Ödeme Tarihi</th><th>Kiracı</th><th>Mülk</th><th>Kira Dönemi</th><th>Şekil</th><th class="r">Tutar</th><th>Not</th><th></th></tr></thead><tbody>
-  ${l.map(p=>{const t=T(p.tenantId)||{name:'(silinmiş)'};return `<tr><td>${fd(p.date)}</td><td class="nm">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${pName(p.period)}</td><td><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${p.method}</span></td><td class="r"><b>${tl(p.amount)}</b></td><td class="sm-mut">${esc(p.note||'')}</td><td><button class="btn sm red" onclick="delPay('${p.id}',true)">Sil</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Bu filtrede ödeme kaydı yok. Ödeme girmek için "₺ Ödeme Al" butonunu veya Tahsilat Tablosu\'ndaki hücreleri kullanın.</td></tr>'}
+  ${l.map(p=>{const t=T(p.tenantId)||{name:'(silinmiş)'};return `<tr><td>${fd(p.date)}</td><td class="nm">${esc(t.name)}</td><td>${esc(mulk(t))}</td><td>${pName(p.period)}</td><td><span class="tag ${p.method==='Elden'?'t-amb':'t-blu'}">${p.method}</span></td><td class="r"><b>${tl(p.amount)}</b></td><td class="sm-mut">${esc(p.note||'')}</td><td style="white-space:nowrap">${ADMIN&&t.id?`<button class="btn sm" onclick="openReceipt('${p.id}')">Makbuz</button> `:""}<button class="btn sm red" onclick="delPay('${p.id}',true)">Sil</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Bu filtrede ödeme kaydı yok. Ödeme girmek için "₺ Ödeme Al" butonunu veya Tahsilat Tablosu\'ndaki hücreleri kullanın.</td></tr>'}
   </tbody><tfoot><tr><td colspan="5">${l.length} kayıt · Banka ${tl(b)} · Elden ${tl(c)}</td><td class="r">${tl(b+c)}</td><td colspan="2"></td></tr></tfoot></table>`;
 }
 
@@ -2220,7 +2238,7 @@ function renderSettings(){
    <b>İlk kurulumda:</b> bilgisayarınızdaki Kira Takip programından (Ayarlar → Yedek al) indirdiğiniz yedek dosyasını buradan yükleyin; şifreli yedek de olur.</p>
    <div class="toolbar"><button class="btn pri" onclick="backup()">⬇ Yedek al (JSON)</button>
    <label class="btn">⬆ Yedekten geri yükle<input type="file" accept=".json" style="display:none" onchange="restore(this.files[0]);this.value=''"></label>
-   <span class="sm-mut">Son yedek: ${s.lastBackup?fd(s.lastBackup):'hiç'}</span></div></div>
+   <span class="sm-mut">Son yedek: ${s.lastBackup?fd(s.lastBackup):'hiç'}</span></div><div class="form" style="margin-top:12px"><label class="chk full"><input type="checkbox" ${abOn()?'checked':''} onchange="setAb(this.checked)">Bu cihazda 30 günde bir kendiliğinden yedek indir</label></div><p class="sm-mut">Programı açtığınızda son yedeğin üzerinden 30 gün geçmişse dosya İndirilenler klasörüne iner. Program kapalıyken yedek alınamaz.</p></div>
   <div class="card"><h3>📤 Excel'e Aktarım</h3><div class="toolbar"><button class="btn xl" onclick="exportPanelXlsx()">Özet panel</button><button class="btn xl" onclick="exportGridXlsx()">Tahsilat tablosu ${s.year}</button><button class="btn xl" onclick="exportPaysXlsx()">Ödeme kayıtları</button><button class="btn xl" onclick="exportTenantsXlsx()">Kiracı listesi</button><button class="btn xl" onclick="exportLateXlsx()">Gecikmeler</button><button class="btn xl" onclick="exportIncXlsx()">Kira artışları</button><button class="btn xl" onclick="exportStopajXlsx()">Stopaj ${s.year}</button><button class="btn xl" onclick="exportSimXlsx()">Projeksiyon ${s.year}</button></div>
    <p class="sm-mut">Biçimli Excel (.xlsx) dosyaları indirilir: başlıklı, renkli, toplamlı ve yazdırmaya hazır.</p></div>`;
 }
@@ -2273,18 +2291,18 @@ function openPayment(tid,p){
     <label class="full">Not<input id="pN" placeholder="isteğe bağlı (dekont no, açıklama…)"></label>
    </div>
    ${!sx&&sh&&t.cashShare?`<div class="sm-mut" style="margin-top:8px">Bu kiracının olağan dağılımı: Banka ${tl(t.bankShare)} + Elden ${tl(t.cashShare)}</div>`:''}
-   ${o.list.length?`<div style="margin-top:16px"><b style="font-size:13px">Bu döneme ait kayıtlı ödemeler</b><table class="tbl" style="margin-top:6px">${o.list.map(x=>`<tr><td>${fd(x.date)}</td><td><span class="tag ${x.method==='Elden'?'t-amb':'t-blu'}">${x.method}</span></td><td class="r"><b>${tl(x.amount)}</b></td><td class="sm-mut">${esc(x.note||'')}</td><td class="r"><button class="btn sm red" onclick="delPay('${x.id}')">Sil</button></td></tr>`).join('')}</table></div>`:''}
+   ${o.list.length?`<div style="margin-top:16px"><b style="font-size:13px">Bu döneme ait kayıtlı ödemeler</b><table class="tbl" style="margin-top:6px">${o.list.map(x=>`<tr><td>${fd(x.date)}</td><td><span class="tag ${x.method==='Elden'?'t-amb':'t-blu'}">${x.method}</span></td><td class="r"><b>${tl(x.amount)}</b></td><td class="sm-mut">${esc(x.note||'')}</td><td class="r" style="white-space:nowrap"><button class="btn sm" onclick="openReceipt('${x.id}')">Makbuz</button> <button class="btn sm red" onclick="delPay('${x.id}')">Sil</button></td></tr>`).join('')}</table></div>`:''}
    <div id="pErr"></div></div>
-   <footer><button class="btn left" onclick="openDetail('${t.id}')">Kiracı kartı</button><button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="savePayment('${t.id}')">Kaydet</button></footer>`);
+   <footer><button class="btn left" onclick="openDetail('${t.id}')">Kiracı kartı</button><button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn" onclick="savePayment('${t.id}',1)">Kaydet ve makbuz ver</button><button class="btn pri" onclick="savePayment('${t.id}')">Kaydet</button></footer>`);
 }
 function pFill(b,c){document.getElementById('pB').value=b?num(b):'';document.getElementById('pC').value=c?num(c):'';document.getElementById(b?'pB':'pC').focus()}
-function savePayment(tid){
+function savePayment(tid,mk){const n0=S.payments.length;
   const p=document.getElementById('pP').value,d=document.getElementById('pD').value,b=money(document.getElementById('pB').value),c=money(document.getElementById('pC').value),n=document.getElementById('pN').value.trim();
   if(b<0||c<0||b+c<=0){document.getElementById('pErr').innerHTML='<div class="err">Banka veya elden tutarından en az birini girin.</div>';return}
   if(!d){document.getElementById('pErr').innerHTML='<div class="err">Ödeme tarihini girin.</div>';return}
   if(b>0)S.payments.push({id:uid(),tenantId:tid,period:p,date:d,amount:b,method:'Banka',note:n});
   if(c>0)S.payments.push({id:uid(),tenantId:tid,period:p,date:d,amount:c,method:'Elden',note:n});
-  save();closeModal();render();toast(`${pName(p)} için ${tl(b+c)} ödeme kaydedildi`);
+  save();closeModal();render();toast(`${pName(p)} için ${tl(b+c)} ödeme kaydedildi`);if(mk)openReceipt(S.payments.slice(n0).map(x=>x.id));
 }
 function delPay(id,inList){if(!ADMIN)return;
   const p=S.payments.find(x=>x.id===id);if(!p)return;
@@ -2368,7 +2386,7 @@ function delTenant(tid){if(!ADMIN)return;
   const t=TR(tid);const n=S.payments.filter(p=>p.tenantId===tid).length;
   if(!confirm(`"${t.name}" ve ona ait ${n} ödeme kaydı kalıcı olarak silinsin mi?\n\nİpucu: Kiracı çıktıysa silmek yerine durumunu "Ayrıldı" yapmanız geçmiş kayıtları korur.`))return;
   if(t.contract&&SB)SB.storage.from(KB).remove([t.contract.path]).catch(()=>{});
-  S.tenants=S.tenants.filter(x=>x.id!==tid);S.payments=S.payments.filter(p=>p.tenantId!==tid);S.changes=S.changes.filter(c=>c.tenantId!==tid);
+  ekTemizle(tid);S.tenants=S.tenants.filter(x=>x.id!==tid);S.payments=S.payments.filter(p=>p.tenantId!==tid);S.changes=S.changes.filter(c=>c.tenantId!==tid);
   save();closeModal();render();toast('Kiracı silindi');
 }
 
@@ -2653,6 +2671,7 @@ function openDetail(tid){
    ${t._part?`<div class="banner">🔗 <b>Ortak kiracı</b> · toplam kira ${tl(t._fullRent)} = banka ${tl(t._raw.bankShare)} <span class="sm-mut">(Bahçecik İş Merkezi)</span> + elden ${tl(t._raw.cashShare)} <span class="sm-mut">(Ana Portföy)</span>. Bu ekranda <b>${t._part==='cash'?'elden':'banka'}</b> kısmı gösteriliyor.${!t.rent?' <b style="color:var(--red)">Bu firmaya düşen pay girilmemiş; Düzenle\'den banka / elden tutarlarını yazın.</b>':''}</div>`:''}
    ${contractBlock(t)}
    ${carryBlock(t)}
+   ${notesBlock(t)}${handBlock(t)}
    ${t.stopaj?`<div class="banner stp">🏛️ <b>Stopajlı işyeri</b> (%${stRate()}) · aylık net ${tl(t.rent)} → brüt ${tl(grossOf(t.rent))} · stopaj ${tl(stopOf(t.rent))} / ay</div>`:''}
    ${t.note?`<div class="banner">${esc(t.note)}</div>`:''}
    <details class="dsec" ${PH()?'':'open'}><summary>📅 ${Y} Aylık Döküm <span class="sm-mut" style="font-weight:400">· ödenen ${tl(tB+tC)} / ${tl(tE)}</span></summary>
@@ -2663,6 +2682,247 @@ function openDetail(tid){
   </div>
   <footer class="no-print dtf"><button class="btn left" onclick="openTenantForm('${tid}')">✏ Düzenle</button>${d.debt?waBtn(t,msgLate(t,d),'WhatsApp hatırlat'):''}<button class="btn" onclick="window.print()">🖨 Yazdır</button><button class="btn" onclick="openIncrease('${tid}')">📈 Artış yap</button><button class="btn pri" onclick="openPayment('${tid}')">₺ Ödeme al</button></footer>`,true);
 }
+
+/* ================== EK KAYITLAR: söz/not, gider, arıza, tutanak ==================
+   Hepsi aynı veri dosyasında durur: S.notes, S.expenses, S.issues, S.handovers. */
+const AR=k=>Array.isArray(S[k])?S[k]:(S[k]=[]);
+const gv=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const errIn=(id,m)=>{document.getElementById(id).innerHTML=`<div class="err">${m}</div>`};
+/* mülk bağlantısı: o mülkteki bir kiracı kaydına bağlanır; bina adı sonradan düzeltilse de kopmaz */
+const refOf=tid=>{const t=TR(tid);return t?{tid,key:pKey(t),lbl:mulk(t)}:null};
+const refKey=r=>{const t=r&&r.tid&&TR(r.tid);return t?pKey(t):(r&&r.key)||''};
+const refLbl=r=>{const t=r&&r.tid&&TR(r.tid);return t?mulk(t):(r&&r.lbl)||'Genel gider'};
+const propOpts=sel=>props().filter(p=>p.st!=='Takip dışı'||p.key===sel).map(p=>`<option value="${p.last.id}" ${p.key===sel?'selected':''}>${esc(p.building)}${p.unit?' / '+esc(p.unit):''}</option>`).join('');
+
+/* ---------- ÖDEME SÖZÜ & GÖRÜŞME NOTU ---------- */
+const paidSince=n=>S.payments.reduce((s,p)=>s+(p.tenantId===n.tenantId&&p.date>=n.date?p.amount:0),0)-(+n.base||0);
+function sozSt(n){if(n.done)return n.done;const got=paidSince(n),need=+n.amount||+n.debt||1;if(got>=need)return 'geldi';return parseD(n.due)<today()?'gecti':'bekle'}
+const openSoz=tid=>AR('notes').filter(n=>n.type==='soz'&&n.tenantId===tid&&['bekle','gecti'].includes(sozSt(n))).sort((a,b)=>b.due.localeCompare(a.due))[0];
+function sozLbl(n){const s=sozSt(n),l=days(today(),parseD(n.due));
+  return s==='geldi'?['t-grn','Sözünü tuttu']:s==='iptal'?['t-gry','Kapatıldı']:s==='gecti'?['t-red',`Söz ${-l} gün geçti`]:l===0?['t-amb','Söz bugün']:['t-blu',`Söz ${fd(n.due)}`]}
+const sozTag=t=>{const n=openSoz(t.id);if(!n)return '';const [c,x]=sozLbl(n);return `<span class="tag ${c}">${x}</span>`};
+function openNote(tid,type='soz',back){if(!ADMIN)return;const t=T(tid),d=debtInfo(t);
+  showModal(`${hdr(type==='soz'?'🤝 Ödeme sözü':'📝 Görüşme notu')}<div class="body"><div class="nmh"><b>${esc(t.name)}</b><span class="sm-mut">${esc(mulk(t))}${d.debt?` · borç ${tl(d.debt)}`:''}</span></div>
+   <div class="form">${type==='soz'?`<label>Ne zaman ödeyecek?<input type="date" id="nDue" value="${isoD(new Date(+today()+3*864e5))}" min="${isoD(today())}"></label>
+    <label>Ne kadar? (₺)<input id="nAmt" inputmode="decimal" value="${d.debt?num(d.debt):''}" placeholder="boş bırakılabilir"></label>`:''}
+    <label class="full">Not<textarea id="nTxt" rows="3" placeholder="${type==='soz'?'örn. Maaşını alınca yatıracak':'örn. Telefonda konuşuldu, kombi arızalı dedi'}"></textarea></label></div><div id="nErr"></div></div>
+   <footer><button class="btn" onclick="${back?`openDetail('${tid}')`:'closeModal()'}">Vazgeç</button><button class="btn pri" onclick="saveNote('${tid}','${type}',${!!back})">Kaydet</button></footer>`)}
+function saveNote(tid,type,back){const n={id:uid(),tenantId:tid,type,date:isoD(today()),text:gv('nTxt')};
+  if(type==='soz'){n.due=gv('nDue');if(!n.due)return errIn('nErr','Söz verdiği tarihi girin.');if(n.due<n.date)return errIn('nErr','Söz tarihi bugünden önce olamaz.');
+    n.amount=money(gv('nAmt'));n.debt=debtInfo(T(tid)).debt;n.base=0;n.base=paidSince(n)}
+  else if(!n.text)return errIn('nErr','Notu yazın.');
+  AR('notes').push(n);save();render();if(back)openDetail(tid);else closeModal();toast(type==='soz'?`Söz kaydedildi: ${fd(n.due)}`:'Not kaydedildi')}
+function endSoz(id,tid){if(!ADMIN)return;const n=AR('notes').find(x=>x.id===id);if(!n)return;n.done='iptal';save();render();if(tid)openDetail(tid);toast('Söz kapatıldı')}
+function delNote(id,tid){if(!ADMIN||!confirm('Bu kayıt silinsin mi?'))return;S.notes=AR('notes').filter(x=>x.id!==id);save();render();openDetail(tid)}
+function notesBlock(t){const l=AR('notes').filter(n=>n.tenantId===t.id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(!l.length&&!ADMIN)return '';
+  return `<details class="dsec" ${l.length&&!PH()||openSoz(t.id)?'open':''}><summary>🤝 Söz ve görüşme notları <span class="sm-mut" style="font-weight:400">· ${l.length} kayıt</span></summary><div class="eksec">
+   ${ADMIN?`<div class="ekbtn"><button class="btn sm" onclick="openNote('${t.id}','soz',1)">＋ Ödeme sözü</button><button class="btn sm" onclick="openNote('${t.id}','not',1)">＋ Görüşme notu</button></div>`:''}
+   ${l.slice(0,20).map(n=>{const s=n.type==='soz',[c,x]=s?sozLbl(n):['t-gry',n.type==='hat'?'Hatırlatma':'Not'];
+     return `<div class="li"><div class="m"><div class="d">${fd(n.date)}${s?` · ${fd(n.due)} için söz${n.amount?` · ${tl(n.amount)}`:''}`:''}</div>${n.text?`<div class="ntx">${esc(n.text)}</div>`:''}</div><span class="tag ${c}">${x}</span>${ADMIN?`${s&&['bekle','gecti'].includes(sozSt(n))?`<button class="btn sm" onclick="endSoz('${n.id}','${t.id}')">Kapat</button>`:''}<button class="btn sm red" onclick="delNote('${n.id}','${t.id}')">Sil</button>`:''}</div>`}).join('')||'<div class="empty">Henüz kayıt yok.</div>'}</div></details>`}
+/* Özet Panel: yalnızca günü gelen ya da geçen söz varsa görünür */
+function sozCard(){const l=AR('notes').filter(n=>n.type==='soz').map(n=>({n,t:T(n.tenantId),s:sozSt(n)})).filter(x=>x.t&&inCo(TR(x.t.id))&&(!PF||x.t.district===PF)&&(x.s==='gecti'||x.s==='bekle'&&days(today(),parseD(x.n.due))<=1)).sort((a,b)=>a.n.due.localeCompare(b.n.due));
+  if(!l.length)return '';
+  return `<div class="card"><h3>🤝 Günü gelen ödeme sözleri <span class="cnt">${l.length}</span></h3>${l.map(({n,t})=>{const [c,x]=sozLbl(n),a=+n.amount||+n.debt;
+    return `<div class="li"><div class="m"><div class="n" onclick="openDetail('${t.id}')">${esc(t.name)}</div><div class="d">${fd(n.due)} için söz verdi${a?` · ${tl(a)}`:''}${n.text?` · ${esc(n.text)}`:''}</div></div><span class="tag ${c}">${x}</span>${waBtn(t,msgSoz(t,n))}${ADMIN?`<button class="btn sm" onclick="openPayment('${t.id}')">Ödeme al</button><button class="btn sm" onclick="endSoz('${n.id}')">Kapat</button>`:''}</div>`}).join('')}</div>`}
+const msgSoz=(t,n)=>`Sayın ${t.name}, ${mulk(t)} kira ödemeniz için ${fd(n.due)} tarihini belirtmiştiniz. Ödemenizi rica eder, iyi günler dileriz.`;
+
+/* ---------- SIRAYLA HATIRLATMA ---------- */
+let RQ=null;
+function openRemind(){if(!ADMIN)return;const l=coT().map(t=>({t,d:debtInfo(t)})).filter(x=>x.d.debt>0).sort((a,b)=>b.d.debt-a.d.debt);
+  const soz=l.filter(x=>{const n=openSoz(x.t.id);return n&&sozSt(n)==='bekle'}),tel=l.filter(x=>!phoneWa(x.t.phone));
+  RQ={l:l.filter(x=>!soz.includes(x)&&!tel.includes(x)).map(x=>x.t.id),i:0,sent:0,soz:soz.length,tel:tel.length};drawRemind()}
+function drawRemind(){const n=RQ.l.length,sk=[RQ.soz&&`${RQ.soz} kiracı ödeme sözünün günü gelmediği için`,RQ.tel&&`${RQ.tel} kiracı telefonu olmadığı için`].filter(Boolean).join(', ');
+  if(RQ.i>=n)return showModal(`${hdr('🔔 Sırayla hatırlat')}<div class="body"><div class="empty">${n?`Liste bitti. ${RQ.sent} kiracı için WhatsApp açıldı.`:'Hatırlatılacak kiracı yok.'}</div>${sk?`<p class="sm-mut">${sk} listeye alınmadı.</p>`:''}</div><footer><button class="btn pri" onclick="closeModal()">Tamam</button></footer>`);
+  const t=T(RQ.l[RQ.i]),d=debtInfo(t);
+  showModal(`${hdr(`🔔 Sırayla hatırlat · ${RQ.i+1} / ${n}`)}<div class="body"><div class="nmh"><b>${esc(t.name)}</b><span class="sm-mut">${esc(mulk(t))} · ${tl(d.debt)} · ${d.days} gün gecikti</span></div>
+   <div class="form"><label class="full">Mesaj (değiştirebilirsiniz)<textarea id="rqM" rows="6">${esc(msgLate(t,d))}</textarea></label></div>${sk?`<p class="sm-mut">${sk} listeye alınmadı.</p>`:''}</div>
+   <footer><button class="btn left" onclick="RQ.i++;drawRemind()">Atla</button><button class="btn pri" onclick="sendRemind()">WhatsApp'ta aç, sıradakine geç</button></footer>`)}
+function sendRemind(){const t=T(RQ.l[RQ.i]);window.open(waLink(t,gv('rqM')),'_blank','noopener');
+  AR('notes').push({id:uid(),tenantId:t.id,type:'hat',date:isoD(today()),text:'WhatsApp hatırlatması açıldı'});RQ.sent++;RQ.i++;save();drawRemind()}
+
+/* ---------- GİDERLER, ARIZALAR, NET KAZANÇ ---------- */
+const GCAT=['Tamirat','Aidat','Emlak vergisi','DASK / sigorta','Avukat / noter','Emlakçı','Fatura','Diğer'];
+const GF={cat:'',q:'',nall:false,eall:false};
+const expY=()=>AR('expenses').filter(e=>(e.co||'')===CO&&e.date.startsWith(String(S.settings.year))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+const issC=()=>AR('issues').filter(i=>(i.co||'')===CO).sort((a,b)=>(a.st==='Açık'?0:1)-(b.st==='Açık'?0:1)||b.date.localeCompare(a.date));
+function netRows(){const ys=yearRange(),g={};for(const e of expY()){const k=refKey(e.ref);g[k]=(g[k]||0)+e.amount}
+  const r=props().map(p=>{const inc=p.ts.reduce((s,t)=>s+ys.reduce((x,q)=>x+paidO(t,q).total,0),0),ex=g[p.key]||0;delete g[p.key];return {lbl:mulk(p.last),key:p.key,inc,ex,net:inc-ex,m2:p.m2,st:p.st}}).filter(x=>x.st!=='Takip dışı'||x.inc||x.ex).sort((a,b)=>b.net-a.net);
+  const rest=Object.values(g).reduce((a,b)=>a+b,0);if(rest)r.push({lbl:'Genel giderler (mülke bağlı değil)',key:'',inc:0,ex:rest,net:-rest});return r}
+function renderExp(){const Y=S.settings.year,E=expY(),I=issC(),N=netRows(),tE=E.reduce((s,e)=>s+e.amount,0),tI=N.reduce((s,x)=>s+x.inc,0),op=I.filter(i=>i.st==='Açık');
+  const cats=GCAT.map(c=>[c,E.filter(e=>e.cat===c).reduce((s,e)=>s+e.amount,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+  return `<div class="kpis"><div class="kpi good"><div class="l">${Y} tahsil edilen kira</div><div class="v">${tl(tI)}</div></div><div class="kpi"><div class="l">${Y} gider</div><div class="v">${tl(tE)}</div><div class="s">${E.length} kayıt</div></div>
+    <div class="kpi ${tI-tE<0?'bad':'good'}"><div class="l">Net kazanç</div><div class="v">${tl(tI-tE)}</div><div class="s">${tI?`giderler kiranın ${pct(tE,tI).replace('.',',')} kadarı`:'henüz tahsilat yok'}</div></div>
+    <div class="kpi ${op.length?'bad':''}"><div class="l">Açık arıza</div><div class="v">${op.length}</div></div></div>
+   <div class="toolbar">${ADMIN?`<button class="btn pri" onclick="openExp()">＋ Gider ekle</button><button class="btn" onclick="openIssue()">＋ Arıza kaydı</button>`:''}<span class="sp"></span><button class="btn xl" onclick="exportExpXlsx()">📊 Excel</button></div>
+   ${I.length?`<div class="card"><h3>🔧 Arızalar <span class="cnt">${op.length}</span></h3>${I.slice(0,op.length+5).map(i=>`<div class="li"><div class="m"><div class="n" ${ADMIN?`onclick="openIssue('${i.id}')"`:''}>${esc(i.title)}</div><div class="d">${esc(refLbl(i.ref))} · ${fd(i.date)}${i.who?` · ${esc(i.who)}`:''}${i.st!=='Açık'?` · bitti ${fd(i.doneDate)}`:''}</div></div>${i.cost?`<div class="a">${tl(i.cost)}</div>`:''}<span class="tag ${i.st==='Açık'?'t-red':'t-grn'}">${i.st==='Açık'?`Açık · ${Math.max(0,days(parseD(i.date),today()))} gün`:'Yapıldı'}</span>${ADMIN&&i.st==='Açık'?`<button class="btn sm" onclick="openIssue('${i.id}',1)">Bitti</button>`:''}</div>`).join('')}</div>`:''}
+   <div class="grid2"><div class="card"><h3>💸 Giderler – ${Y}</h3>${E.length?`<div class="toolbar"><input type="search" placeholder="Mülk veya not ara…" value="${esc(GF.q)}" oninput="GF.q=this.value;drawExp()"><select onchange="GF.cat=this.value;drawExp()"><option value="">Tüm türler</option>${cats.map(c=>`<option ${GF.cat===c[0]?'selected':''}>${c[0]}</option>`).join('')}</select></div>`:''}<div id="expL">${expList()}</div></div>
+    <div class="card"><h3>🏘️ Mülk bazında net kazanç – ${Y}</h3>${N.length?(GF.nall?N:N.slice(0,10)).map(x=>`<div class="li"><div class="m"><div class="n" ${x.key?`onclick="openProp(decodeURIComponent('${enc(x.key)}'))"`:''}>${esc(x.lbl)}</div><div class="d">Kira ${tl(x.inc)} · gider ${tl(x.ex)}</div></div><div class="a" style="color:${x.net<0?'var(--red)':'inherit'}">${tl(x.net)}</div></div>`).join('')+(N.length>10?`<button class="btn sm" style="margin-top:10px" onclick="GF.nall=!GF.nall;render()">${GF.nall?'Daha az göster':`Tümünü göster (${N.length})`}</button>`:''):'<div class="empty">Mülk yok.</div>'}</div></div>
+   ${cats.length?`<div class="card"><h3>📊 Gider türleri</h3>${cats.map(([c,v])=>`<div class="aging"><div class="an">${c}</div><div style="flex:1">${pbar(v,cats[0][1])}</div><div class="aa">${tl(v)}</div></div>`).join('')}</div>`:''}
+   <p class="sm-mut">Net kazanç = ${Y} dönemlerine yazılan kira ödemeleri − ${Y} tarihli giderler. Gelir vergisi bu hesaba dahil değildir; hangi giderin beyannamede düşülebileceğini muhasebecinize sorun.</p>`}
+function expList(){const q=trLow(GF.q),l=expY().filter(e=>(!GF.cat||e.cat===GF.cat)&&(!q||trLow([refLbl(e.ref),e.cat,e.note].join(' ')).includes(q)));
+  if(!l.length)return `<div class="empty">${GF.q||GF.cat?'Bu filtrede gider yok.':'Henüz gider girilmedi.'}</div>`;
+  return (GF.eall?l:l.slice(0,12)).map(e=>`<div class="li"><div class="m"><div class="n" ${ADMIN?`onclick="openExp('${e.id}')"`:''}>${esc(refLbl(e.ref))}</div><div class="d">${fd(e.date)}${e.note?` · ${esc(e.note)}`:''}</div></div><span class="tag t-gry">${esc(e.cat)}</span><div class="a">${tl(e.amount)}</div></div>`).join('')+(l.length>12&&!GF.eall?`<button class="btn sm" style="margin-top:10px" onclick="GF.eall=true;drawExp()">Tümünü göster (${l.length})</button>`:'')+`<div class="ektot">${l.length} kayıt · toplam <b>${tl(l.reduce((s,e)=>s+e.amount,0))}</b></div>`}
+function drawExp(){const w=document.getElementById('expL');if(w)w.innerHTML=expList()}
+function openExp(id,tid){if(!ADMIN)return;const e=id?AR('expenses').find(x=>x.id===id):null,k=e?refKey(e.ref):tid?pKey(TR(tid)):'';
+  showModal(`${hdr(e?'💸 Gideri düzenle':'💸 Gider ekle')}<div class="body"><div class="form">
+   <label class="full">Mülk<select id="xP"><option value="">Genel gider (mülke bağlı değil)</option>${propOpts(k)}</select></label>
+   <label>Tür<select id="xC">${GCAT.map(c=>`<option ${e&&e.cat===c?'selected':''}>${c}</option>`).join('')}</select></label><label>Tarih<input type="date" id="xD" value="${e?e.date:isoD(today())}"></label>
+   <label>Tutar (₺)<input id="xA" inputmode="decimal" value="${e?String(e.amount).replace('.',','):''}" ${e?'':'autofocus'}></label><label>Not<input id="xN" value="${esc(e?e.note:'')}" placeholder="örn. kombi parçası, fatura no"></label></div><div id="xErr"></div></div>
+   <footer>${e?`<button class="btn red left" onclick="delExp('${e.id}')">Sil</button>`:''}<button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="saveExp('${id||''}')">Kaydet</button></footer>`)}
+function saveExp(id){const a=money(gv('xA')),d=gv('xD');if(!(a>0))return errIn('xErr','Tutarı girin.');if(!d)return errIn('xErr','Tarihi girin.');
+  const v={ref:refOf(gv('xP')),cat:gv('xC'),date:d,amount:a,note:gv('xN')},e=id&&AR('expenses').find(x=>x.id===id);
+  if(e){Object.assign(e,v);const i=e.issueId&&AR('issues').find(x=>x.id===e.issueId);if(i)i.cost=a}else AR('expenses').push({id:uid(),co:CO,...v});
+  save();closeModal();render();toast(d.startsWith(String(S.settings.year))?'Gider kaydedildi':`Gider ${d.slice(0,4)} yılına kaydedildi`)}
+function delExp(id){if(!confirm('Bu gider silinsin mi?'))return;const e=AR('expenses').find(x=>x.id===id),i=e&&e.issueId&&AR('issues').find(x=>x.id===e.issueId);if(i)i.cost=0;S.expenses=AR('expenses').filter(x=>x.id!==id);save();closeModal();render();toast('Gider silindi')}
+function openIssue(id,fin,tid){if(!ADMIN)return;const i=id?AR('issues').find(x=>x.id===id):null,done=fin||i&&i.st!=='Açık',k=i?refKey(i.ref):tid?pKey(TR(tid)):'';
+  showModal(`${hdr(i?'🔧 Arıza kaydı':'🔧 Yeni arıza')}<div class="body"><div class="form">
+   <label class="full">Mülk<select id="aP"><option value="">Seçin</option>${propOpts(k)}</select></label>
+   <label class="full">Ne bozuldu?<input id="aT" value="${esc(i?i.title:'')}" placeholder="örn. Kombi su akıtıyor" ${i?'':'autofocus'}></label>
+   <label>Bildirildiği tarih<input type="date" id="aD" value="${i?i.date:isoD(today())}"></label><label>Usta / firma<input id="aW" value="${esc(i?i.who:'')}" placeholder="ad ve telefon"></label>
+   <label class="full">Durum<select id="aS" onchange="document.getElementById('aF').hidden=this.value==='Açık'"><option ${done?'':'selected'}>Açık</option><option ${done?'selected':''}>Yapıldı</option></select></label>
+   <div class="full form" id="aF" ${done?'':'hidden'}><label>Bittiği tarih<input type="date" id="aB" value="${i&&i.doneDate||isoD(today())}"></label><label>Tutar (₺)<input id="aC" inputmode="decimal" value="${i&&i.cost?String(i.cost).replace('.',','):''}" placeholder="0"></label><div class="full sm-mut">Tutar yazarsanız Giderler'e "Tamirat" olarak kendiliğinden eklenir.</div></div></div><div id="aErr"></div></div>
+   <footer>${i?`<button class="btn red left" onclick="delIssue('${i.id}')">Sil</button>`:''}<button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" onclick="saveIssue('${id||''}')">Kaydet</button></footer>`)}
+function saveIssue(id){const ref=refOf(gv('aP')),title=gv('aT'),st=gv('aS'),fin=st==='Yapıldı';if(!ref)return errIn('aErr','Mülkü seçin.');if(!title)return errIn('aErr','Ne bozulduğunu yazın.');if(!gv('aD'))return errIn('aErr','Tarihi girin.');
+  let i=id&&AR('issues').find(x=>x.id===id);if(!i){i={id:uid(),co:CO};AR('issues').push(i)}
+  Object.assign(i,{ref,title,date:gv('aD'),who:gv('aW'),st,doneDate:fin?gv('aB')||isoD(today()):'',cost:fin?money(gv('aC')):0});
+  const e=AR('expenses').find(x=>x.issueId===i.id);
+  if(i.cost>0){const v={ref,cat:e?e.cat:'Tamirat',date:i.doneDate,amount:i.cost,note:title+(i.who?` (${i.who})`:'')};if(e)Object.assign(e,v);else AR('expenses').push({id:uid(),co:i.co||'',issueId:i.id,...v})}else if(e)S.expenses=S.expenses.filter(x=>x!==e);
+  save();closeModal();render();toast(i.cost>0?'Kaydedildi, tutar giderlere eklendi':'Arıza kaydedildi')}
+function delIssue(id){const e=AR('expenses').find(x=>x.issueId===id);if(!confirm(`Arıza kaydı silinsin mi?${e?' Giderlerdeki tutarı kalır.':''}`))return;if(e)delete e.issueId;S.issues=AR('issues').filter(x=>x.id!==id);save();closeModal();render();toast('Arıza kaydı silindi')}
+function exportExpXlsx(){const Y=S.settings.year,E=expY(),N=netRows(),s=(l,f)=>l.reduce((a,x)=>a+f(x),0);
+  xlsx(`Giderler_${Y}`,[{name:'Giderler',title:`Giderler – ${Y}`,sub:`${E.length} kayıt`,cols:[{h:'Tarih',w:13,t:'d'},{h:'Mülk',w:38},{h:'Tür',w:18},{h:'Tutar',w:16,t:'m2'},{h:'Not',w:44,wrap:true}],rows:E.map(e=>[xDt(e.date),refLbl(e.ref),e.cat,e.amount,e.note]),total:['TOPLAM','','',s(E,e=>e.amount),'']},
+   {name:'Net kazanç',title:`Mülk Bazında Net Kazanç – ${Y}`,sub:'Tahsil edilen kira − gider (gelir vergisi hariç)',cols:[{h:'Mülk',w:42},{h:'Tahsil edilen kira',w:20,t:'m'},{h:'Gider',w:16,t:'m'},{h:'Net',w:18,t:'m'}],rows:N.map(x=>[x.lbl,x.inc,x.ex,x.net]),total:['TOPLAM',s(N,x=>x.inc),s(N,x=>x.ex),s(N,x=>x.net)]}])}
+
+/* mülk kartındaki bölüm */
+function propEk(p){const y=String(S.settings.year),E=AR('expenses').filter(e=>refKey(e.ref)===p.key).sort((a,b)=>b.date.localeCompare(a.date)),I=AR('issues').filter(i=>refKey(i.ref)===p.key).sort((a,b)=>b.date.localeCompare(a.date)),s=E.filter(e=>e.date.startsWith(y)).reduce((a,e)=>a+e.amount,0);
+  if(!E.length&&!I.length&&!ADMIN)return '';
+  return `<div class="eksec"><b>Gider ve arızalar</b> <span class="sm-mut">${y} gideri ${tl(s)}</span>${ADMIN?`<div class="ekbtn" style="margin-top:8px"><button class="btn sm" onclick="openExp('','${p.last.id}')">＋ Gider ekle</button><button class="btn sm" onclick="openIssue('',0,'${p.last.id}')">＋ Arıza kaydı</button></div>`:''}
+   ${I.slice(0,5).map(i=>`<div class="li"><div class="m"><div class="n" ${ADMIN?`onclick="openIssue('${i.id}')"`:''}>${esc(i.title)}</div><div class="d">${fd(i.date)}${i.who?` · ${esc(i.who)}`:''}</div></div><span class="tag ${i.st==='Açık'?'t-red':'t-grn'}">${i.st}</span></div>`).join('')}${E.slice(0,8).map(e=>`<div class="li"><div class="m"><div class="n" ${ADMIN?`onclick="openExp('${e.id}')"`:''}>${esc(e.cat)}</div><div class="d">${fd(e.date)}${e.note?` · ${esc(e.note)}`:''}</div></div><div class="a">${tl(e.amount)}</div></div>`).join('')}</div>`}
+
+/* ---------- MAKBUZ (PDF) ---------- */
+function yaziyla(n){n=Math.round(n*100)/100;const B=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz'],O=['','on','yirmi','otuz','kırk','elli','altmış','yetmiş','seksen','doksan'];
+  const u=x=>{const h=Math.floor(x/100);return (h?(h>1?B[h]:'')+'yüz':'')+O[Math.floor(x/10)%10]+B[x%10]};
+  const w=x=>{if(!x)return 'sıfır';let r='';for(const [d,k] of [[1e9,'milyar'],[1e6,'milyon'],[1e3,'bin'],[1,'']]){const v=Math.floor(x/d);x%=d;if(v)r+=(d===1e3&&v===1?'':u(v))+k}return r};
+  const l=Math.floor(n),k=Math.round((n-l)*100);return `${w(l)} Türk lirası${k?` ${w(k)} kuruş`:''}`}
+let MKB=null;
+async function openReceipt(ids){if(!ADMIN)return;ids=[].concat(ids);const ps=ids.map(i=>S.payments.find(p=>p.id===i)).filter(Boolean);if(!ps.length)return;
+  if(!ps[0].mk){const y=String(today().getFullYear()),n=Math.max(0,...S.payments.map(p=>p.mk&&p.mk.startsWith(y)?+p.mk.slice(5):0))+1;for(const p of ps)p.mk=`${y}-${String(n).padStart(4,'0')}`;save()}
+  MKB={ps,no:ps[0].mk};const t=T(ps[0].tenantId),tot=ps.reduce((s,p)=>s+p.amount,0),wl=waLink(t,`Sayın ${t.name}, ${mulk(t)} için ${pName(ps[0].period)} kira ödemeniz (${tl(tot)}) ${fd(ps[0].date)} tarihinde alınmıştır. Makbuz no: ${MKB.no}. Teşekkür ederiz.`);
+  showModal(`${hdr('🧾 Makbuz '+MKB.no)}<div class="body"><img id="mkI" class="mkimg" alt="Makbuz önizlemesi"><div class="form" style="margin-top:14px"><label class="full">Teslim alan (makbuzda görünür)<input id="mkB" value="${esc(S.settings.receiptBy||'')}" placeholder="adınız soyadınız" onchange="S.settings.receiptBy=this.value.trim();save();drawReceipt()"></label></div>
+   <p class="sm-mut">Telefonda <b>Paylaş</b> deyip WhatsApp'ı seçin; PDF eklenmiş gelir. Bilgisayarda PDF'i indirip WhatsApp sohbetine sürükleyin.</p></div>
+   <footer>${wl?`<a class="btn wa left" href="${wl}" target="_blank" rel="noopener">Yalnız mesaj gönder</a>`:''}<button class="btn" onclick="saveReceipt()">⬇ PDF indir</button><button class="btn pri" id="mkS" onclick="shareReceipt()" hidden>Paylaş</button></footer>`);
+  await drawReceipt()}
+async function drawReceipt(){const {ps,no}=MKB,t=T(ps[0].tenantId),tot=ps.reduce((s,p)=>s+p.amount,0);try{await document.fonts.load('600 40px Onest');await document.fonts.load('400 30px Onest')}catch(e){}
+  const c=document.createElement('canvas'),W=c.width=1748,H=c.height=1240,x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0f2a3d';x.fillRect(0,0,W,190);
+  const f=(s,w=400)=>x.font=`${w} ${s}px Onest, Arial, sans-serif`,fit=(s,w,max,sz)=>{do f(sz,w);while(x.measureText(s).width>max&&--sz>18)};
+  x.textBaseline='middle';x.fillStyle='#fff';f(58,600);x.fillText('Kira Tahsilat Makbuzu',80,95);x.textAlign='right';f(32);x.fillText(`No: ${no}`,W-80,72);x.fillText(`Tarih: ${fd(ps[0].date)}`,W-80,122);x.textAlign='left';
+  const way=['Banka','Elden'].map(m=>[m,ps.filter(p=>(p.method==='Elden')===(m==='Elden')).reduce((s,p)=>s+p.amount,0)]).filter(z=>z[1]).map(([m,v],_,a)=>a.length>1?`${m} ${tl(v)}`:m==='Elden'?'Elden (nakit)':'Banka').join(' + ');
+  [['Ödeyen',t.name],['Kiralanan yer',mulk(t)],['Kira dönemi',[...new Set(ps.map(p=>pName(p.period)))].join(', ')],['Ödeme şekli',way]].forEach(([l,v],i)=>{const y=265+i*92;x.fillStyle='#5d6b7c';f(32);x.fillText(l,80,y);x.fillStyle='#152233';fit(v,600,W-510,38);x.fillText(v,430,y);x.fillStyle='#e4e8ee';x.fillRect(80,y+46,W-160,2)});
+  x.fillStyle='#eef2f8';x.fillRect(80,655,W-160,190);x.fillStyle='#5d6b7c';f(32);x.fillText('Alınan tutar',120,715);x.fillStyle='#0f2a3d';f(72,600);x.textAlign='right';x.fillText(tl(tot),W-120,725);x.textAlign='left';x.fillStyle='#152233';fit(`Yalnız ${yaziyla(tot)}`,400,W-240,32);x.fillText(`Yalnız ${yaziyla(tot)}`,120,800);
+  x.fillStyle='#5d6b7c';f(30);x.fillText('Teslim alan',W-600,930);x.fillStyle='#152233';fit(S.settings.receiptBy||'',600,520,36);x.fillText(S.settings.receiptBy||'',W-600,980);x.fillStyle='#9aa6b4';x.fillRect(W-600,1130,520,2);f(26);x.fillText('İmza',W-600,1160);
+  const url=c.toDataURL('image/jpeg',.92),bin=atob(url.split(',')[1]),j=Uint8Array.from(bin,ch=>ch.charCodeAt(0));MKB.file=new File([imgPdf(j,W,H)],`Makbuz_${no}.pdf`,{type:'application/pdf'});
+  const im=document.getElementById('mkI');if(im)im.src=url;const b=document.getElementById('mkS');if(b)b.hidden=!(navigator.canShare&&navigator.canShare({files:[MKB.file]}))}
+/* tek resimli A5 yatay PDF */
+function imgPdf(j,w,h){const en=new TextEncoder(),parts=[],off=[];let n=0;const add=d=>{const b=typeof d==='string'?en.encode(d):d;parts.push(b);n+=b.length},ob=(i,d)=>{off[i]=n;add(`${i} 0 obj\n${d}\nendobj\n`)},s='q 595.28 0 0 419.53 0 0 cm /I Do Q';
+  add('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 419.53]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+  off[4]=n;add(`4 0 obj\n<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);add(j);add('\nendstream\nendobj\n');ob(5,`<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+  const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+function saveReceipt(){if(MKB&&MKB.file){dl(MKB.file.name,MKB.file,'application/pdf');toast('Makbuz indirildi')}}
+async function shareReceipt(){try{await navigator.share({files:[MKB.file],title:MKB.file.name})}catch(e){if(e.name!=='AbortError')saveReceipt()}}
+
+/* ---------- GİRİŞ / ÇIKIŞ TUTANAĞI ---------- */
+let HP=[];
+const hoOf=tid=>AR('handovers').filter(h=>h.tenantId===tid).sort((a,b)=>b.date.localeCompare(a.date));
+function handBlock(t){const l=hoOf(t.id);if(!l.length&&!ADMIN)return '';
+  return `<details class="dsec"><summary>🔑 Giriş / çıkış tutanağı <span class="sm-mut" style="font-weight:400">· ${l.length} kayıt</span></summary><div class="eksec">${ADMIN?`<div class="ekbtn"><button class="btn sm" onclick="openHand('${t.id}','Giriş')">＋ Giriş tutanağı</button><button class="btn sm" onclick="openHand('${t.id}','Çıkış')">＋ Çıkış tutanağı</button></div>`:''}
+   ${l.map(h=>`<div class="li"><div class="m"><div class="n" onclick="viewHand('${h.id}')">${h.type} · ${fd(h.date)}</div><div class="d">${[h.elec&&'Elektrik '+esc(h.elec),h.water&&'Su '+esc(h.water),h.gas&&'Doğalgaz '+esc(h.gas),(h.photos||[]).length&&h.photos.length+' fotoğraf'].filter(Boolean).join(' · ')||'Ayrıntı girilmemiş'}</div></div><button class="btn sm" onclick="viewHand('${h.id}')">Aç</button></div>`).join('')||'<div class="empty">Henüz tutanak yok.</div>'}</div></details>`}
+function openHand(tid,type){if(!ADMIN)return;const t=TR(tid),out=type==='Çıkış';HP=[];
+  showModal(`${hdr(`🔑 ${type} tutanağı`)}<div class="body"><div class="nmh"><b>${esc(t.name)}</b><span class="sm-mut">${esc(mulk(t))}</span></div><div class="form">
+   <label>Tarih<input type="date" id="hD" value="${isoD(today())}"></label><label>Teslim edilen anahtar<input id="hK" inputmode="numeric" placeholder="adet"></label>
+   <label>Elektrik sayacı<input id="hE" inputmode="decimal"></label><label>Su sayacı<input id="hS" inputmode="decimal"></label><label class="full">Doğalgaz sayacı<input id="hG" inputmode="decimal"></label>
+   ${out?`<label>Depozitodan kesinti (₺)<input id="hC" inputmode="decimal" placeholder="0" oninput="document.getElementById('hR').textContent=tl(Math.max(0,${+t.deposit||0}-money(this.value)))"></label><div class="sumbox" style="margin:0;grid-template-columns:1fr 1fr"><div>Depozito<b>${tl(t.deposit)}</b></div><div>İade edilecek<b id="hR">${tl(t.deposit)}</b></div></div>`:''}
+   <label class="full">Dairenin durumu<textarea id="hN" rows="4" placeholder="örn. Duvarlar boyalı, mutfak dolabında çizik var, klima çalışıyor"></textarea></label></div>
+   <label class="btn" style="margin-top:14px">📎 Fotoğraf ekle<input type="file" accept="image/*" multiple style="display:none" onchange="addHP(this)"></label><div class="hph" id="hPh"></div><div id="hErr"></div></div>
+   <footer><button class="btn" onclick="openDetail('${tid}')">Vazgeç</button><button class="btn pri" id="hB" onclick="saveHand('${tid}','${type}')">Kaydet</button></footer>`,true)}
+/* fotoğraf telefonda küçültülür; konum bilgisi de böylece silinir */
+async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(new Error('Fotoğraf okunamadı')),'image/jpeg',.8))}
+async function addHP(inp){const fs=[...inp.files];inp.value='';for(const f of fs){if(HP.length>=20){toast('En fazla 20 fotoğraf');break}try{const b=await shrink(f);HP.push({b,u:URL.createObjectURL(b)})}catch(e){errIn('hErr',`${esc(f.name)} açılamadı.`)}}drawHP()}
+function drawHP(){const w=document.getElementById('hPh');if(w)w.innerHTML=HP.map((p,i)=>`<div><img src="${p.u}" alt="Fotoğraf ${i+1}"><button class="btn sm red" onclick="HP.splice(${i},1);drawHP()">Kaldır</button></div>`).join('')}
+async function saveHand(tid,type){const d=gv('hD');if(!d)return errIn('hErr','Tarihi girin.');const t=TR(tid),B=document.getElementById('hB');B.disabled=true;
+  const h={id:uid(),tenantId:tid,type,date:d,keys:gv('hK'),elec:gv('hE'),water:gv('hS'),gas:gv('hG'),note:gv('hN'),photos:[]};if(type==='Çıkış'){h.dep=+t.deposit||0;h.cut=Math.min(h.dep,money(gv('hC')))}
+  try{for(let i=0;i<HP.length;i++){B.textContent=`Yükleniyor ${i+1}/${HP.length}`;const path=`tutanak/${tid}/${h.id}-${i+1}.jpg`;await q(SB.storage.from(KB).upload(path,HP[i].b,{contentType:'image/jpeg',upsert:true}));h.photos.push(path)}}
+  catch(e){B.disabled=false;B.textContent='Kaydet';if(h.photos.length)SB.storage.from(KB).remove(h.photos).catch(()=>{});return errIn('hErr','Fotoğraf yüklenemedi: '+esc(e.message))}
+  AR('handovers').push(h);await save();HP.forEach(p=>URL.revokeObjectURL(p.u));HP=[];render();openDetail(tid);toast(`${type} tutanağı kaydedildi`)}
+async function viewHand(id){const h=AR('handovers').find(x=>x.id===id);if(!h)return;const t=T(h.tenantId),it=(l,v)=>v?`<div>${l}<b>${esc(v)}</b></div>`:'';
+  showModal(`${hdr(`🔑 ${h.type} tutanağı`)}<div class="body"><div class="nmh"><b>${esc(t.name)}</b><span class="sm-mut">${esc(mulk(t))} · ${fd(h.date)}</span></div><div class="info">${it('Anahtar',h.keys&&h.keys+' adet')}${it('Elektrik sayacı',h.elec)}${it('Su sayacı',h.water)}${it('Doğalgaz sayacı',h.gas)}${h.type==='Çıkış'?it('Depozito',tl(h.dep))+it('Kesinti',tl(h.cut))+it('İade',tl(h.dep-h.cut)):''}</div>
+   ${h.note?`<div class="banner" style="white-space:pre-wrap">${esc(h.note)}</div>`:''}<div class="hph big" id="hvP">${(h.photos||[]).map(()=>'<div class="sm-mut">Fotoğraf açılıyor…</div>').join('')}</div><div class="hsign"><div>Ev sahibi<br>imza</div><div>${esc(t.name)}<br>imza</div></div></div>
+   <footer class="no-print">${ADMIN?`<button class="btn red left" onclick="delHand('${h.id}')">Sil</button>`:''}<button class="btn" onclick="openDetail('${t.id}')">Kiracı kartı</button><button class="btn pri" onclick="window.print()">🖨 Yazdır</button></footer>`,true);
+  const box=document.getElementById('hvP');(h.photos||[]).forEach(async(p,i)=>{try{const b=await q(SB.storage.from(KB).download(p));if(!box.isConnected)return;const u=URL.createObjectURL(b);box.children[i].innerHTML=`<img src="${u}" alt="Fotoğraf ${i+1}">`}catch(e){if(box.children[i])box.children[i].textContent='Fotoğraf açılamadı'}})}
+async function delHand(id){const h=AR('handovers').find(x=>x.id===id);if(!ADMIN||!h||!confirm(`${h.type} tutanağı ve ${(h.photos||[]).length} fotoğrafı kalıcı olarak silinsin mi?`))return;S.handovers=S.handovers.filter(x=>x!==h);await save();if((h.photos||[]).length)SB.storage.from(KB).remove(h.photos).catch(()=>{});render();openDetail(h.tenantId);toast('Tutanak silindi')}
+/* kiracı silinince ona ait not ve tutanaklar da gider; gider ve arıza kayıtları mülkün geçmişi olarak kalır */
+function ekTemizle(tid){const t=TR(tid),k=pKey(t),o=S.tenants.find(x=>x.id!==tid&&pKey(x)===k);for(const x of [...AR('expenses'),...AR('issues')])if(x.ref&&x.ref.tid===tid)x.ref={tid:o?o.id:'',key:k,lbl:mulk(t)}; const ph=AR('handovers').filter(h=>h.tenantId===tid).flatMap(h=>h.photos||[]);S.notes=AR('notes').filter(n=>n.tenantId!==tid);S.handovers=S.handovers.filter(h=>h.tenantId!==tid);if(ph.length&&SB)SB.storage.from(KB).remove(ph).catch(()=>{})}
+
+/* ---------- OTOMATİK YEDEK (bu cihazda) ---------- */
+const abOn=()=>{try{return localStorage.getItem('kiraTakip.otoYedek')==='1'}catch(e){return false}};
+function setAb(on){try{localStorage.setItem('kiraTakip.otoYedek',on?'1':'0')}catch(e){}toast(on?'Otomatik yedek açık':'Otomatik yedek kapalı')}
+function autoBackup(){if(!ADMIN||!abOn()||!S.tenants.length)return;const l=S.settings.lastBackup;if(!l||days(parseD(l),new Date())>=30)setTimeout(()=>{if(ADMIN&&S)backup()},2000)}
+
+/* ---------- BANKA EKSTRESİNDEN ÖDEME (dosya bu cihazda okunur, hiçbir yere gönderilmez) ---------- */
+let BK=null;
+const bkN=s=>trLow(s).replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'})[c]).replace(/[^a-z0-9]+/g,' ').trim();
+const BKSTOP=new Set('ltd sti san tic as ve limited sirketi sirket anonim sanayi ticaret'.split(' '));
+const bkKey=s=>bkN(s).replace(/\d+/g,' ').replace(/\b(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)\b/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
+function bkMoney(v){if(typeof v==='number')return v;let s=String(v??'').replace(/[^\d.,\-−]/g,'').replace('−','-');const neg=s.includes('-');s=s.replace(/-/g,'');if(s.includes(',')&&s.lastIndexOf('.')>s.lastIndexOf(','))s=s.replace(/,/g,'').replace('.',',');const n=money(s);return neg?-n:n}
+function bkDate(v){if(typeof v==='number')return v>20000&&v<80000?xd(Math.floor(v)):'';const s=String(v??'');let m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=s.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);return m&&+m[2]<=12?`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`:''}
+function openBank(){if(!ADMIN)return;BK=null;
+  showModal(`${hdr('🏦 Banka ekstresinden ödeme gir')}<div class="body"><p style="margin-top:0">Bankanızın internet şubesinden hesap hareketlerini <b>Excel</b> (veya CSV) olarak indirin ve buradan seçin. Program gelen paraları kiracılarla eşleştirir; siz onaylamadan hiçbir ödeme kaydedilmez.</p>
+   <label class="btn pri">Ekstre dosyasını seç<input type="file" accept=".xls,.xlsx,.csv,.txt" style="display:none" onchange="readBank(this.files[0])"></label><p class="sm-mut">Dosya bu cihazda okunur, hiçbir yere gönderilmez.</p><div id="bkErr"></div></div>`,true)}
+async function readBank(f){if(!f)return;try{errIn('bkErr','Okunuyor…');await xlsLib();const u8=new Uint8Array(await f.arrayBuffer());let wb;
+    if(u8[0]===0x50&&u8[1]===0x4B||u8[0]===0xD0&&u8[1]===0xCF)wb=XLSX.read(u8,{type:'array',raw:true});
+    else{let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(u8)}catch(e){s=new TextDecoder('windows-1254').decode(u8)}wb=XLSX.read(s,{type:'string',raw:true})}
+    let best=null;for(const n of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});if(!best||R.length>best.length)best=R}
+    bankLoad(best||[],f.name)}catch(e){errIn('bkErr','Dosya okunamadı: '+esc(/password|encrypt/i.test(e.message)?'dosya parolalı':e.message))}}
+function bankLoad(R,name){const nc=Math.max(0,...R.slice(0,200).map(r=>r.length));let h=-1,M={d:-1,a:-1,t:-1,g:-1,b:-1};
+  for(let i=0;i<Math.min(R.length,60)&&h<0;i++){const c=R[i].map(bkN),find=(...rs)=>{for(const r of rs){const k=c.findIndex(x=>r.test(x)&&!/bakiye/.test(x));if(k>=0)return k}return -1};
+    const d=find(/tarih/,/\bdate\b/),t=find(/^alacak/,/gelen|yatan/,/alacak tutar/,/tutar/,/\bamount\b/);if(d>=0&&t>=0&&d!==t){h=i;M={d,t,a:find(/aciklama/,/description/,/islem$/),g:find(/gonderen|karsi|ad soyad|unvan/),b:find(/^b a$|borc alacak$/)}}}
+  BK={R,h,M,nc,name};if(h<0){BK.M.d=0;BK.M.a=Math.min(1,nc-1);BK.M.t=Math.min(2,nc-1)}bankMatch();drawBank()}
+/* kiracının borçlu olduğu ilk aydan başlayarak tutarı aylara dağıtır */
+function bankAlloc(t,amt,pend){const out=[],end=addM(perOf(today()),24);let left=amt,p=expected(t,DV)>0?DV:S.settings.trackStart,last=null;
+  const rem=p=>{const s=splitExp(t,p),o=paidO(t,p),q=pend[t.id+'|'+p]||0,all=Math.max(0,expected(t,p)-o.total-q),b=s?Math.min(all,Math.max(0,s.b-o.bank-q)):all;return s&&left>b+.5?all:b};   // karma kiracı banka payından fazla yatırdıysa önce o ayın tamamı kapanır
+  while(left>.005&&p<=end||p===DV){const r=rem(p);if(r>0){const v=Math.min(r,left);if(v>0)out.push({p,v});left=Math.round((left-v)*100)/100;last=p}p=p===DV?S.settings.trackStart:addM(p,1);if(left<=.005)break}
+  if(left>.005){if(out.length)out[out.length-1].v+=left;else out.push({p:last||perOf(today()),v:left})}for(const x of out)pend[t.id+'|'+x.p]=(pend[t.id+'|'+x.p]||0)+x.v;return out}
+const bankT=()=>active().filter(t=>t._part!=='cash');
+function bankMatch(){const {R,h,M}=BK,ts=bankT(),al=S.settings.bankAlias||{},seen={},old=new Set(S.payments.map(p=>p.bk).filter(Boolean));let out=0;
+  const tk=new Map(ts.map(t=>[t,bkN(t.name).split(' ').filter(w=>w.length>1&&!BKSTOP.has(w))]));BK.items=[];
+  for(const r of R.slice(h+1)){const date=bkDate(r[M.d]),amt=bkMoney(r[M.t]);if(!date||!amt)continue;if(amt<0||M.b>=0&&/^b/i.test(String(r[M.b]).trim())){out++;continue}
+    const desc=[M.g>=0&&M.g!==M.a?r[M.g]:'',M.a>=0?r[M.a]:''].filter(Boolean).join(' · ').replace(/\s+/g,' ').trim(),ws=bkN(desc).split(' ');
+    const base=[date,amt,bkN(desc).slice(0,60)].join('|'),k=base+'|'+(seen[base]=(seen[base]||0)+1);
+    const fits=t=>{const s=splitExp(t,perOf(parseD(date)));return Math.abs((s?s.b:+t.rent||0)-amt)<1};
+    let tid='',why='';const a=al[bkKey(desc)];
+    if(a&&ts.some(t=>t.id===a)){tid=a;why='ad'}
+    else{const sc=ts.map(t=>{const w=tk.get(t),n=w.filter(x=>ws.some(y=>y===x||x.length>4&&y.length>=4&&x.startsWith(y))).length;return {t,s:w.length?n/w.length:0,n}}).filter(x=>x.s===1&&(x.n>1||tk.get(x.t)[0].length>4));
+      const top=sc.filter(x=>x.n===Math.max(...sc.map(y=>y.n))),am=top.filter(x=>fits(x.t));
+      if(top.length===1){tid=top[0].t.id;why='ad'}else if(am.length===1){tid=am[0].t.id;why='ad'}else if(top.length){tid=top[0].t.id;why='cok'}
+      else{const f=ts.filter(fits);if(f.length===1){tid=f[0].id;why='tutar'}}}
+    const it={date,amt,desc,k,tid,why,dup:old.has(k)?'kayitli':date<S.settings.trackStart+'-01'?'eski':''};
+    if(tid&&!it.dup&&bankDup(it))it.dup='benzer';it.on=why==='ad'&&!it.dup;BK.items.push(it)}
+  BK.out=out;BK.items.sort((a,b)=>a.date.localeCompare(b.date))}
+/* elle girilmiş aynı ödeme: aynı kiracı, aynı tutar, en çok 3 gün fark */
+function bankDup(it){const g={};for(const p of S.payments)if(p.tenantId===it.tid&&p.method!=='Elden'&&Math.abs(days(parseD(p.date),parseD(it.date)))<=3)g[p.date]=(g[p.date]||0)+p.amount;return Object.values(g).some(v=>Math.abs(v-it.amt)<1)}
+function bankSet(i,k,v){const it=BK.items[i];it[k]=v;if(k==='tid'){it.why=v?'elle':'';if(it.dup!=='kayitli'&&it.dup!=='eski')it.dup=v&&bankDup(it)?'benzer':'';it.on=!!v&&!it.dup}drawBank()}
+function drawBank(){const {R,h,M,nc,items}=BK,ts=bankT(),pend={},top=document.querySelector('#mbox .body'),keep=top?top.scrollTop:0;for(const it of items)it.al=it.on&&it.tid?bankAlloc(T(it.tid),it.amt,pend):null;
+  const on=items.filter(x=>x.al),sum=on.reduce((s,x)=>s+x.amt,0),head=i=>{const x=h>=0?String(R[h][i]||''):'';return x||`${i+1}. sütun`};
+  const sel=(k,l)=>`<label>${l}<select onchange="BK.M.${k}=+this.value;bankMatch();drawBank()">${k==='a'?'<option value="-1">yok</option>':''}${Array.from({length:nc},(_,i)=>`<option value="${i}" ${M[k]===i?'selected':''}>${esc(head(i))}</option>`).join('')}</select></label>`;
+  const W={ad:['t-grn','İsim eşleşti'],elle:['t-grn','Siz seçtiniz'],tutar:['t-amb','Yalnız tutar tuttu, kontrol edin'],cok:['t-amb','Birden çok kiracı olabilir'],'':['t-gry','Eşleşmedi']},D={kayitli:'Daha önce alınmış',benzer:'Aynı ödeme girilmiş olabilir',eski:'Takip başlangıcından önce'};
+  showModal(`${hdr('🏦 Ekstre: '+esc(BK.name))}<div class="body"><details class="dsec" ${h<0||!items.length?'open':''}><summary>Sütunlar${h<0?' (başlık bulunamadı, lütfen seçin)':''}</summary><div class="form bkc">${sel('d','Tarih')}${sel('a','Açıklama')}${sel('t','Gelen tutar')}</div></details>
+   <p class="sm-mut">${items.length} gelen para bulundu${BK.out?`, ${BK.out} giden işlem atlandı`:''}. İşaretli olanlar kaydedilir; yanlış eşleşeni listeden değiştirin.</p>
+   ${items.map((x,i)=>{const [c,l]=x.dup?['t-amb',D[x.dup]]:W[x.why];return `<div class="bki${x.on&&x.tid?' on':''}"><input type="checkbox" aria-label="Kaydet" ${x.on&&x.tid?'checked':''} ${x.tid?'':'disabled'} onchange="bankSet(${i},'on',this.checked)"><div class="m"><div class="bkh"><b>${tl(x.amt)}</b><span class="sm-mut">${fd(x.date)}</span><span class="tag ${c}">${l}</span></div><div class="d">${esc(x.desc||'açıklama yok')}</div>
+     <select aria-label="Kiracı" onchange="bankSet(${i},'tid',this.value)"><option value="">Kira değil / kiracı seçin</option>${ts.map(t=>`<option value="${t.id}" ${t.id===x.tid?'selected':''}>${esc(t.name)} — ${esc(mulk(t))}</option>`).join('')}</select>${x.al?`<div class="d">${x.al.map(a=>`${pName(a.p)}: ${tl(a.v)}`).join(' · ')}</div>`:''}</div></div>`}).join('')||'<div class="empty">Gelen para satırı bulunamadı. Yukarıdan sütunları kontrol edin.</div>'}</div>
+   <footer><button class="btn" onclick="closeModal()">Vazgeç</button><button class="btn pri" ${on.length?'':'disabled'} onclick="saveBank()">${on.length} ödemeyi kaydet (${tl(sum)})</button></footer>`,true);const b=document.querySelector('#mbox .body');if(b)b.scrollTop=keep}
+function saveBank(){const l=BK.items.filter(x=>x.al);if(!l.length)return;const al=S.settings.bankAlias||(S.settings.bankAlias={});
+  for(const x of l){for(const a of x.al)S.payments.push({id:uid(),tenantId:x.tid,period:a.p,date:x.date,amount:a.v,method:'Banka',note:('Ekstre: '+x.desc).slice(0,90),bk:x.k});const k=bkKey(x.desc);if(x.why==='elle'&&k.length>=8)al[k]=x.tid}
+  save();closeModal();render();toast(`${l.length} ödeme kaydedildi`);BK=null}
 
 /* ================== DIŞA AKTARIM & YEDEK ================== */
 function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -2918,7 +3178,7 @@ async function togglePreview(){if(!REAL_ADMIN)return;
 async function afterLogin(user){
   const p=await q(SB.from('profiles').select('id,email,name,role,active').eq('id',user.id).maybeSingle());
   if(!p||!p.active){await SB.auth.signOut();showLogin('Hesabınız henüz etkinleştirilmedi. Program yöneticisine başvurun.');return false}
-  setMe(p);await loadData();hideLock();render();checkSeenVer();return true;
+  setMe(p);await loadData();hideLock();render();autoBackup();checkSeenVer();return true;
 }
 async function doLogin(){
   const u=document.getElementById('lgUser').value.trim(),p=document.getElementById('lgPass').value,b=document.getElementById('lgBtn'),e=document.getElementById('lockErr');
@@ -3081,8 +3341,9 @@ render=(f=>function(){const r=f.apply(this,arguments);if(PANEL_SRC)setTimeout(pa
    Her yayında APP_VER artırılır ve APP_NOTES'un başına yenilikler eklenir.
    Kullanıcı yeni sürümü ilk açtığında "Program güncellendi" penceresi çıkar;
    sayfa açıkken yeni sürüm yayınlanırsa altta "Yenile" çubuğu görünür. */
-const APP_VER='2.30';
+const APP_VER='2.31';
 const APP_NOTES=[
+  ['2.31','29.12.2026',['Yeni sayfa: Giderler ve Arızalar. Giderler mülke bağlanır, her mülkün net kazancı görünür, Excel alınır','Ödeme sözü ve görüşme notu: kiracı kartında ve Gecikmeler sayfasında; günü gelen söz Özet Panelde çıkar','Gecikmeler: Sırayla hatırlat ile geciken kiracılara tek tek WhatsApp mesajı','Ödeme makbuzu (PDF): ödeme penceresinde ve Ödeme Kayıtlarında','Kiracı kartında giriş / çıkış tutanağı: sayaç, anahtar, fotoğraf, depozito iadesi','Ödeme Kayıtları: banka ekstresinden ödeme girme; siz onaylamadan kaydedilmez','Ayarlar: bu cihazda 30 günde bir otomatik yedek indirme']],
   ['2.30','29.12.2026',['Görünüm penceresine yeni seçenek eklendi: Pro. Koyu mavi şerit, renkli çizgi simgeler ve yeni düzende Özet Panel (hesap bölümünde 🎨 Görünüm → Pro). Seçmeyenlerde hiçbir şey değişmez']],
   ['2.29','29.12.2026',['Telefonda boş görünen Ödeme Kayıtları düzeldi; ödemeler artık kart olarak listelenir','Tahsilat Tablosu bu ayı göstererek açılır, ödeme kaydedince aynı yerde kalır','Telefonda Kaydet ve Ödeme al düğmeleri pencerenin altında hep görünür','Telefonun geri tuşu önce açık pencereyi kapatır, sonra Özet Panel\'e döner','Telefonda Kira Artışları kart olarak görünür, "Artış yap" düğmesi ekranda']],
   ['2.28','28.12.2026',['Kiracılar sayfasının üstünde yeni düğme: 📅 2026 ödenmeyen. Basınca 2026 kirasının tamamını ödemeyen kiracılar ve toplam kalan borç görünür, tekrar basınca hepsi gelir']],
